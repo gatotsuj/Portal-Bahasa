@@ -1,0 +1,18 @@
+{
+  "name": "EngGo! — Belajar Mandiri Bahasa Inggris CEFR A1–A2",
+  "short_name": "EngGo!",
+  "description": "Aplikasi belajar mandiri Bahasa Inggris (CEFR A1–A2) 100% offline: IPA & Minimal Pairs, 500+ Oxford 3000 Kosakata + SRS, 40 Pola Grammar + Irregular Verbs, 10 Speaking Dialogues (US/UK TTS), 8 Reading Passages, dan 60+ Soal Simulasi CEFR.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#2563EB",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

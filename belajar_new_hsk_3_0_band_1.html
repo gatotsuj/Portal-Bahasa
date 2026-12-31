@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HSK3.0 Go! — Belajar New HSK 3.0 (Band 1)</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Noto Sans SC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            zh: ['"Noto Sans SC"', 'sans-serif'],
+          },
+          colors: {
+            crimson: {
+              50: '#FEF2F2',
+              100: '#FEE2E2',
+              500: '#EF4444',
+              600: '#DC2626',
+              700: '#B91C1C',
+              800: '#991B1B',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    .font-zh { font-family: 'Noto Sans SC', sans-serif; }
+    .perspective-1000 { perspective: 1000px; }
+    .transform-style-3d { transform-style: preserve-3d; }
+    .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+
+    /* Tian Zi Ge (田字格) grid background for Hanzi writing canvas */
+    .tianzige-bg {
+      background-image:
+        linear-gradient(to right, rgba(220, 38, 38, 0.25) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(220, 38, 38, 0.25) 1px, transparent 1px);
+      background-size: 50% 50%;
+      background-position: -1px -1px;
+    }
+
+    /* Subtle custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #334155; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-crimson-600 selection:text-white">
+
+  <div class="min-h-screen flex flex-col md:flex-row">
+
+    <!-- Desktop Sidebar -->
+    <aside class="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 z-30">
+      <!-- Brand -->
+      <div class="h-16 flex items-center gap-3 px-6 border-b border-slate-200 dark:border-slate-800">
+        <div class="w-9 h-9 rounded-xl bg-crimson-600 text-white flex items-center justify-center font-zh font-black text-lg shadow-sm">
+          汉
+        </div>
+        <div>
+          <h1 class="font-extrabold text-base tracking-tight leading-none">HSK3.0 Go!</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">New HSK 3.0 • Band 1</p>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav id="desktop-nav" class="flex-1 px-3 py-5 space-y-1 overflow-y-auto"></nav>
+
+      <!-- Sidebar Footer: Tone Legend + Streak + Reset -->
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+        <!-- Tone Legend Mini -->
+        <div class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Legenda Warna Nada</p>
+          <div class="flex items-center justify-between text-[11px] font-bold">
+            <span class="text-red-600 dark:text-red-400">1: mā</span>
+            <span class="text-amber-600 dark:text-amber-400">2: má</span>
+            <span class="text-emerald-600 dark:text-emerald-400">3: mǎ</span>
+            <span class="text-blue-600 dark:text-blue-400">4: mà</span>
+            <span class="text-slate-500 dark:text-slate-400">0: ma</span>
+          </div>
+        </div>
+
+        <!-- Streak -->
+        <div class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+          <div class="flex items-center gap-2">
+            <span class="text-lg" aria-hidden="true">🔥</span>
+            <div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Streak Harian</p>
+              <p id="sidebar-streak" class="text-sm font-bold">1 Hari</p>
+            </div>
+          </div>
+          <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-crimson-50 text-crimson-600 dark:bg-crimson-600/20 dark:text-crimson-400">Aktif</span>
+        </div>
+
+        <button onclick="openResetModal()" class="w-full text-xs text-slate-500 hover:text-crimson-600 dark:text-slate-400 dark:hover:text-crimson-400 py-1.5 rounded-lg transition-colors flex items-center justify-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Reset Progres Belajar
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 md:pl-64 flex flex-col min-h-screen pb-20 md:pb-0">
+
+      <!-- Top Header Bar -->
+      <header class="sticky top-0 z-20 h-16 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 flex items-center justify-between gap-2">
+        <!-- Mobile Brand -->
+        <div class="flex items-center gap-2 md:hidden">
+          <div class="w-8 h-8 rounded-lg bg-crimson-600 text-white flex items-center justify-center font-zh font-black text-base">汉</div>
+          <span class="font-extrabold text-sm tracking-tight">HSK3.0 Go!</span>
+        </div>
+
+        <!-- Page Title (Desktop) -->
+        <div class="hidden md:block">
+          <h2 id="header-title" class="text-lg font-bold tracking-tight">Beranda</h2>
+        </div>
+
+        <!-- Global Controls -->
+        <div class="flex items-center gap-1.5 sm:gap-2.5">
+          <!-- Speech Speed Toggle -->
+          <button id="btn-speed" onclick="toggleSpeechSpeed()" title="Kecepatan Audio Mandarin (zh-CN)"
+            class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition-colors">
+            <span>🔊</span>
+            <span id="speed-label">0.9x</span>
+          </button>
+
+          <!-- Toggle Pinyin -->
+          <button id="btn-toggle-pinyin" onclick="togglePinyinGuide()" title="Tampilkan/Sembunyikan Pinyin"
+            class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all">
+            <span>pīn</span>
+            <span class="hidden sm:inline" id="pinyin-label">Pinyin: ON</span>
+          </button>
+
+          <!-- Test Audio -->
+          <button onclick="speakZH('你好，欢迎学习新HSK三级标准')" title="Tes Audio Mandarin (zh-CN)"
+            class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors hidden sm:flex">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+            </svg>
+          </button>
+
+          <!-- Dark Mode Toggle -->
+          <button onclick="toggleDarkMode()" title="Ganti Tema Gelap/Terang"
+            class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors">
+            <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+            </svg>
+            <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic Main Container -->
+      <main id="app-content" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6"></main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-30 flex justify-around items-center h-16 px-1"></nav>
+  </div>
+
+  <!-- Hanzi Detail & Tian Zi Ge Writing Modal -->
+  <div id="hanzi-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden">
+      <div id="hanzi-modal-body" class="p-5 sm:p-6 max-h-[88vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <div class="w-11 h-11 rounded-full bg-crimson-50 dark:bg-crimson-600/20 text-crimson-600 flex items-center justify-center mb-4">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+      </div>
+      <h3 class="text-lg font-bold mb-1">Reset Semua Progres?</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-400 mb-6">Seluruh progres Pinyin, Hanzi, Kosakata, Tata Bahasa, dan riwayat simulasi New HSK 3.0 akan dihapus permanen.</p>
+      <div class="flex gap-3 justify-end">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">Batal</button>
+        <button onclick="confirmResetProgress()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-crimson-600 hover:bg-crimson-700 text-white">Ya, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2">
+      <span id="toast-msg">Tersimpan</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. TONE-COLORED PINYIN ENGINE & AUDIO TTS (zh-CN)
+    // =========================================================================
+    function getToneClass(syllable) {
+      if (/[āēīōūǖĀĒĪŌŪǕ]/.test(syllable)) return 'text-red-600 dark:text-red-400';
+      if (/[áéíóúǘÁÉÍÓÚǗ]/.test(syllable)) return 'text-amber-600 dark:text-amber-400';
+      if (/[ǎěǐǒǔǚǍĚǏǑǓǙ]/.test(syllable)) return 'text-emerald-600 dark:text-emerald-400';
+      if (/[àèìòùǜÀÈÌÒÙǛ]/.test(syllable)) return 'text-blue-600 dark:text-blue-400';
+      return 'text-slate-500 dark:text-slate-400';
+    }
+
+    function colorizePinyin(text) {
+      if (!text) return '';
+      return text.split(/(\s+|\/|,|\.|？|！|\(|\))/).map(part => {
+        if (!part || /^(\s+|\/|,|\.|？|！|\(|\))$/.test(part)) return part;
+        return `<span class="${getToneClass(part)} font-semibold">${part}</span>`;
+      }).join('');
+    }
+
+    function speakZH(text) {
+      if (!text) return;
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'zh-CN';
+          utter.rate = state.speechRate || 0.9;
+          const voices = window.speechSynthesis.getVoices();
+          const zhVoice = voices.find(v => v.lang && (v.lang.toLowerCase() === 'zh-cn' || v.lang.toLowerCase().startsWith('zh')));
+          if (zhVoice) utter.voice = zhVoice;
+          window.speechSynthesis.speak(utter);
+        } else {
+          showToast('Browser tidak mendukung audio TTS');
+        }
+      } catch (e) {
+        showToast('Gagal memutar audio Mandarin');
+      }
+    }
+
+    // =========================================================================
+    // 2. DATA KURIKULUM NEW HSK 3.0 (BAND 1)
+    // =========================================================================
+
+    // --- PINYIN DATA ---
+    const TONES_INFO = [
+      { num:1, name:'Nada 1 (Yīnpíng)', pitch:'55', color:'#DC2626', tw:'text-red-600 dark:text-red-400', bg:'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/60', exChar:'妈', exPin:'mā', exMean:'Ibu', desc:'Tinggi dan datar, stabil dari awal sampai akhir seperti nada musik yang ditahan.', svg:'<line x1="12" y1="16" x2="88" y2="16" stroke="#DC2626" stroke-width="4" stroke-linecap="round"/>' },
+      { num:2, name:'Nada 2 (Yángpíng)', pitch:'35', color:'#D97706', tw:'text-amber-600 dark:text-amber-400', bg:'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/60', exChar:'麻', exPin:'má', exMean:'Rami / Kebas', desc:'Naik cepat dari tengah ke atas, mirip intonasi bertanya "Ha?" atau "Apa?".', svg:'<path d="M12 42 Q50 32 88 14" fill="none" stroke="#D97706" stroke-width="4" stroke-linecap="round"/>' },
+      { num:3, name:'Nada 3 (Shǎngshēng)', pitch:'214', color:'#059669', tw:'text-emerald-600 dark:text-emerald-400', bg:'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60', exChar:'马', exPin:'mǎ', exMean:'Kuda', desc:'Turun rendah ke dasar lalu naik sedikit. Dalam percakapan cepat sering terdengar rendah saja.', svg:'<path d="M12 36 Q42 62 56 54 T88 22" fill="none" stroke="#059669" stroke-width="4" stroke-linecap="round"/>' },
+      { num:4, name:'Nada 4 (Qùshēng)', pitch:'51', color:'#2563EB', tw:'text-blue-600 dark:text-blue-400', bg:'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800/60', exChar:'骂', exPin:'mà', exMean:'Memarahi', desc:'Turun tajam dan tegas dari puncak ke bawah, seperti saat mengatakan "Stop!" atau "Tidak!".', svg:'<path d="M12 14 Q48 28 88 58" fill="none" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>' },
+      { num:0, name:'Nada Netral (Qīngshēng)', pitch:'Ringan', color:'#64748B', tw:'text-slate-600 dark:text-slate-400', bg:'bg-slate-100 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700', exChar:'吗', exPin:'ma', exMean:'Partikel tanya', desc:'Singkat, ringan, dan tanpa tekanan. Umumnya muncul pada partikel atau suku kata kedua yang diulang.', svg:'<circle cx="50" cy="36" r="6" fill="#64748B"/>' }
+    ];
+
+    const PINYIN_INITIALS = [
+      { p:'b', zh:'波', tip:'Seperti "p" lembut tanpa hembusan napas (antara b & p).' },
+      { p:'p', zh:'坡', tip:'Seperti "p" dengan hembusan napas kuat.' },
+      { p:'m', zh:'摸', tip:'Sama seperti "m" dalam bahasa Indonesia.' },
+      { p:'f', zh:'佛', tip:'Sama seperti "f" dalam bahasa Indonesia.' },
+      { p:'d', zh:'得', tip:'Seperti "t" lembut tanpa hembusan napas.' },
+      { p:'t', zh:'特', tip:'Seperti "t" dengan hembusan napas kuat.' },
+      { p:'n', zh:'呢', tip:'Sama seperti "n" dalam bahasa Indonesia.' },
+      { p:'l', zh:'勒', tip:'Sama seperti "l" dalam bahasa Indonesia.' },
+      { p:'g', zh:'哥', tip:'Seperti "k" lembut tanpa hembusan napas.' },
+      { p:'k', zh:'科', tip:'Seperti "k" dengan hembusan napas kuat.' },
+      { p:'h', zh:'喝', tip:'Seperti "h" agak serak dari tenggorokan.' },
+      { p:'j', zh:'鸡', tip:'Seperti "c" lembut dengan ujung lidah di belakang gigi bawah.' },
+      { p:'q', zh:'七', tip:'Seperti "c" dengan hembusan napas kuat.' },
+      { p:'x', zh:'西', tip:'Seperti "sy" lembut dengan bibir tersenyum.' },
+      { p:'zh', zh:'知', tip:'Seperti "c" dengan ujung lidah digulung ke atas.' },
+      { p:'ch', zh:'吃', tip:'Seperti "ch" dengan lidah digulung + hembusan napas.' },
+      { p:'sh', zh:'师', tip:'Seperti "sy" dengan lidah digulung ke atas.' },
+      { p:'r', zh:'日', tip:'Seperti "r" Inggris / "z" dengan lidah digulung.' },
+      { p:'z', zh:'资', tip:'Seperti "dz/ts" lembut tanpa hembusan napas.' },
+      { p:'c', zh:'雌', tip:'Seperti "ts" dengan hembusan napas kuat.' },
+      { p:'s', zh:'思', tip:'Sama seperti "s" dalam bahasa Indonesia.' },
+      { p:'y', zh:'衣', tip:'Seperti "y" (semi-vokal i).' },
+      { p:'w', zh:'乌', tip:'Seperti "w" (semi-vokal u).' }
+    ];
+
+    const PINYIN_FINALS = [
+      { p:'a', zh:'啊', tip:'Vokal terbuka "a".' },
+      { p:'o', zh:'喔', tip:'Seperti "uo" bulat.' },
+      { p:'e', zh:'鹅', tip:'Seperti "e" pada kata "elang", agak ke belakang.' },
+      { p:'i', zh:'衣', tip:'Seperti "i" pada "ibu".' },
+      { p:'u', zh:'乌', tip:'Seperti "u" pada "untuk".' },
+      { p:'ü', zh:'迂', tip:'Ucapkan "i" sambil membulatkan bibir seperti "u".' },
+      { p:'ai', zh:'哀', tip:'Diftong "ai" seperti "pantai".' },
+      { p:'ei', zh:'诶', tip:'Diftong "ei" seperti "hei".' },
+      { p:'ao', zh:'熬', tip:'Diftong "au" seperti "pulau".' },
+      { p:'ou', zh:'欧', tip:'Diftong "ou" seperti "halo".' },
+      { p:'an', zh:'安', tip:'Seperti "an" pada "makan".' },
+      { p:'en', zh:'恩', tip:'Seperti "en" pada "enam".' },
+      { p:'ang', zh:'昂', tip:'Seperti "ang" pada "siang".' },
+      { p:'eng', zh:'亨', tip:'Seperti "eng" pada "tengah".' },
+      { p:'ong', zh:'翁', tip:'Seperti "ung" bulat.' },
+      { p:'er', zh:'儿', tip:'Seperti "er" dengan lidah digulung ke atas.' },
+      { p:'ia', zh:'呀', tip:'Gabungan "i" + "a" cepat (ya).' },
+      { p:'ie', zh:'耶', tip:'Seperti "ye" pada "yes".' },
+      { p:'iao', zh:'腰', tip:'Gabungan "i" + "ao" (yau).' },
+      { p:'iu', zh:'优', tip:'Singkatan dari "iou" (you).' },
+      { p:'ian', zh:'烟', tip:'Dibaca seperti "yen".' },
+      { p:'in', zh:'因', tip:'Seperti "in" pada "ini".' },
+      { p:'ing', zh:'英', tip:'Seperti "ing" pada "piring".' },
+      { p:'ua', zh:'蛙', tip:'Gabungan "u" + "a" (wa).' },
+      { p:'uo', zh:'窝', tip:'Gabungan "u" + "o" (wo).' },
+      { p:'ui', zh:'威', tip:'Singkatan dari "uei" (wei).' }
+    ];
+
+    const TONE_DRILL_WORDS = [
+      { zh:'妈', pin:'mā', tone:1, mean:'Ibu' },
+      { zh:'麻', pin:'má', tone:2, mean:'Rami' },
+      { zh:'马', pin:'mǎ', tone:3, mean:'Kuda' },
+      { zh:'骂', pin:'mà', tone:4, mean:'Memarahi' },
+      { zh:'八', pin:'bā', tone:1, mean:'Delapan' },
+      { zh:'白', pin:'bái', tone:2, mean:'Putih' },
+      { zh:'百', pin:'bǎi', tone:3, mean:'Seratus' },
+      { zh:'爸', pin:'bà', tone:4, mean:'Ayah' },
+      { zh:'书', pin:'shū', tone:1, mean:'Buku' },
+      { zh:'十', pin:'shí', tone:2, mean:'Sepuluh' },
+      { zh:'水', pin:'shuǐ', tone:3, mean:'Air' },
+      { zh:'是', pin:'shì', tone:4, mean:'Adalah' },
+      { zh:'天', pin:'tiān', tone:1, mean:'Langit/Hari' },
+      { zh:'茶', pin:'chá', tone:2, mean:'Teh' },
+      { zh:'好', pin:'hǎo', tone:3, mean:'Baik' },
+      { zh:'大', pin:'dà', tone:4, mean:'Besar' },
+      { zh:'吃', pin:'chī', tone:1, mean:'Makan' },
+      { zh:'来', pin:'lái', tone:2, mean:'Datang' },
+      { zh:'我', pin:'wǒ', tone:3, mean:'Saya' },
+      { zh:'去', pin:'qù', tone:4, mean:'Pergi' }
+    ];
+
+    // --- HANZI NEW HSK 3.0 BAND 1 (52 Karakter Inti) ---
+    const HANZI_DATA = [
+      // Angka
+      { id:'h1', char:'一', pin:'yī', mean:'Satu', cat:'Angka', strokes:1, rad:'一 (satu)', ex:[{w:'一个', p:'yī gè', m:'satu buah'}, {w:'星期一', p:'xīng qī yī', m:'hari Senin'}] },
+      { id:'h2', char:'二', pin:'èr', mean:'Dua', cat:'Angka', strokes:2, rad:'二 (dua)', ex:[{w:'二月', p:'èr yuè', m:'Februari'}, {w:'十二', p:'shí èr', m:'dua belas'}] },
+      { id:'h3', char:'三', pin:'sān', mean:'Tiga', cat:'Angka', strokes:3, rad:'一 (satu)', ex:[{w:'三点', p:'sān diǎn', m:'jam 3'}, {w:'三个', p:'sān gè', m:'tiga buah'}] },
+      { id:'h4', char:'四', pin:'sì', mean:'Empat', cat:'Angka', strokes:5, rad:'囗 (kotak)', ex:[{w:'四月', p:'sì yuè', m:'April'}, {w:'四十', p:'sì shí', m:'empat puluh'}] },
+      { id:'h5', char:'五', pin:'wǔ', mean:'Lima', cat:'Angka', strokes:4, rad:'二 (dua)', ex:[{w:'五块', p:'wǔ kuài', m:'5 yuan'}, {w:'五月', p:'wǔ yuè', m:'Mei'}] },
+      { id:'h6', char:'六', pin:'liù', mean:'Enam', cat:'Angka', strokes:4, rad:'八 (delapan)', ex:[{w:'六点', p:'liù diǎn', m:'jam 6'}, {w:'星期六', p:'xīng qī liù', m:'hari Sabtu'}] },
+      { id:'h7', char:'七', pin:'qī', mean:'Tujuh', cat:'Angka', strokes:2, rad:'一 (satu)', ex:[{w:'七月', p:'qī yuè', m:'Juli'}, {w:'七天', p:'qī tiān', m:'tujuh hari'}] },
+      { id:'h8', char:'八', pin:'bā', mean:'Delapan', cat:'Angka', strokes:2, rad:'八 (delapan)', ex:[{w:'八点', p:'bā diǎn', m:'jam 8'}, {w:'八月', p:'bā yuè', m:'Agustus'}] },
+      { id:'h9', char:'九', pin:'jiǔ', mean:'Sembilan', cat:'Angka', strokes:2, rad:'乙 (kedua)', ex:[{w:'九月', p:'jiǔ yuè', m:'September'}, {w:'九十', p:'jiǔ shí', m:'sembilan puluh'}] },
+      { id:'h10', char:'十', pin:'shí', mean:'Sepuluh', cat:'Angka', strokes:2, rad:'十 (sepuluh)', ex:[{w:'十月', p:'shí yuè', m:'Oktober'}, {w:'十分', p:'shí fēn', m:'10 menit / sangat'}] },
+      { id:'h11', char:'百', pin:'bǎi', mean:'Ratus', cat:'Angka', strokes:6, rad:'白 (putih)', ex:[{w:'一百', p:'yī bǎi', m:'seratus'}, {w:'两百', p:'liǎng bǎi', m:'dua ratus'}] },
+
+      // Orang & Keluarga
+      { id:'h12', char:'人', pin:'rén', mean:'Orang', cat:'Orang & Keluarga', strokes:2, rad:'人 (orang)', ex:[{w:'中国人', p:'zhōng guó rén', m:'orang Tiongkok'}, {w:'大人', p:'dà rén', m:'orang dewasa'}] },
+      { id:'h13', char:'我', pin:'wǒ', mean:'Saya', cat:'Orang & Keluarga', strokes:7, rad:'戈 (tombak)', ex:[{w:'我们', p:'wǒ men', m:'kami/kita'}, {w:'我的', p:'wǒ de', m:'milik saya'}] },
+      { id:'h14', char:'你', pin:'nǐ', mean:'Kamu', cat:'Orang & Keluarga', strokes:7, rad:'亻 (orang)', ex:[{w:'你好', p:'nǐ hǎo', m:'halo'}, {w:'你们', p:'nǐ men', m:'kalian'}] },
+      { id:'h15', char:'他', pin:'tā', mean:'Dia (laki-laki)', cat:'Orang & Keluarga', strokes:5, rad:'亻 (orang)', ex:[{w:'他们', p:'tā men', m:'mereka'}, {w:'他的', p:'tā de', m:'miliknya'}] },
+      { id:'h16', char:'她', pin:'tā', mean:'Dia (perempuan)', cat:'Orang & Keluarga', strokes:6, rad:'女 (wanita)', ex:[{w:'她们', p:'tā men', m:'mereka (pr)'}, {w:'她是', p:'tā shì', m:'dia adalah'}] },
+      { id:'h17', char:'爸', pin:'bà', mean:'Ayah', cat:'Orang & Keluarga', strokes:8, rad:'父 (ayah)', ex:[{w:'爸爸', p:'bà ba', m:'ayah/papa'}] },
+      { id:'h18', char:'妈', pin:'mā', mean:'Ibu', cat:'Orang & Keluarga', strokes:6, rad:'女 (wanita)', ex:[{w:'妈妈', p:'mā ma', m:'ibu/mama'}] },
+      { id:'h19', char:'子', pin:'zǐ', mean:'Anak', cat:'Orang & Keluarga', strokes:3, rad:'子 (anak)', ex:[{w:'儿子', p:'ér zi', m:'anak laki-laki'}, {w:'孩子', p:'hái zi', m:'anak-anak'}] },
+      { id:'h20', char:'女', pin:'nǚ', mean:'Perempuan', cat:'Orang & Keluarga', strokes:3, rad:'女 (wanita)', ex:[{w:'女儿', p:'nǚ ér', m:'anak perempuan'}, {w:'女士', p:'nǚ shì', m:'nyonya/ibu'}] },
+      { id:'h21', char:'友', pin:'yǒu', mean:'Teman', cat:'Orang & Keluarga', strokes:4, rad:'又 (tangan)', ex:[{w:'朋友', p:'péng you', m:'teman'}, {w:'友好', p:'yǒu hǎo', m:'ramah'}] },
+
+      // Waktu & Alam
+      { id:'h22', char:'日', pin:'rì', mean:'Hari / Matahari', cat:'Waktu & Alam', strokes:4, rad:'日 (matahari)', ex:[{w:'生日', p:'shēng rì', m:'ulang tahun'}, {w:'今日', p:'jīn rì', m:'hari ini'}] },
+      { id:'h23', char:'月', pin:'yuè', mean:'Bulan', cat:'Waktu & Alam', strokes:4, rad:'月 (bulan)', ex:[{w:'一月', p:'yī yuè', m:'Januari'}, {w:'月亮', p:'yuè liang', m:'bulan (langit)'}] },
+      { id:'h24', char:'年', pin:'nián', mean:'Tahun', cat:'Waktu & Alam', strokes:6, rad:'干 (kering)', ex:[{w:'今年', p:'jīn nián', m:'tahun ini'}, {w:'明年', p:'míng nián', m:'tahun depan'}] },
+      { id:'h25', char:'天', pin:'tiān', mean:'Langit / Hari', cat:'Waktu & Alam', strokes:4, rad:'大 (besar)', ex:[{w:'今天', p:'jīn tiān', m:'hari ini'}, {w:'天气', p:'tiān qì', m:'cuaca'}] },
+      { id:'h26', char:'明', pin:'míng', mean:'Terang / Besok', cat:'Waktu & Alam', strokes:8, rad:'日 (matahari)', ex:[{w:'明天', p:'míng tiān', m:'besok'}, {w:'明白', p:'míng bai', m:'mengerti'}] },
+      { id:'h27', char:'水', pin:'shuǐ', mean:'Air', cat:'Waktu & Alam', strokes:4, rad:'水 (air)', ex:[{w:'水果', p:'shuǐ guǒ', m:'buah-buahan'}, {w:'喝水', p:'hē shuǐ', m:'minum air'}] },
+      { id:'h28', char:'雨', pin:'yǔ', mean:'Hujan', cat:'Waktu & Alam', strokes:8, rad:'雨 (hujan)', ex:[{w:'下雨', p:'xià yǔ', m:'turun hujan'}, {w:'大雨', p:'dà yǔ', m:'hujan deras'}] },
+      { id:'h29', char:'山', pin:'shān', mean:'Gunung', cat:'Waktu & Alam', strokes:3, rad:'山 (gunung)', ex:[{w:'爬山', p:'pá shān', m:'mendaki gunung'}, {w:'大山', p:'dà shān', m:'gunung besar'}] },
+      { id:'h30', char:'点', pin:'diǎn', mean:'Jam / Sedikit', cat:'Waktu & Alam', strokes:9, rad:'灬 (api)', ex:[{w:'几点', p:'jǐ diǎn', m:'jam berapa'}, {w:'一点儿', p:'yī diǎnr', m:'sedikit'}] },
+
+      // Kata Kerja Dasar
+      { id:'h31', char:'是', pin:'shì', mean:'Adalah', cat:'Kata Kerja Dasar', strokes:9, rad:'日 (matahari)', ex:[{w:'我是', p:'wǒ shì', m:'saya adalah'}, {w:'不是', p:'bù shì', m:'bukan'}] },
+      { id:'h32', char:'有', pin:'yǒu', mean:'Ada / Punya', cat:'Kata Kerja Dasar', strokes:6, rad:'月 (bulan)', ex:[{w:'没有', p:'méi yǒu', m:'tidak ada'}, {w:'有钱', p:'yǒu qián', m:'punya uang'}] },
+      { id:'h33', char:'去', pin:'qù', mean:'Pergi', cat:'Kata Kerja Dasar', strokes:5, rad:'土 (tanah)', ex:[{w:'去学校', p:'qù xué xiào', m:'pergi ke sekolah'}, {w:'去年', p:'qù nián', m:'tahun lalu'}] },
+      { id:'h34', char:'来', pin:'lái', mean:'Datang', cat:'Kata Kerja Dasar', strokes:7, rad:'木 (kayu)', ex:[{w:'回来', p:'huí lái', m:'kembali'}, {w:'进来', p:'jìn lái', m:'masuk'}] },
+      { id:'h35', char:'吃', pin:'chī', mean:'Makan', cat:'Kata Kerja Dasar', strokes:6, rad:'口 (mulut)', ex:[{w:'吃饭', p:'chī fàn', m:'makan nasi'}, {w:'好吃', p:'hǎo chī', m:'enak'}] },
+      { id:'h36', char:'喝', pin:'hē', mean:'Minum', cat:'Kata Kerja Dasar', strokes:12, rad:'口 (mulut)', ex:[{w:'喝茶', p:'hē chá', m:'minum teh'}, {w:'喝水', p:'hē shuǐ', m:'minum air'}] },
+      { id:'h37', char:'看', pin:'kàn', mean:'Melihat / Membaca', cat:'Kata Kerja Dasar', strokes:9, rad:'目 (mata)', ex:[{w:'看书', p:'kàn shū', m:'membaca buku'}, {w:'看见', p:'kàn jiàn', m:'melihat'}] },
+      { id:'h38', char:'听', pin:'tīng', mean:'Mendengar', cat:'Kata Kerja Dasar', strokes:7, rad:'口 (mulut)', ex:[{w:'听音乐', p:'tīng yīn yuè', m:'dengar musik'}, {w:'听力', p:'tīng lì', m:'kemampuan mendengar'}] },
+      { id:'h39', char:'说', pin:'shuō', mean:'Berbicara', cat:'Kata Kerja Dasar', strokes:9, rad:'讠 (bicara)', ex:[{w:'说汉语', p:'shuō hàn yǔ', m:'bicara Mandarin'}, {w:'说话', p:'shuō huà', m:'berbicara'}] },
+      { id:'h40', char:'学', pin:'xué', mean:'Belajar', cat:'Kata Kerja Dasar', strokes:8, rad:'子 (anak)', ex:[{w:'学习', p:'xué xí', m:'belajar'}, {w:'学生', p:'xué sheng', m:'pelajar'}] },
+      { id:'h41', char:'写', pin:'xiě', mean:'Menulis', cat:'Kata Kerja Dasar', strokes:5, rad:'冖 (penutup)', ex:[{w:'写字', p:'xiě zì', m:'menulis huruf'}, {w:'写信', p:'xiě xìn', m:'menulis surat'}] },
+      { id:'h42', char:'买', pin:'mǎi', mean:'Membeli', cat:'Kata Kerja Dasar', strokes:6, rad:'乙 (kedua)', ex:[{w:'买东西', p:'mǎi dōng xi', m:'belanja barang'}, {w:'买票', p:'mǎi piào', m:'beli tiket'}] },
+
+      // Tempat & Benda
+      { id:'h43', char:'国', pin:'guó', mean:'Negara', cat:'Tempat & Benda', strokes:8, rad:'囗 (kotak)', ex:[{w:'中国', p:'zhōng guó', m:'Tiongkok'}, {w:'国家', p:'guó jiā', m:'negara'}] },
+      { id:'h44', char:'家', pin:'jiā', mean:'Rumah / Keluarga', cat:'Tempat & Benda', strokes:10, rad:'宀 (atap)', ex:[{w:'回家', p:'huí jiā', m:'pulang ke rumah'}, {w:'大家', p:'dà jiā', m:'semua orang'}] },
+      { id:'h45', char:'书', pin:'shū', mean:'Buku', cat:'Tempat & Benda', strokes:4, rad:'乙 (kedua)', ex:[{w:'看书', p:'kàn shū', m:'baca buku'}, {w:'书店', p:'shū diàn', m:'toko buku'}] },
+      { id:'h46', char:'茶', pin:'chá', mean:'Teh', cat:'Tempat & Benda', strokes:9, rad:'艹 (rumput)', ex:[{w:'喝茶', p:'hē chá', m:'minum teh'}, {w:'绿茶', p:'lǜ chá', m:'teh hijau'}] },
+      { id:'h47', char:'钱', pin:'qián', mean:'Uang', cat:'Tempat & Benda', strokes:10, rad:'钅 (logam)', ex:[{w:'多少钱', p:'duō shao qián', m:'berapa harganya'}, {w:'钱包', p:'qián bāo', m:'dompet'}] },
+
+      // Sifat & Harian
+      { id:'h48', char:'大', pin:'dà', mean:'Besar', cat:'Sifat & Harian', strokes:3, rad:'大 (besar)', ex:[{w:'大学', p:'dà xué', m:'universitas'}, {w:'很大', p:'hěn dà', m:'sangat besar'}] },
+      { id:'h49', char:'小', pin:'xiǎo', mean:'Kecil', cat:'Sifat & Harian', strokes:3, rad:'小 (kecil)', ex:[{w:'小姐', p:'xiǎo jiě', m:'nona'}, {w:'小时', p:'xiǎo shí', m:'jam (durasi)'}] },
+      { id:'h50', char:'好', pin:'hǎo', mean:'Baik / Bagus', cat:'Sifat & Harian', strokes:6, rad:'女 (wanita)', ex:[{w:'你好', p:'nǐ hǎo', m:'halo'}, {w:'很好', p:'hěn hǎo', m:'sangat baik'}] },
+      { id:'h51', char:'多', pin:'duō', mean:'Banyak', cat:'Sifat & Harian', strokes:6, rad:'夕 (senja)', ex:[{w:'多少', p:'duō shao', m:'berapa banyak'}, {w:'很多', p:'hěn duō', m:'sangat banyak'}] },
+      { id:'h52', char:'不', pin:'bù', mean:'Tidak', cat:'Sifat & Harian', strokes:4, rad:'一 (satu)', ex:[{w:'不好', p:'bù hǎo', m:'tidak baik'}, {w:'不客气', p:'bù kè qi', m:'sama-sama'}] }
+    ];
+
+    // --- KOSAKATA NEW HSK 3.0 BAND 1 (75 Kosakata + Kelas Kata) ---
+    const VOCAB_DATA = [
+      // Salam & Percakapan
+      { id:'v1', zh:'你好', pin:'nǐ hǎo', pos:'phr.', mean:'Halo / Apa kabar', cat:'Salam & Dasar', ex:'你好，很高兴认识你。', exPin:'Nǐ hǎo, hěn gāo xìng rèn shi nǐ.', exMean:'Halo, senang berkenalan denganmu.' },
+      { id:'v2', zh:'谢谢', pin:'xiè xie', pos:'v.', mean:'Terima kasih', cat:'Salam & Dasar', ex:'谢谢你的帮助。', exPin:'Xiè xie nǐ de bāng zhù.', exMean:'Terima kasih atas bantuanmu.' },
+      { id:'v3', zh:'不客气', pin:'bù kè qi', pos:'phr.', mean:'Sama-sama', cat:'Salam & Dasar', ex:'不客气，这是我应该做的。', exPin:'Bù kè qi, zhè shì wǒ yīng gāi zuò de.', exMean:'Sama-sama, ini sudah seharusnya.' },
+      { id:'v4', zh:'对不起', pin:'duì bu qǐ', pos:'phr.', mean:'Maaf', cat:'Salam & Dasar', ex:'对不起，我来晚了。', exPin:'Duì bu qǐ, wǒ lái wǎn le.', exMean:'Maaf, saya datang terlambat.' },
+      { id:'v5', zh:'没关系', pin:'méi guān xi', pos:'phr.', mean:'Tidak apa-apa', cat:'Salam & Dasar', ex:'没关系，请坐。', exPin:'Méi guān xi, qǐng zuò.', exMean:'Tidak apa-apa, silakan duduk.' },
+      { id:'v6', zh:'再见', pin:'zài jiàn', pos:'v.', mean:'Sampai jumpa', cat:'Salam & Dasar', ex:'明天见，再见！', exPin:'Míng tiān jiàn, zài jiàn!', exMean:'Sampai jumpa besok, dadah!' },
+      { id:'v7', zh:'请', pin:'qǐng', pos:'v.', mean:'Silakan / Mohon', cat:'Salam & Dasar', ex:'请喝茶。', exPin:'Qǐng hē chá.', exMean:'Silakan minum teh.' },
+      { id:'v8', zh:'名字', pin:'míng zi', pos:'n.', mean:'Nama', cat:'Salam & Dasar', ex:'你叫什么名字？', exPin:'Nǐ jiào shén me míng zi?', exMean:'Siapa namamu?' },
+      { id:'v9', zh:'汉语', pin:'hàn yǔ', pos:'n.', mean:'Bahasa Mandarin', cat:'Salam & Dasar', ex:'我在学习汉语。', exPin:'Wǒ zài xué xí hàn yǔ.', exMean:'Saya sedang belajar bahasa Mandarin.' },
+      { id:'v10', zh:'汉字', pin:'hàn zì', pos:'n.', mean:'Huruf Hanzi', cat:'Salam & Dasar', ex:'这个汉字怎么写？', exPin:'Zhè ge hàn zì zěn me xiě?', exMean:'Bagaimana cara menulis Hanzi ini?' },
+
+      // Kata Ganti & Orang
+      { id:'v11', zh:'我', pin:'wǒ', pos:'pron.', mean:'Saya', cat:'Orang & Keluarga', ex:'我是印度尼西亚人。', exPin:'Wǒ shì Yìn dù ní xī yà rén.', exMean:'Saya orang Indonesia.' },
+      { id:'v12', zh:'你', pin:'nǐ', pos:'pron.', mean:'Kamu', cat:'Orang & Keluarga', ex:'你是学生吗？', exPin:'Nǐ shì xué sheng ma?', exMean:'Apakah kamu pelajar?' },
+      { id:'v13', zh:'您', pin:'nín', pos:'pron.', mean:'Anda (sopan)', cat:'Orang & Keluarga', ex:'您好，请问您贵姓？', exPin:'Nín hǎo, qǐng wèn nín guì xìng?', exMean:'Halo, permisi apa marga Anda?' },
+      { id:'v14', zh:'他 / 她', pin:'tā', pos:'pron.', mean:'Dia (laki-laki / perempuan)', cat:'Orang & Keluarga', ex:'她是我的汉语老师。', exPin:'Tā shì wǒ de hàn yǔ lǎo shī.', exMean:'Dia adalah guru Mandarin saya.' },
+      { id:'v15', zh:'我们', pin:'wǒ men', pos:'pron.', mean:'Kami / Kita', cat:'Orang & Keluarga', ex:'我们一起去吃饭吧。', exPin:'Wǒ men yī qǐ qù chī fàn ba.', exMean:'Ayo kita pergi makan bersama.' },
+      { id:'v16', zh:'爸爸', pin:'bà ba', pos:'n.', mean:'Ayah', cat:'Orang & Keluarga', ex:'我爸爸是医生。', exPin:'Wǒ bà ba shì yī shēng.', exMean:'Ayah saya seorang dokter.' },
+      { id:'v17', zh:'妈妈', pin:'mā ma', pos:'n.', mean:'Ibu', cat:'Orang & Keluarga', ex:'妈妈做的菜很好吃。', exPin:'Mā ma zuò de cài hěn hǎo chī.', exMean:'Masakan ibu sangat enak.' },
+      { id:'v18', zh:'老师', pin:'lǎo shī', pos:'n.', mean:'Guru', cat:'Orang & Keluarga', ex:'王老师很热情。', exPin:'Wáng lǎo shī hěn rè qíng.', exMean:'Guru Wang sangat ramah.' },
+      { id:'v19', zh:'学生', pin:'xué sheng', pos:'n.', mean:'Pelajar / Mahasiswa', cat:'Orang & Keluarga', ex:'班里有二十个学生。', exPin:'Bān lǐ yǒu èr shí gè xué sheng.', exMean:'Di kelas ada 20 siswa.' },
+      { id:'v20', zh:'朋友', pin:'péng you', pos:'n.', mean:'Teman', cat:'Orang & Keluarga', ex:'他是我最好的朋友。', exPin:'Tā shì wǒ zuì hǎo de péng you.', exMean:'Dia adalah teman terbaik saya.' },
+      { id:'v21', zh:'同学', pin:'tóng xué', pos:'n.', mean:'Teman sekelas', cat:'Orang & Keluarga', ex:'我们是大学同学。', exPin:'Wǒ men shì dà xué tóng xué.', exMean:'Kami teman sekampus.' },
+      { id:'v22', zh:'医生', pin:'yī shēng', pos:'n.', mean:'Dokter', cat:'Orang & Keluarga', ex:'我想去看医生。', exPin:'Wǒ xiǎng qù kàn yī shēng.', exMean:'Saya ingin pergi ke dokter.' },
+
+      // Waktu & Kalender
+      { id:'v23', zh:'今天', pin:'jīn tiān', pos:'n.', mean:'Hari ini', cat:'Waktu', ex:'今天天气很好。', exPin:'Jīn tiān tiān qì hěn hǎo.', exMean:'Cuaca hari ini sangat bagus.' },
+      { id:'v24', zh:'明天', pin:'míng tiān', pos:'n.', mean:'Besok', cat:'Waktu', ex:'明天我有考试。', exPin:'Míng tiān wǒ yǒu kǎo shì.', exMean:'Besok saya ada ujian.' },
+      { id:'v25', zh:'昨天', pin:'zuó tiān', pos:'n.', mean:'Kemarin', cat:'Waktu', ex:'昨天我买了一本书。', exPin:'Zuó tiān wǒ mǎi le yī běn shū.', exMean:'Kemarin saya membeli sebuah buku.' },
+      { id:'v26', zh:'现在', pin:'xiàn zài', pos:'n.', mean:'Sekarang', cat:'Waktu', ex:'现在几点了？', exPin:'Xiàn zài jǐ diǎn le?', exMean:'Sekarang jam berapa?' },
+      { id:'v27', zh:'早上', pin:'zǎo shang', pos:'n.', mean:'Pagi hari', cat:'Waktu', ex:'我早上七点起床。', exPin:'Wǒ zǎo shang qī diǎn qǐ chuáng.', exMean:'Saya bangun jam 7 pagi.' },
+      { id:'v28', zh:'中午', pin:'zhōng wǔ', pos:'n.', mean:'Siang hari', cat:'Waktu', ex:'中午我们吃米饭。', exPin:'Zhōng wǔ wǒ men chī mǐ fàn.', exMean:'Siang hari kita makan nasi.' },
+      { id:'v29', zh:'晚上', pin:'wǎn shang', pos:'n.', mean:'Malam hari', cat:'Waktu', ex:'我晚上十一点睡觉。', exPin:'Wǒ wǎn shang shí yī diǎn shuì jiào.', exMean:'Saya tidur jam 11 malam.' },
+      { id:'v30', zh:'星期', pin:'xīng qī', pos:'n.', mean:'Minggu / Pekan', cat:'Waktu', ex:'今天是星期几？', exPin:'Jīn tiān shì xīng qī jǐ?', exMean:'Hari ini hari apa?' },
+      { id:'v31', zh:'时间', pin:'shí jiān', pos:'n.', mean:'Waktu', cat:'Waktu', ex:'你明天有时间吗？', exPin:'Nǐ míng tiān yǒu shí jiān ma?', exMean:'Apakah kamu punya waktu besok?' },
+      { id:'v32', zh:'时候', pin:'shí hou', pos:'n.', mean:'Saat / Ketika', cat:'Waktu', ex:'你什么时候来？', exPin:'Nǐ shén me shí hou lái?', exMean:'Kapan kamu datang?' },
+
+      // Kata Kerja Inti
+      { id:'v33', zh:'是', pin:'shì', pos:'v.', mean:'Adalah', cat:'Kata Kerja', ex:'这是我的手机。', exPin:'Zhè shì wǒ de shǒu jī.', exMean:'Ini adalah ponsel saya.' },
+      { id:'v34', zh:'有', pin:'yǒu', pos:'v.', mean:'Memiliki / Ada', cat:'Kata Kerja', ex:'我有一只小猫。', exPin:'Wǒ yǒu yī zhī xiǎo māo.', exMean:'Saya punya seekor kucing kecil.' },
+      { id:'v35', zh:'去', pin:'qù', pos:'v.', mean:'Pergi', cat:'Kata Kerja', ex:'我去北京旅游。', exPin:'Wǒ qù Běi jīng lǚ yóu.', exMean:'Saya pergi wisata ke Beijing.' },
+      { id:'v36', zh:'来', pin:'lái', pos:'v.', mean:'Datang', cat:'Kata Kerja', ex:'欢迎你来我家。', exPin:'Huān yíng nǐ lái wǒ jiā.', exMean:'Selamat datang di rumah saya.' },
+      { id:'v37', zh:'回', pin:'huí', pos:'v.', mean:'Pulang / Kembali', cat:'Kata Kerja', ex:'我下午五点回家。', exPin:'Wǒ xià wǔ wǔ diǎn huí jiā.', exMean:'Saya pulang ke rumah jam 5 sore.' },
+      { id:'v38', zh:'吃', pin:'chī', pos:'v.', mean:'Makan', cat:'Kata Kerja', ex:'你喜欢吃中国菜吗？', exPin:'Nǐ xǐ huan chī zhōng guó cài ma?', exMean:'Apakah kamu suka makan masakan Tiongkok?' },
+      { id:'v39', zh:'喝', pin:'hē', pos:'v.', mean:'Minum', cat:'Kata Kerja', ex:'我想喝一杯咖啡。', exPin:'Wǒ xiǎng hē yī bēi kā fēi.', exMean:'Saya ingin minum secangkir kopi.' },
+      { id:'v40', zh:'看', pin:'kàn', pos:'v.', mean:'Melihat / Menonton / Membaca', cat:'Kata Kerja', ex:'我在看电影。', exPin:'Wǒ zài kàn diàn yǐng.', exMean:'Saya sedang menonton film.' },
+      { id:'v41', zh:'听', pin:'tīng', pos:'v.', mean:'Mendengar', cat:'Kata Kerja', ex:'请听录音。', exPin:'Qǐng tīng lù yīn.', exMean:'Silakan dengarkan rekaman.' },
+      { id:'v42', zh:'说', pin:'shuō', pos:'v.', mean:'Berbicara', cat:'Kata Kerja', ex:'请再说一遍。', exPin:'Qǐng zài shuō yī biàn.', exMean:'Tolong ucapkan sekali lagi.' },
+      { id:'v43', zh:'读', pin:'dú', pos:'v.', mean:'Membaca (bersuara)', cat:'Kata Kerja', ex:'请跟我读。', exPin:'Qǐng gēn wǒ dú.', exMean:'Silakan baca mengikuti saya.' },
+      { id:'v44', zh:'写', pin:'xiě', pos:'v.', mean:'Menulis', cat:'Kata Kerja', ex:'我每天练习写汉字。', exPin:'Wǒ měi tiān liàn xí xiě hàn zì.', exMean:'Setiap hari saya berlatih menulis Hanzi.' },
+      { id:'v45', zh:'学习', pin:'xué xí', pos:'v.', mean:'Belajar', cat:'Kata Kerja', ex:'我喜欢学习新语言。', exPin:'Wǒ xǐ huan xué xí xīn yǔ yán.', exMean:'Saya suka belajar bahasa baru.' },
+      { id:'v46', zh:'工作', pin:'gōng zuò', pos:'v./n.', mean:'Bekerja / Pekerjaan', cat:'Kata Kerja', ex:'他在银行工作。', exPin:'Tā zài yín háng gōng zuò.', exMean:'Dia bekerja di bank.' },
+      { id:'v47', zh:'买', pin:'mǎi', pos:'v.', mean:'Membeli', cat:'Kata Kerja', ex:'我去商店买水果。', exPin:'Wǒ qù shāng diàn mǎi shuǐ guǒ.', exMean:'Saya pergi ke toko membeli buah.' },
+      { id:'v48', zh:'喜欢', pin:'xǐ huan', pos:'v.', mean:'Suka', cat:'Kata Kerja', ex:'我很喜欢听音乐。', exPin:'Wǒ hěn xǐ huan tīng yīn yuè.', exMean:'Saya sangat suka mendengarkan musik.' },
+      { id:'v49', zh:'想', pin:'xiǎng', pos:'v.', mean:'Ingin / Berpikir / Rindu', cat:'Kata Kerja', ex:'我想去中国留学。', exPin:'Wǒ xiǎng qù Zhōng guó liú xué.', exMean:'Saya ingin kuliah ke Tiongkok.' },
+      { id:'v50', zh:'会', pin:'huì', pos:'v.', mean:'Bisa (keterampilan) / Akan', cat:'Kata Kerja', ex:'我会说一点儿汉语。', exPin:'Wǒ huì shuō yī diǎnr hàn yǔ.', exMean:'Saya bisa berbicara sedikit Mandarin.' },
+      { id:'v51', zh:'能', pin:'néng', pos:'v.', mean:'Dapat / Mampu / Boleh', cat:'Kata Kerja', ex:'明天你能来吗？', exPin:'Míng tiān nǐ néng lái ma?', exMean:'Apakah besok kamu bisa datang?' },
+      { id:'v52', zh:'睡觉', pin:'shuì jiào', pos:'v.', mean:'Tidur', cat:'Kata Kerja', ex:'太晚了，我要睡觉了。', exPin:'Tài wǎn le, wǒ yào shuì jiào le.', exMean:'Sudah terlalu malam, saya mau tidur.' },
+
+      // Tempat & Benda
+      { id:'v53', zh:'学校', pin:'xué xiào', pos:'n.', mean:'Sekolah', cat:'Tempat & Benda', ex:'学校离我家很近。', exPin:'Xué xiào lí wǒ jiā hěn jìn.', exMean:'Sekolah sangat dekat dari rumah saya.' },
+      { id:'v54', zh:'医院', pin:'yī yuàn', pos:'n.', mean:'Rumah sakit', cat:'Tempat & Benda', ex:'医院在前面。', exPin:'Yī yuàn zài qián miàn.', exMean:'Rumah sakit ada di depan.' },
+      { id:'v55', zh:'商店', pin:'shāng diàn', pos:'n.', mean:'Toko', cat:'Tempat & Benda', ex:'这家商店很便宜。', exPin:'Zhè jiā shāng diàn hěn pián yi.', exMean:'Toko ini sangat murah.' },
+      { id:'v56', zh:'饭店', pin:'fàn diàn', pos:'n.', mean:'Restoran / Hotel', cat:'Tempat & Benda', ex:'我们去饭店吃饭。', exPin:'Wǒ men qù fàn diàn chī fàn.', exMean:'Kita pergi makan ke restoran.' },
+      { id:'v57', zh:'米饭', pin:'mǐ fàn', pos:'n.', mean:'Nasi', cat:'Tempat & Benda', ex:'我每天都吃米饭。', exPin:'Wǒ měi tiān dōu chī mǐ fàn.', exMean:'Saya makan nasi setiap hari.' },
+      { id:'v58', zh:'水果', pin:'shuǐ guǒ', pos:'n.', mean:'Buah-buahan', cat:'Tempat & Benda', ex:'多吃水果对身体好。', exPin:'Duō chī shuǐ guǒ duì shēn tǐ hǎo.', exMean:'Banyak makan buah baik untuk tubuh.' },
+      { id:'v59', zh:'苹果', pin:'píng guǒ', pos:'n.', mean:'Apel', cat:'Tempat & Benda', ex:'这个苹果很甜。', exPin:'Zhè ge píng guǒ hěn tián.', exMean:'Apel ini sangat manis.' },
+      { id:'v60', zh:'手机', pin:'shǒu jī', pos:'n.', mean:'Ponsel / HP', cat:'Tempat & Benda', ex:'我的手机没电了。', exPin:'Wǒ de shǒu jī méi diàn le.', exMean:'HP saya kehabisan baterai.' },
+      { id:'v61', zh:'电脑', pin:'diàn nǎo', pos:'n.', mean:'Komputer / Laptop', cat:'Tempat & Benda', ex:'我用电脑学习。', exPin:'Wǒ yòng diàn nǎo xué xí.', exMean:'Saya belajar menggunakan komputer.' },
+      { id:'v62', zh:'电影', pin:'diàn yǐng', pos:'n.', mean:'Film', cat:'Tempat & Benda', ex:'这部电影很有意思。', exPin:'Zhè bù diàn yǐng hěn yǒu yì si.', exMean:'Film ini sangat menarik.' },
+
+      // Kata Sifat, Adverbia, & Kata Bantu Bilangan
+      { id:'v63', zh:'好', pin:'hǎo', pos:'adj.', mean:'Baik / Bagus', cat:'Sifat & Partikel', ex:'这个主意很好。', exPin:'Zhè ge zhǔ yi hěn hǎo.', exMean:'Ide ini sangat bagus.' },
+      { id:'v64', zh:'大 / 小', pin:'dà / xiǎo', pos:'adj.', mean:'Besar / Kecil', cat:'Sifat & Partikel', ex:'这个房间很大。', exPin:'Zhè ge fáng jiān hěn dà.', exMean:'Kamar ini sangat besar.' },
+      { id:'v65', zh:'冷 / 热', pin:'lěng / rè', pos:'adj.', mean:'Dingin / Panas', cat:'Sifat & Partikel', ex:'今天天气太热了！', exPin:'Jīn tiān tiān qì tài rè le!', exMean:'Cuaca hari ini terlalu panas!' },
+      { id:'v66', zh:'高兴', pin:'gāo xìng', pos:'adj.', mean:'Senang / Gembira', cat:'Sifat & Partikel', ex:'见到你我很高兴。', exPin:'Jiàn dào nǐ wǒ hěn gāo xìng.', exMean:'Saya sangat senang bertemu denganmu.' },
+      { id:'v67', zh:'漂亮', pin:'piào liang', pos:'adj.', mean:'Cantik / Indah', cat:'Sifat & Partikel', ex:'这件衣服很漂亮。', exPin:'Zhè jiàn yī fu hěn piào liang.', exMean:'Baju ini sangat cantik.' },
+      { id:'v68', zh:'很', pin:'hěn', pos:'adv.', mean:'Sangat', cat:'Sifat & Partikel', ex:'汉语很有趣。', exPin:'Hàn yǔ hěn yǒu qù.', exMean:'Bahasa Mandarin sangat menarik.' },
+      { id:'v69', zh:'都', pin:'dōu', pos:'adv.', mean:'Semua / Semuanya', cat:'Sifat & Partikel', ex:'我们都喜欢喝茶。', exPin:'Wǒ men dōu xǐ huan hē chá.', exMean:'Kami semua suka minum teh.' },
+      { id:'v70', zh:'也', pin:'yě', pos:'adv.', mean:'Juga', cat:'Sifat & Partikel', ex:'我也是学生。', exPin:'Wǒ yě shì xué sheng.', exMean:'Saya juga pelajar.' },
+      { id:'v71', zh:'个', pin:'gè', pos:'mw.', mean:'Buah / Orang (kata bantu umum)', cat:'Sifat & Partikel', ex:'三个苹果。', exPin:'Sān gè píng guǒ.', exMean:'Tiga buah apel.' },
+      { id:'v72', zh:'本', pin:'běn', pos:'mw.', mean:'Jilid (untuk buku)', cat:'Sifat & Partikel', ex:'两本汉语书。', exPin:'Liǎng běn hàn yǔ shū.', exMean:'Dua buku bahasa Mandarin.' },
+      { id:'v73', zh:'杯', pin:'bēi', pos:'mw.', mean:'Gelas / Cangkir', cat:'Sifat & Partikel', ex:'一杯热茶。', exPin:'Yī bēi rè chá.', exMean:'Secangkir teh panas.' },
+      { id:'v74', zh:'件', pin:'jiàn', pos:'mw.', mean:'Helai (untuk pakaian / urusan)', cat:'Sifat & Partikel', ex:'一件新衣服。', exPin:'Yī jiàn xīn yī fu.', exMean:'Sehelai baju baru.' },
+      { id:'v75', zh:'的', pin:'de', pos:'part.', mean:'Partikel kepemilikan / sifat', cat:'Sifat & Partikel', ex:'这是我的书。', exPin:'Zhè shì wǒ de shū.', exMean:'Ini adalah buku saya.' }
+    ];
+
+    // --- TATA BAHASA (YUFA) NEW HSK 3.0 BAND 1 (20 Pola Wajib) ---
+    const GRAMMAR_DATA = [
+      { id:'g1', title:'Kalimat 是 (shì)', cat:'Dasar', formula:'Subjek + 是 + Kata Benda', desc:'Menghubungkan dua kata benda ("A adalah B"). Bentuk negatifnya adalah 不是 (bù shì). Jangan gunakan 是 sebelum kata sifat biasa.', ex:[{zh:'我是学生。', pin:'Wǒ shì xué sheng.', id:'Saya adalah pelajar.'}, {zh:'他不是老师。', pin:'Tā bù shì lǎo shī.', id:'Dia bukan guru.'}] },
+      { id:'g2', title:'很 + Kata Sifat', cat:'Kata Sifat', formula:'Subjek + 很 + Kata Sifat', desc:'Dalam bahasa Mandarin, kata sifat sebagai predikat hampir selalu didahului adverbia 很 (hěn) agar kalimat terdengar alami (bukan perbandingan).', ex:[{zh:'今天很热。', pin:'Jīn tiān hěn rè.', id:'Hari ini panas.'}, {zh:'这本书很好。', pin:'Zhè běn shū hěn hǎo.', id:'Buku ini bagus.'}] },
+      { id:'g3', title:'Partikel 的 (de)', cat:'Partikel', formula:'Pemilik/Sifat + 的 + Kata Benda', desc:'Menunjukkan kepemilikan ("milik ...") atau menerangkan sifat dari kata benda di belakangnya.', ex:[{zh:'这是我的手机。', pin:'Zhè shì wǒ de shǒu jī.', id:'Ini adalah ponsel saya.'}, {zh:'漂亮的衣服。', pin:'Piào liang de yī fu.', id:'Baju yang cantik.'}] },
+      { id:'g4', title:'Partikel Tanya 吗 (ma)', cat:'Kalimat Tanya', formula:'[Kalimat Pernyataan] + 吗？', desc:'Diletakkan di akhir kalimat pernyataan untuk mengubahnya menjadi pertanyaan Ya/Tidak ("Apakah ...?").', ex:[{zh:'你是中国人吗？', pin:'Nǐ shì Zhōng guó rén ma?', id:'Apakah kamu orang Tiongkok?'}, {zh:'你喜欢喝茶吗？', pin:'Nǐ xǐ huan hē chá ma?', id:'Apakah kamu suka minum teh?'}] },
+      { id:'g5', title:'Partikel Tanya 呢 (ne)', cat:'Kalimat Tanya', formula:'Subjek/Topik + 呢？', desc:'Digunakan untuk menanyakan balik ("Bagaimana dengan ...?") atau menanyakan keberadaan sesuatu ("... di mana?").', ex:[{zh:'我很好，你呢？', pin:'Wǒ hěn hǎo, nǐ ne?', id:'Saya baik, kamu bagaimana?'}, {zh:'我的书呢？', pin:'Wǒ de shū ne?', id:'Di mana buku saya?'}] },
+      { id:'g6', title:'有 / 没有 (yǒu / méi yǒu)', cat:'Keberadaan', formula:'Subjek + 有 / 没有 + Objek', desc:'Menyatakan kepemilikan ("punya") atau keberadaan ("ada"). Bentuk negatif 有 SELALU 没有, bukan 不有.', ex:[{zh:'我有两个哥哥。', pin:'Wǒ yǒu liǎng gè gē ge.', id:'Saya punya dua kakak laki-laki.'}, {zh:'今天我没有课。', pin:'Jīn tiān wǒ méi yǒu kè.', id:'Hari ini saya tidak ada kelas.'}] },
+      { id:'g7', title:'在 + Tempat (zài)', cat:'Lokasi', formula:'Subjek + 在 + Tempat (+ Kata Kerja)', desc:'Menunjukkan lokasi keberadaan ("berada di ...") atau lokasi terjadinya suatu tindakan.', ex:[{zh:'妈妈在家。', pin:'Mā ma zài jiā.', id:'Ibu ada di rumah.'}, {zh:'我在学校学习汉语。', pin:'Wǒ zài xué xiào xué xí hàn yǔ.', id:'Saya belajar Mandarin di sekolah.'}] },
+      { id:'g8', title:'想 / 要 / 会 (Modal)', cat:'Kata Kerja Modal', formula:'Subjek + 想 / 要 / 会 + Kata Kerja', desc:'想 = ingin (halus), 要 = mau/akan (lebih tegas), 会 = bisa (keterampilan yang dipelajari).', ex:[{zh:'我想去北京。', pin:'Wǒ xiǎng qù Běi jīng.', id:'Saya ingin pergi ke Beijing.'}, {zh:'我会写汉字。', pin:'Wǒ huì xiě hàn zì.', id:'Saya bisa menulis Hanzi.'}] },
+      { id:'g9', title:'Partikel 了 (le)', cat:'Aspek & Perubahan', formula:'V + 了 + Objek  |  [Kalimat] + 了', desc:'Menandai tindakan yang telah selesai dilakukan atau adanya perubahan situasi/keadaan baru.', ex:[{zh:'我买了一本书。', pin:'Wǒ mǎi le yī běn shū.', id:'Saya telah membeli sebuah buku.'}, {zh:'下雨了。', pin:'Xià yǔ le.', id:'Sudah turun hujan (berubah jadi hujan).'}] },
+      { id:'g10', title:'Kata Tanya 怎么 (zěn me)', cat:'Kalimat Tanya', formula:'怎么 + Kata Kerja', desc:'Digunakan untuk menanyakan cara melakukan sesuatu ("Bagaimana cara ...?").', ex:[{zh:'这个字怎么读？', pin:'Zhè ge zì zěn me dú?', id:'Bagaimana cara membaca huruf ini?'}, {zh:'去医院怎么走？', pin:'Qù yī yuàn zěn me zǒu?', id:'Bagaimana jalan ke rumah sakit?'}] },
+      { id:'g11', title:'几 (jǐ) vs 多少 (duō shao)', cat:'Kalimat Tanya', formula:'几 + Kata Bantu + KB  |  多少 + (Kata Bantu) + KB', desc:'几 digunakan untuk jumlah kecil (biasanya < 10) dan wajib diikuti kata bantu bilangan. 多少 untuk jumlah besar atau harga.', ex:[{zh:'你有几个朋友？', pin:'Nǐ yǒu jǐ gè péng you?', id:'Kamu punya berapa teman?'}, {zh:'这个苹果多少钱？', pin:'Zhè ge píng guǒ duō shao qián?', id:'Berapa harga apel ini?'}] },
+      { id:'g12', title:'太……了 (tài ... le)', cat:'Ekspresi', formula:'太 + Kata Sifat + 了', desc:'Menyatakan tingkat yang sangat tinggi/berlebihan ("Terlalu ..." atau "Sungguh sangat ...").', ex:[{zh:'今天太冷了！', pin:'Jīn tiān tài lěng le!', id:'Hari ini terlalu dingin!'}, {zh:'这个菜太好吃了！', pin:'Zhè ge cài tài hǎo chī le!', id:'Masakan ini enak banget!'}] },
+      { id:'g13', title:'一点儿 (yī diǎnr)', cat:'Kuantitas', formula:'Kata Kerja + 一点儿 + Kata Benda', desc:'Berarti "sedikit", diletakkan sebelum kata benda yang tidak dapat dihitung atau setelah kata sifat untuk perbandingan.', ex:[{zh:'我会说一点儿汉语。', pin:'Wǒ huì shuō yī diǎnr hàn yǔ.', id:'Saya bisa bicara sedikit bahasa Mandarin.'}, {zh:'请喝一点儿水。', pin:'Qǐng hē yī diǎnr shuǐ.', id:'Silakan minum sedikit air.'}] },
+      { id:'g14', title:'Kata Penghubung 和 (hé)', cat:'Penghubung', formula:'Kata Benda A + 和 + Kata Benda B', desc:'Berarti "dan", hanya digunakan untuk menghubungkan kata benda atau frasa benda (bukan kalimat utuh).', ex:[{zh:'我和他是好朋友。', pin:'Wǒ hé tā shì hǎo péng you.', id:'Saya dan dia adalah teman baik.'}, {zh:'我买了苹果和茶。', pin:'Wǒ mǎi le píng guǒ hé chá.', id:'Saya membeli apel dan teh.'}] },
+      { id:'g15', title:'Adverbia 都 (dōu)', cat:'Adverbia', formula:'Subjek Jamak + 都 + Kata Kerja/Sifat', desc:'Berarti "semua/semuanya", selalu diletakkan SEBELUM kata kerja atau kata sifat.', ex:[{zh:'我们都是学生。', pin:'Wǒ men dōu shì xué sheng.', id:'Kami semua adalah pelajar.'}, {zh:'这些书我都看了。', pin:'Zhè xiē shū wǒ dōu kàn le.', id:'Semua buku ini sudah saya baca.'}] },
+      { id:'g16', title:'正在 (zhèng zài — Sedang)', cat:'Aspek', formula:'Subjek + 正在 / 在 + Kata Kerja (+ 呢)', desc:'Menyatakan aksi yang sedang berlangsung saat ini juga ("sedang ...").', ex:[{zh:'我正在看书呢。', pin:'Wǒ zhèng zài kàn shū ne.', id:'Saya sedang membaca buku.'}, {zh:'他在打电话。', pin:'Tā zài dǎ diàn huà.', id:'Dia sedang menelepon.'}] },
+      { id:'g17', title:'……的时候 (de shí hou)', cat:'Waktu', formula:'[Kejadian/Waktu] + 的时候，[Kalimat Utama]', desc:'Berarti "ketika / saat ...". Selalu diletakkan di akhir frasa waktu.', ex:[{zh:'我吃饭的时候看电视。', pin:'Wǒ chī fàn de shí hou kàn diàn shì.', id:'Saat makan saya menonton TV.'}, {zh:'下雨的时候我在家。', pin:'Xià yǔ de shí hou wǒ zài jiā.', id:'Ketika hujan saya ada di rumah.'}] },
+      { id:'g18', title:'Kata Bantu Bilangan (个/本/杯/件)', cat:'Struktur', formula:'Angka / 这 / 那 + Kata Bantu + Kata Benda', desc:'Dalam bahasa Mandarin, angka tidak bisa langsung bertemu kata benda tanpa kata bantu bilangan (measure word).', ex:[{zh:'两本书、三杯茶。', pin:'Liǎng běn shū, sān bēi chá.', id:'Dua buku, tiga cangkir teh.'}, {zh:'这件衣服很漂亮。', pin:'Zhè jiàn yī fu hěn piào liang.', id:'Baju ini sangat cantik.'}] },
+      { id:'g19', title:'Urutan Kalimat: S + Waktu + Tempat + V', cat:'Struktur', formula:'Subjek + Waktu + 在 + Tempat + Kata Kerja + Objek', desc:'Aturan emas urutan kalimat Mandarin: keterangan waktu dan tempat selalu mendahului kata kerja.', ex:[{zh:'我明天在学校学习。', pin:'Wǒ míng tiān zài xué xiào xué xí.', id:'Saya besok belajar di sekolah.'}, {zh:'他晚上在家看电影。', pin:'Tā wǎn shang zài jiā kàn diàn yǐng.', id:'Dia malam hari menonton film di rumah.'}] },
+      { id:'g20', title:'还是 (hái shi) vs 或者 (huò zhě)', cat:'Pilihan', formula:'A 还是 B？(Tanya)  |  A 或者 B。(Pernyataan)', desc:'Keduanya berarti "atau". 还是 dipakai khusus dalam kalimat tanya pilihan, sedangkan 或者 dalam kalimat pernyataan.', ex:[{zh:'你喝茶还是喝咖啡？', pin:'Nǐ hē chá hái shi hē kā fēi?', id:'Kamu minum teh atau kopi?'}, {zh:'明天或者后天都可以。', pin:'Míng tiān huò zhě hòu tiān dōu kě yǐ.', id:'Besok atau lusa sama-sama boleh.'}] }
+    ];
+
+    // --- BANK SOAL SIMULASI NEW HSK 1 (32 Soal: Listening, Vocab/Hanzi, Grammar/Reading) ---
+    const QUIZ_DATA = [
+      // LISTENING (10 Soal via zh-CN TTS)
+      { type:'listening', audio:'我今天在学校学习汉语。', q:'Dengarkan audio, di mana pembicara belajar bahasa Mandarin?', opts:['Di rumah (家)','Di sekolah (学校)','Di restoran (饭店)','Di toko (商店)'], ans:1, exp:'Audio: "我今天在学校学习汉语" (Wǒ jīn tiān zài xué xiào xué xí hàn yǔ) = Hari ini saya belajar Mandarin di sekolah.' },
+      { type:'listening', audio:'现在是上午九点。', q:'Dengarkan audio, sekarang jam berapa?', opts:['Jam 7 pagi','Jam 8 pagi','Jam 9 pagi','Jam 10 pagi'], ans:2, exp:'Audio: "现在是上午九点" (Xiàn zài shì shàng wǔ jiǔ diǎn) = Sekarang jam 9 pagi.' },
+      { type:'listening', audio:'我想喝一杯热茶。', q:'Dengarkan audio, apa yang ingin diminum pembicara?', opts:['Secangkir teh panas','Segelas air dingin','Secangkir kopi','Susu'], ans:0, exp:'Audio: "我想喝一杯热茶" (Wǒ xiǎng hē yī bēi rè chá) = Saya ingin minum secangkir teh panas.' },
+      { type:'listening', audio:'这个苹果五块钱。', q:'Dengarkan audio, berapa harga apel tersebut?', opts:['3 yuan','4 yuan','5 yuan','6 yuan'], ans:2, exp:'Audio: "这个苹果五块钱" (Zhè ge píng guǒ wǔ kuài qián) = Apel ini harganya 5 yuan.' },
+      { type:'listening', audio:'我爸爸是医生，妈妈是老师。', q:'Dengarkan audio, apa pekerjaan ayah pembicara?', opts:['Guru','Dokter','Pelajar','Karyawan'], ans:1, exp:'Audio: "我爸爸是医生" (Wǒ bà ba shì yī shēng) = Ayah saya adalah dokter.' },
+      { type:'listening', audio:'明天天气很冷，会下雨。', q:'Dengarkan audio, bagaimana cuaca besok?', opts:['Panas dan cerah','Dingin dan akan hujan','Hangat','Berangin saja'], ans:1, exp:'Audio: "明天天气很冷，会下雨" = Besok cuaca sangat dingin dan akan turun hujan.' },
+      { type:'listening', audio:'昨天我买了两本汉语书。', q:'Dengarkan audio, berapa buku Mandarin yang dibeli kemarin?', opts:['1 buku','2 buku','3 buku','4 buku'], ans:1, exp:'Audio: "两本汉语书" (liǎng běn hàn yǔ shū) = dua jilid buku bahasa Mandarin.' },
+      { type:'listening', audio:'对不起，我来晚了。', q:'Dengarkan audio, mengapa pembicara meminta maaf?', opts:['Lupa membawa buku','Datang terlambat','Salah jalan','Tidak bisa datang'], ans:1, exp:'Audio: "对不起，我来晚了" (Duì bu qǐ, wǒ lái wǎn le) = Maaf, saya datang terlambat.' },
+      { type:'listening', audio:'你喝茶还是喝咖啡？', q:'Dengarkan audio, apa yang ditanyakan pembicara?', opts:['Mau makan apa?','Minum teh atau kopi?','Pergi ke mana?','Kapan pulang?'], ans:1, exp:'Audio: "你喝茶还是喝咖啡？" = Kamu minum teh atau minum kopi?' },
+      { type:'listening', audio:'我们都是大学同学。', q:'Dengarkan audio, apa hubungan mereka?', opts:['Kakak adik','Guru dan murid','Teman sekelas di universitas','Rekan kerja'], ans:2, exp:'Audio: "我们都是大学同学" (Wǒ men dōu shì dà xué tóng xué) = Kami semua teman sekelas di universitas.' },
+
+      // VOCAB & HANZI (11 Soal)
+      { type:'vocab', q:'Pinyin yang benar untuk Hanzi「朋友」adalah...', opts:['péng you','pěng yǒu','bēng you','fēng yòu'], ans:0, exp:'朋友 dibaca péng you (nada 2 + nada netral) yang berarti teman.' },
+      { type:'vocab', q:'Arti dari kata「医院 (yī yuàn)」adalah...', opts:['Sekolah','Toko','Rumah sakit','Restoran'], ans:2, exp:'医院 (yī yuàn) berarti rumah sakit.' },
+      { type:'vocab', q:'Pilih Hanzi yang tepat untuk「shuǐ guǒ (buah-buahan)」:', opts:['米饭','水果','苹果','喝水'], ans:1, exp:'水果 (shuǐ guǒ) = buah-buahan. 苹果 = apel, 米饭 = nasi.' },
+      { type:'vocab', q:'Lawan kata dari「大 (dà / besar)」adalah...', opts:['多 (duō)','小 (xiǎo)','冷 (lěng)','少 (shǎo)'], ans:1, exp:'大 (besar) berlawanan dengan 小 (xiǎo / kecil).' },
+      { type:'vocab', q:'Kata bantu bilangan yang tepat untuk buku (书) adalah...', opts:['个 (gè)','杯 (bēi)','本 (běn)','件 (jiàn)'], ans:2, exp:'本 (běn) adalah kata bantu bilangan khusus untuk buku/jilid (一本书).' },
+      { type:'vocab', q:'Arti dari ungkapan「没关系 (méi guān xi)」adalah...', opts:['Terima kasih','Sama-sama','Maaf','Tidak apa-apa'], ans:3, exp:'没关系 (méi guān xi) berarti "tidak apa-apa", biasanya balasan untuk 对不起.' },
+      { type:'vocab', q:'Pinyin yang tepat untuk「谢谢」adalah...', opts:['xiè xie','xiē xie','xué xí','xǐ huan'], ans:0, exp:'谢谢 dibaca xiè xie (nada 4 + netral) = terima kasih.' },
+      { type:'vocab', q:'Hanzi yang berarti「menulis」adalah...', opts:['读','听','写','看'], ans:2, exp:'写 (xiě) berarti menulis. 读 = membaca, 听 = mendengar, 看 = melihat.' },
+      { type:'vocab', q:'Arti dari「手机 (shǒu jī)」adalah...', opts:['Komputer','Televisi','Ponsel / HP','Jam tangan'], ans:2, exp:'手机 (shǒu jī) secara harfiah "mesin tangan" = ponsel/HP.' },
+      { type:'vocab', q:'Pinyin untuk「明天 (besok)」adalah...', opts:['jīn tiān','zuó tiān','míng tiān','tiān qì'], ans:2, exp:'明天 (míng tiān) = besok. 今天 = hari ini, 昨天 = kemarin.' },
+      { type:'vocab', q:'Kata bantu bilangan untuk pakaian (衣服) adalah...', opts:['件 (jiàn)','本 (běn)','杯 (bēi)','张 (zhāng)'], ans:0, exp:'件 (jiàn) dipakai untuk pakaian bagian atas/baju (一件衣服).' },
+
+      // GRAMMAR & READING (11 Soal)
+      { type:'grammar', q:'Lengkapi kalimat: 我（　　）有哥哥。', opts:['不','没','很','都'], ans:1, exp:'Bentuk negatif dari 有 (punya/ada) selalu menggunakan 没 → 没有.' },
+      { type:'grammar', q:'Lengkapi kalimat: 今天天气（　　）热了！', opts:['太','很','都','也'], ans:0, exp:'Pola 太 + Kata Sifat + 了 (tài rè le = terlalu panas!).' },
+      { type:'grammar', q:'Lengkapi kalimat: 这（　　）我的汉语书。', opts:['有','在','是','很'], ans:2, exp:'Menghubungkan kata benda "Ini" dan "buku Mandarin saya" menggunakan 是 (shì).' },
+      { type:'grammar', q:'Lengkapi kalimat: 你会说（　　）汉语吗？', opts:['一点儿','几个','多少','怎么'], ans:0, exp:'一点儿 (yī diǎnr) berarti "sedikit" → 说一点儿汉语 (bicara sedikit Mandarin).' },
+      { type:'grammar', q:'Pilih urutan kalimat yang paling benar secara tata bahasa Mandarin:', opts:['我学习汉语明天在学校。','我明天在学校学习汉语。','我在学校学习汉语明天。','学习汉语我明天在学校。'], ans:1, exp:'Urutan baku Mandarin: Subjek + Waktu + 在 + Tempat + Kata Kerja + Objek.' },
+      { type:'grammar', q:'Lengkapi kalimat: 这个汉字（　　）写？', opts:['什么','怎么','多少','哪儿'], ans:1, exp:'怎么 (zěn me) + Kata Kerja digunakan untuk menanyakan "bagaimana cara...".' },
+      { type:'grammar', q:'Lengkapi kalimat: 我很好，你（　　）？', opts:['吗','呢','了','的'], ans:1, exp:'Partikel 呢 (ne) digunakan untuk menanyakan balik ("Bagaimana denganmu?").' },
+      { type:'grammar', q:'Lengkapi kalimat: 昨天我买（　　）一件新衣服。', opts:['了','吗','呢','的'], ans:0, exp:'Partikel 了 (le) setelah kata kerja menandai tindakan yang sudah selesai dilakukan.' },
+      { type:'grammar', q:'Lengkapi kalimat: 我们（　　）喜欢看电影。', opts:['和','都','很','太'], ans:1, exp:'都 (dōu = semua) diletakkan setelah subjek jamak (我们) dan sebelum kata kerja.' },
+      { type:'grammar', q:'Bacaan singkat:「王老师每天早上七点去学校，下午五点回家。」Kapan Guru Wang pulang ke rumah?', opts:['Jam 7 pagi','Jam 12 siang','Jam 5 sore','Jam 7 malam'], ans:2, exp:'下午五点回家 (xià wǔ wǔ diǎn huí jiā) = pulang ke rumah jam 5 sore.' },
+      { type:'grammar', q:'Lengkapi kalimat: 你想吃米饭（　　）面条？', opts:['或者','还是','和','也'], ans:1, exp:'还是 (hái shi) digunakan untuk "atau" dalam kalimat tanya pilihan.' }
+    ];
+
+    // =========================================================================
+    // 3. STATE & LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'hsk30go_progress_v1';
+    const DEFAULT_STATE = {
+      darkMode: false,
+      showPinyin: true,
+      speechRate: 0.9,
+      streak: 1,
+      lastStudyDate: new Date().toISOString().slice(0, 10),
+      masteredPinyin: [],
+      masteredHanzi: [],
+      masteredVocab: [],
+      masteredGrammar: [],
+      quizHistory: []
+    };
+
+    let state = loadState();
+    let currentTab = 'dashboard';
+
+    // Transient UI state
+    let pinyinTab = 'tones'; // 'tones' | 'table' | 'drill'
+    let selectedPinyinItem = PINYIN_INITIALS[0];
+    let toneDrill = { score:0, total:0, current:null, answered:false, chosen:null };
+
+    let hanziSearch = '';
+    let hanziCat = 'Semua';
+    let hanziFilter = 'Semua';
+    let canvasGuideOn = true;
+    let canvasStrokes = [];
+    let currentStroke = [];
+    let isDrawing = false;
+
+    let vocabView = 'list'; // 'list' | 'flashcard'
+    let vocabSearch = '';
+    let vocabCat = 'Semua';
+    let flashcardIndex = 0;
+    let flashcardFlipped = false;
+    let flashcardShuffled = false;
+    let shuffledOrder = [];
+
+    let quizState = {
+      active: false,
+      finished: false,
+      mode: 'mock',
+      questions: [],
+      currentIndex: 0,
+      answers: [],
+      timerSec: 0,
+      timerInterval: null
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...DEFAULT_STATE };
+        const merged = { ...DEFAULT_STATE, ...JSON.parse(raw) };
+        const today = new Date().toISOString().slice(0, 10);
+        if (merged.lastStudyDate !== today) {
+          const diff = Math.round((new Date(today) - new Date(merged.lastStudyDate)) / 86400000);
+          merged.streak = diff === 1 ? merged.streak + 1 : 1;
+          merged.lastStudyDate = today;
+        }
+        return merged;
+      } catch (e) {
+        return { ...DEFAULT_STATE };
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    // =========================================================================
+    // 4. GLOBAL UI CONTROLS
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('translate-y-20', 'opacity-0'), 2200);
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', state.darkMode);
+    }
+
+    function toggleDarkMode() {
+      state.darkMode = !state.darkMode;
+      applyTheme();
+      saveState();
+    }
+
+    function toggleSpeechSpeed() {
+      state.speechRate = state.speechRate === 0.9 ? 0.65 : 0.9;
+      saveState();
+      updateHeaderControls();
+      showToast(state.speechRate === 0.65 ? 'Kecepatan audio: Lambat (0.65x)' : 'Kecepatan audio: Normal (0.9x)');
+    }
+
+    function togglePinyinGuide() {
+      state.showPinyin = !state.showPinyin;
+      saveState();
+      updateHeaderControls();
+      renderCurrentTab();
+    }
+
+    function updateHeaderControls() {
+      document.getElementById('speed-label').textContent = state.speechRate === 0.65 ? '0.65x' : '0.9x';
+      const btn = document.getElementById('btn-toggle-pinyin');
+      const label = document.getElementById('pinyin-label');
+      if (state.showPinyin) {
+        btn.className = 'flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold border border-crimson-600/30 bg-crimson-50 text-crimson-700 dark:bg-crimson-600/20 dark:text-crimson-300 transition-all';
+        label.textContent = 'Pinyin: ON';
+      } else {
+        btn.className = 'flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all';
+        label.textContent = 'Pinyin: OFF';
+      }
+    }
+
+    function openResetModal() {
+      const m = document.getElementById('reset-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeResetModal() {
+      const m = document.getElementById('reset-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function confirmResetProgress() {
+      state = { ...DEFAULT_STATE, darkMode: state.darkMode, showPinyin: state.showPinyin, speechRate: state.speechRate };
+      saveState();
+      closeResetModal();
+      showToast('Semua progres berhasil direset');
+      renderNavigation();
+      renderCurrentTab();
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION
+    // =========================================================================
+    const NAV_ITEMS = [
+      { id:'dashboard', label:'Beranda', short:'Beranda', icon:'<path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>' },
+      { id:'pinyin', label:'Pinyin & 4 Nada', short:'Pinyin', icon:'<path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/>' },
+      { id:'hanzi', label:'Hanzi & Tulis', short:'Hanzi', icon:'<path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>' },
+      { id:'vocab', label:'Kosakata & Kartu', short:'Kosakata', icon:'<path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>' },
+      { id:'grammar', label:'Tata Bahasa', short:'Yufa', icon:'<path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>' },
+      { id:'quiz', label:'Simulasi HSK 1', short:'Simulasi', icon:'<path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>' }
+    ];
+
+    function switchTab(tabId) {
+      if (quizState.active && quizState.timerInterval) {
+        clearInterval(quizState.timerInterval);
+        quizState.active = false;
+      }
+      currentTab = tabId;
+      renderNavigation();
+      renderCurrentTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderNavigation() {
+      const desktopNav = document.getElementById('desktop-nav');
+      const mobileNav = document.getElementById('mobile-nav');
+      document.getElementById('sidebar-streak').textContent = `${state.streak} Hari`;
+      const activeItem = NAV_ITEMS.find(i => i.id === currentTab);
+      if (activeItem) document.getElementById('header-title').textContent = activeItem.label;
+
+      desktopNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = item.id === currentTab;
+        return `
+          <button onclick="switchTab('${item.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+            active ? 'bg-crimson-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+          }">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${item.icon}</svg>
+            <span>${item.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      mobileNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = item.id === currentTab;
+        return `
+          <button onclick="switchTab('${item.id}')" class="flex flex-col items-center justify-center flex-1 py-1.5 rounded-lg transition-colors ${
+            active ? 'text-crimson-600 dark:text-crimson-400' : 'text-slate-500 dark:text-slate-400'
+          }">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="${active ? '2.4' : '1.8'}" viewBox="0 0 24 24">${item.icon}</svg>
+            <span class="text-[10px] font-semibold mt-0.5">${item.short}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderCurrentTab() {
+      const container = document.getElementById('app-content');
+      if (currentTab === 'dashboard') renderDashboard(container);
+      else if (currentTab === 'pinyin') renderPinyin(container);
+      else if (currentTab === 'hanzi') renderHanzi(container);
+      else if (currentTab === 'vocab') renderVocab(container);
+      else if (currentTab === 'grammar') renderGrammar(container);
+      else if (currentTab === 'quiz') renderQuiz(container);
+    }
+
+    // =========================================================================
+    // 6. MODULE 1: BERANDA (DASHBOARD)
+    // =========================================================================
+    function getStats() {
+      const totalPinyin = PINYIN_INITIALS.length + PINYIN_FINALS.length;
+      const pinyinPct = Math.min(100, Math.round((state.masteredPinyin.length / totalPinyin) * 100));
+      const hanziPct = Math.round((state.masteredHanzi.length / HANZI_DATA.length) * 100);
+      const vocabPct = Math.round((state.masteredVocab.length / VOCAB_DATA.length) * 100);
+      const grammarPct = Math.round((state.masteredGrammar.length / GRAMMAR_DATA.length) * 100);
+      const bestQuiz = state.quizHistory.length ? Math.max(...state.quizHistory.map(q => Math.round((q.score / q.total) * 100))) : 0;
+      const overall = Math.round((pinyinPct + hanziPct + vocabPct + grammarPct + bestQuiz) / 5);
+      return { totalPinyin, pinyinPct, hanziPct, vocabPct, grammarPct, bestQuiz, overall };
+    }
+
+    function renderDashboard(el) {
+      const s = getStats();
+      el.innerHTML = `
+        <div class="space-y-6">
+          <!-- Hero Readiness -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div class="space-y-2 max-w-xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-crimson-50 dark:bg-crimson-600/20 text-crimson-700 dark:text-crimson-300 text-xs font-bold">
+                  <span class="font-zh">新汉语水平考试 HSK 3.0</span>
+                  <span>•</span>
+                  <span>🔥 Streak ${state.streak} Hari</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Kuasai New HSK 3.0 Band 1!</h2>
+                <p class="text-sm text-slate-600 dark:text-slate-400">Belajar Pinyin & 4 Nada berwarna, latihan tulis Hanzi di petak Tian Zi Ge, kosakata berlabel kelas kata, tata bahasa, dan simulasi ujian Listening & Reading.</p>
+              </div>
+              <div class="w-full lg:w-72 bg-slate-50 dark:bg-slate-800/70 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-700/80">
+                <div class="flex items-end justify-between mb-2">
+                  <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Kesiapan Band 1</span>
+                  <span class="text-2xl font-extrabold text-crimson-600 dark:text-crimson-400">${s.overall}%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                  <div class="h-full bg-crimson-600 rounded-full transition-all duration-500" style="width:${s.overall}%"></div>
+                </div>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">Batas lulus resmi HSK 1: <strong>120 / 200</strong> poin.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            ${[
+              { title:'Pinyin', val:`${state.masteredPinyin.length}/${s.totalPinyin}`, pct:s.pinyinPct, tab:'pinyin', color:'bg-crimson-600' },
+              { title:'Hanzi Inti', val:`${state.masteredHanzi.length}/${HANZI_DATA.length}`, pct:s.hanziPct, tab:'hanzi', color:'bg-indigo-600' },
+              { title:'Kosakata', val:`${state.masteredVocab.length}/${VOCAB_DATA.length}`, pct:s.vocabPct, tab:'vocab', color:'bg-emerald-600' },
+              { title:'Tata Bahasa', val:`${state.masteredGrammar.length}/${GRAMMAR_DATA.length}`, pct:s.grammarPct, tab:'grammar', color:'bg-amber-500' },
+              { title:'Skor Simulasi', val:`${s.bestQuiz}%`, pct:s.bestQuiz, tab:'quiz', color:'bg-blue-600' }
+            ].map(c => `
+              <button onclick="switchTab('${c.tab}')" class="text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-crimson-500/60 rounded-2xl p-4 transition-all shadow-sm">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${c.title}</span>
+                  <span class="text-xs font-bold">${c.pct}%</span>
+                </div>
+                <p class="text-lg font-extrabold mb-3">${c.val}</p>
+                <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full ${c.color} rounded-full" style="width:${c.pct}%"></div>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Quick Access -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div onclick="pinyinTab='drill'; startToneDrill(); switchTab('pinyin')" class="cursor-pointer group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 hover:border-crimson-500 transition-all">
+              <div class="w-10 h-10 rounded-xl bg-crimson-50 dark:bg-crimson-600/20 text-crimson-600 flex items-center justify-center font-zh font-bold text-xl mb-3">声</div>
+              <h4 class="font-bold group-hover:text-crimson-600 transition-colors">Latihan Tebak Nada</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Uji kepekaan telingamu membedakan 4 nada Mandarin secara acak.</p>
+            </div>
+            <div onclick="switchTab('hanzi')" class="cursor-pointer group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 hover:border-indigo-500 transition-all">
+              <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-zh font-bold text-xl mb-3">田</div>
+              <h4 class="font-bold group-hover:text-indigo-600 transition-colors">Latihan Tulis Tian Zi Ge</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tulis langsung 52 Hanzi inti Band 1 di kanvas petak 田字格.</p>
+            </div>
+            <div onclick="switchTab('quiz')" class="cursor-pointer group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 hover:border-emerald-500 transition-all">
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-zh font-bold text-xl mb-3">考</div>
+              <h4 class="font-bold group-hover:text-emerald-600 transition-colors">Mini Mock Test HSK 1</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Simulasi Listening + Reading dengan skala penilaian resmi 0–200.</p>
+            </div>
+          </div>
+
+          <!-- Official New HSK 3.0 (2026) Info & Comparison -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Comparison Table -->
+            <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
+              <h3 class="text-base font-bold mb-1 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-crimson-600"></span>
+                Sistem New HSK 3.0 (三等九级 • 3 Tahap, 9 Level)
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Pembaruan silabus 2026 menekankan keseimbangan 4 keterampilan + menulis tangan sejak Band 1.</p>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs sm:text-sm text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                      <th class="py-2 pr-3 font-bold">Tahap</th>
+                      <th class="py-2 px-3 font-bold">Level</th>
+                      <th class="py-2 px-3 font-bold">HSK 2.0 (Lama)</th>
+                      <th class="py-2 pl-3 font-bold text-crimson-600 dark:text-crimson-400">New HSK 3.0 (2026)</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80">
+                    <tr class="bg-crimson-50/40 dark:bg-crimson-950/20 font-semibold">
+                      <td class="py-2.5 pr-3">Dasar (初等)</td>
+                      <td class="py-2.5 px-3">Band 1</td>
+                      <td class="py-2.5 px-3 text-slate-500">150 kata</td>
+                      <td class="py-2.5 pl-3 text-crimson-700 dark:text-crimson-300">300 kata (+ Hanzi tulis)</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2.5 pr-3">Dasar (初等)</td>
+                      <td class="py-2.5 px-3">Band 2</td>
+                      <td class="py-2.5 px-3 text-slate-500">300 kata</td>
+                      <td class="py-2.5 pl-3">500 kata</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2.5 pr-3">Dasar (初等)</td>
+                      <td class="py-2.5 px-3">Band 3</td>
+                      <td class="py-2.5 px-3 text-slate-500">600 kata</td>
+                      <td class="py-2.5 pl-3">1.000 kata</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2.5 pr-3">Menengah (中等)</td>
+                      <td class="py-2.5 px-3">Band 4 – 6</td>
+                      <td class="py-2.5 px-3 text-slate-500">1.200 – 5.000 kata</td>
+                      <td class="py-2.5 pl-3">2.000 – 4.000+ kata</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2.5 pr-3">Mahir (高等)</td>
+                      <td class="py-2.5 px-3">Band 7 – 9</td>
+                      <td class="py-2.5 px-3 text-slate-500">—</td>
+                      <td class="py-2.5 pl-3 font-semibold">Hingga 11.000 kata</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- HSK 1 Exam Structure -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
+              <div>
+                <h3 class="text-base font-bold mb-3">Struktur Ujian HSK 1</h3>
+                <div class="space-y-3 text-xs">
+                  <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+                    <p class="font-bold text-crimson-600 dark:text-crimson-400">1. Listening (听力)</p>
+                    <p class="text-slate-600 dark:text-slate-300 mt-0.5">20 soal • Skor maks 100 poin.</p>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+                    <p class="font-bold text-indigo-600 dark:text-indigo-400">2. Reading (阅读)</p>
+                    <p class="text-slate-600 dark:text-slate-300 mt-0.5">20 soal • Skor maks 100 poin.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="mt-4 p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-xs">
+                <p class="font-bold text-emerald-800 dark:text-emerald-300">Total: 40 Soal • Skor Maks 200</p>
+                <p class="text-emerald-700 dark:text-emerald-400 mt-0.5">Batas kelulusan resmi: <strong>≥ 120 poin</strong>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. MODULE 2: PINYIN & 4 NADA
+    // =========================================================================
+    function selectPinyin(p, isInitial) {
+      const list = isInitial ? PINYIN_INITIALS : PINYIN_FINALS;
+      const item = list.find(x => x.p === p);
+      if (!item) return;
+      selectedPinyinItem = item;
+      speakZH(item.zh);
+      if (!state.masteredPinyin.includes(item.p)) {
+        state.masteredPinyin.push(item.p);
+        saveState();
+      }
+      renderCurrentTab();
+    }
+
+    function startToneDrill() {
+      toneDrill = { score:0, total:0, current:null, answered:false, chosen:null };
+      nextToneDrill();
+    }
+
+    function nextToneDrill() {
+      const item = TONE_DRILL_WORDS[Math.floor(Math.random() * TONE_DRILL_WORDS.length)];
+      toneDrill.current = item;
+      toneDrill.answered = false;
+      toneDrill.chosen = null;
+      renderCurrentTab();
+      setTimeout(() => speakZH(item.zh), 150);
+    }
+
+    function answerToneDrill(toneNum) {
+      if (toneDrill.answered) return;
+      toneDrill.answered = true;
+      toneDrill.chosen = toneNum;
+      toneDrill.total += 1;
+      if (toneNum === toneDrill.current.tone) toneDrill.score += 1;
+      renderCurrentTab();
+    }
+
+    function renderPinyin(el) {
+      el.innerHTML = `
+        <div class="space-y-5">
+          <!-- Sub-nav -->
+          <div class="flex flex-wrap gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3">
+            <button onclick="pinyinTab='tones'; renderCurrentTab()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${pinyinTab==='tones' ? 'bg-crimson-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">4 Nada & Kurva Pitch</button>
+            <button onclick="pinyinTab='table'; renderCurrentTab()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${pinyinTab==='table' ? 'bg-crimson-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">Tabel Initials & Finals</button>
+            <button onclick="pinyinTab='drill'; if(!toneDrill.current) startToneDrill(); else renderCurrentTab()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${pinyinTab==='drill' ? 'bg-crimson-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">🎧 Latihan Tebak Nada</button>
+          </div>
+
+          ${pinyinTab === 'tones' ? `
+            <!-- 4 Tones + Neutral SVG Pitch Curves -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+              ${TONES_INFO.map(t => `
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between shadow-sm">
+                  <div>
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="text-xs font-extrabold ${t.tw}">${t.name}</span>
+                      <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800">${t.pitch}</span>
+                    </div>
+                    <!-- SVG Pitch Curve -->
+                    <div class="my-3 rounded-xl border ${t.bg} p-2">
+                      <svg viewBox="0 0 100 70" class="w-full h-16">
+                        <line x1="8" y1="16" x2="92" y2="16" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="3"/>
+                        <line x1="8" y1="36" x2="92" y2="36" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="3"/>
+                        <line x1="8" y1="58" x2="92" y2="58" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="3"/>
+                        ${t.svg}
+                      </svg>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">${t.desc}</p>
+                  </div>
+                  <button onclick="speakZH('${t.exChar}')" class="mt-4 w-full py-2.5 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 flex items-center justify-between transition-colors">
+                    <div class="text-left">
+                      <span class="font-zh font-bold text-lg mr-1.5">${t.exChar}</span>
+                      <span class="text-sm font-bold ${t.tw}">${t.exPin}</span>
+                      <span class="text-[11px] text-slate-500 block">${t.exMean}</span>
+                    </div>
+                    <span class="text-base">🔊</span>
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          ` : pinyinTab === 'table' ? `
+            <!-- Initials & Finals Interactive Tables -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div class="lg:col-span-2 space-y-5">
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+                  <h3 class="text-sm font-bold mb-3">Konsonan Awal (Initials / <span class="font-zh">声母</span>)</h3>
+                  <div class="grid grid-cols-4 sm:grid-cols-6 gap-2">
+                    ${PINYIN_INITIALS.map(item => `
+                      <button onclick="selectPinyin('${item.p}', true)" class="py-2.5 rounded-xl border text-center font-bold text-sm transition-all ${
+                        selectedPinyinItem.p === item.p ? 'border-crimson-600 bg-crimson-50 dark:bg-crimson-600/20 text-crimson-700 dark:text-crimson-300' :
+                        state.masteredPinyin.includes(item.p) ? 'border-emerald-500/40 bg-emerald-50/40 dark:bg-emerald-950/20' :
+                        'border-slate-200 dark:border-slate-800 hover:border-slate-400'
+                      }">${item.p}</button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+                  <h3 class="text-sm font-bold mb-3">Vokal Akhir (Finals / <span class="font-zh">韵母</span>)</h3>
+                  <div class="grid grid-cols-4 sm:grid-cols-6 gap-2">
+                    ${PINYIN_FINALS.map(item => `
+                      <button onclick="selectPinyin('${item.p}', false)" class="py-2.5 rounded-xl border text-center font-bold text-sm transition-all ${
+                        selectedPinyinItem.p === item.p ? 'border-crimson-600 bg-crimson-50 dark:bg-crimson-600/20 text-crimson-700 dark:text-crimson-300' :
+                        state.masteredPinyin.includes(item.p) ? 'border-emerald-500/40 bg-emerald-50/40 dark:bg-emerald-950/20' :
+                        'border-slate-200 dark:border-slate-800 hover:border-slate-400'
+                      }">${item.p}</button>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Inspector -->
+              <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 h-fit sticky top-20 text-center">
+                <div class="w-24 h-24 mx-auto rounded-2xl bg-crimson-50 dark:bg-crimson-600/20 text-crimson-600 dark:text-crimson-400 flex items-center justify-center text-4xl font-extrabold">
+                  ${selectedPinyinItem.p}
+                </div>
+                <p class="text-xs text-slate-500 mt-3">Contoh bunyi: <span class="font-zh font-bold text-base text-slate-900 dark:text-white">${selectedPinyinItem.zh}</span></p>
+                <button onclick="speakZH('${selectedPinyinItem.zh}')" class="mt-3 px-4 py-2 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-bold">
+                  🔊 Putar Audio (zh-CN)
+                </button>
+                <div class="mt-5 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 text-left">
+                  <p class="text-[11px] font-bold uppercase text-slate-500 mb-1">Tips Pelafalan Indonesia</p>
+                  <p class="text-sm text-slate-700 dark:text-slate-300">${selectedPinyinItem.tip}</p>
+                </div>
+              </div>
+            </div>
+          ` : `
+            <!-- Tone Drill Mini-Game -->
+            <div class="max-w-md mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 text-center shadow-sm">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-6">
+                <span>Latihan Tebak Nada (1–4)</span>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">Skor: ${toneDrill.score}/${toneDrill.total}</span>
+              </div>
+
+              <button onclick="speakZH('${toneDrill.current.zh}')" class="w-28 h-28 mx-auto rounded-full bg-crimson-50 dark:bg-crimson-600/20 border-2 border-crimson-600/30 text-crimson-600 dark:text-crimson-400 flex flex-col items-center justify-center hover:scale-105 transition-transform mb-4">
+                <span class="text-4xl">🔊</span>
+                <span class="text-[11px] font-bold mt-1">Putar Ulang</span>
+              </button>
+
+              ${toneDrill.answered ? `
+                <div class="mb-5">
+                  <p class="font-zh text-3xl font-bold">${toneDrill.current.zh} <span class="text-xl ml-1">${colorizePinyin(toneDrill.current.pin)}</span></p>
+                  <p class="text-xs text-slate-500 mt-1">Arti: ${toneDrill.current.mean} • Nada ${toneDrill.current.tone}</p>
+                </div>
+              ` : `<p class="text-xs text-slate-500 mb-6">Dengarkan audio lalu pilih nada yang tepat!</p>`}
+
+              <div class="grid grid-cols-2 gap-3">
+                ${[
+                  { n:1, lbl:'Nada 1 (—)', c:'text-red-600 dark:text-red-400' },
+                  { n:2, lbl:'Nada 2 (/)', c:'text-amber-600 dark:text-amber-400' },
+                  { n:3, lbl:'Nada 3 (V)', c:'text-emerald-600 dark:text-emerald-400' },
+                  { n:4, lbl:'Nada 4 (\\)', c:'text-blue-600 dark:text-blue-400' }
+                ].map(b => {
+                  let cls = 'border-slate-200 dark:border-slate-700 hover:border-crimson-500';
+                  if (toneDrill.answered) {
+                    if (b.n === toneDrill.current.tone) cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50';
+                    else if (b.n === toneDrill.chosen) cls = 'border-crimson-600 bg-crimson-50 dark:bg-crimson-950/50';
+                  }
+                  return `
+                    <button onclick="answerToneDrill(${b.n})" ${toneDrill.answered ? 'disabled' : ''} class="py-3.5 rounded-xl border-2 font-extrabold text-sm transition-all ${cls} ${b.c}">
+                      ${b.lbl}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              ${toneDrill.answered ? `
+                <button onclick="nextToneDrill()" class="mt-6 w-full py-3 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white font-bold text-sm">
+                  Kata Berikutnya →
+                </button>
+              ` : ''}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. MODULE 3: HANZI & LATIHAN TULIS (TIAN ZI GE CANVAS)
+    // =========================================================================
+    function openHanziModal(id) {
+      const h = HANZI_DATA.find(x => x.id === id);
+      if (!h) return;
+      const done = state.masteredHanzi.includes(h.id);
+      canvasStrokes = [];
+      currentStroke = [];
+
+      document.getElementById('hanzi-modal-body').innerHTML = `
+        <div class="flex items-start justify-between mb-4">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300">${h.cat} • ${h.strokes} Goresan • Radikal: ${h.rad}</span>
+          <button onclick="closeHanziModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Left: Info & Examples -->
+          <div class="space-y-4">
+            <div class="flex items-center gap-4">
+              <div class="w-20 h-20 shrink-0 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center font-zh text-5xl font-bold text-crimson-600 dark:text-crimson-400">
+                ${h.char}
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xl font-extrabold">${colorizePinyin(h.pin)}</span>
+                  <button onclick="speakZH('${h.char}')" class="p-1.5 rounded-lg bg-crimson-50 dark:bg-crimson-600/20 text-crimson-600 hover:bg-crimson-100">🔊</button>
+                </div>
+                <p class="text-lg font-bold mt-0.5">${h.mean}</p>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Contoh Kosakata</p>
+              ${h.ex.map(e => `
+                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+                  <div>
+                    <p class="font-zh font-bold text-base">${e.w} <span class="text-xs font-sans ml-1">${colorizePinyin(e.p)}</span></p>
+                    <p class="text-xs text-slate-600 dark:text-slate-300">${e.m}</p>
+                  </div>
+                  <button onclick="speakZH('${e.w}')" class="p-2 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-crimson-600">🔊</button>
+                </div>
+              `).join('')}
+            </div>
+
+            <button onclick="toggleMasterHanzi('${h.id}')" class="w-full py-2.5 rounded-xl font-bold text-sm transition-all ${
+              done ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-crimson-600 hover:bg-crimson-700 text-white'
+            }">
+              ${done ? '✓ Sudah Hafal (Klik batal)' : 'Tandai Sudah Hafal'}
+            </button>
+          </div>
+
+          <!-- Right: Tian Zi Ge Writing Canvas -->
+          <div class="flex flex-col items-center">
+            <div class="w-full flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Latihan Tulis (田字格)</span>
+              <button id="btn-guide-toggle" onclick="toggleCanvasGuide('${h.char}')" class="text-xs font-semibold px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700">
+                Panduan: ${canvasGuideOn ? 'ON' : 'OFF'}
+              </button>
+            </div>
+
+            <div class="relative w-56 h-56 rounded-2xl border-2 border-crimson-600/50 bg-white dark:bg-slate-950 tianzige-bg overflow-hidden touch-none select-none shadow-inner">
+              <!-- Diagonal dashed guides -->
+              <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-25" viewBox="0 0 100 100">
+                <line x1="0" y1="0" x2="100" y2="100" stroke="#DC2626" stroke-width="0.6" stroke-dasharray="3"/>
+                <line x1="100" y1="0" x2="0" y2="100" stroke="#DC2626" stroke-width="0.6" stroke-dasharray="3"/>
+              </svg>
+              <!-- Watermark Guide -->
+              <div id="canvas-watermark" class="absolute inset-0 flex items-center justify-center font-zh text-[150px] font-bold text-slate-300/60 dark:text-slate-700/50 pointer-events-none select-none leading-none ${canvasGuideOn ? '' : 'hidden'}">
+                ${h.char}
+              </div>
+              <canvas id="hanzi-canvas" width="224" height="224" class="relative z-10 w-full h-full cursor-crosshair"></canvas>
+            </div>
+
+            <div class="flex gap-2 mt-3 w-56">
+              <button onclick="undoHanziStroke()" class="flex-1 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">↶ Undo</button>
+              <button onclick="clearHanziCanvas()" class="flex-1 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-crimson-600">✕ Hapus</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const modal = document.getElementById('hanzi-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      initHanziCanvas();
+    }
+
+    function closeHanziModal() {
+      const modal = document.getElementById('hanzi-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function toggleMasterHanzi(id) {
+      const idx = state.masteredHanzi.indexOf(id);
+      if (idx > -1) state.masteredHanzi.splice(idx, 1);
+      else state.masteredHanzi.push(id);
+      saveState();
+      openHanziModal(id);
+      renderCurrentTab();
+    }
+
+    function toggleCanvasGuide() {
+      canvasGuideOn = !canvasGuideOn;
+      const wm = document.getElementById('canvas-watermark');
+      const btn = document.getElementById('btn-guide-toggle');
+      if (wm) wm.classList.toggle('hidden', !canvasGuideOn);
+      if (btn) btn.textContent = `Panduan: ${canvasGuideOn ? 'ON' : 'OFF'}`;
+    }
+
+    function initHanziCanvas() {
+      const canvas = document.getElementById('hanzi-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: (clientX - rect.left) * (canvas.width / rect.width),
+          y: (clientY - rect.top) * (canvas.height / rect.height)
+        };
+      }
+
+      function start(e) {
+        e.preventDefault();
+        isDrawing = true;
+        currentStroke = [getPos(e)];
+        redrawHanziCanvas();
+      }
+
+      function move(e) {
+        if (!isDrawing) return;
+        e.preventDefault();
+        currentStroke.push(getPos(e));
+        redrawHanziCanvas();
+      }
+
+      function end() {
+        if (!isDrawing) return;
+        isDrawing = false;
+        if (currentStroke.length > 0) canvasStrokes.push(currentStroke);
+        currentStroke = [];
+        redrawHanziCanvas();
+      }
+
+      canvas.addEventListener('mousedown', start);
+      canvas.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+      canvas.addEventListener('touchstart', start, { passive: false });
+      canvas.addEventListener('touchmove', move, { passive: false });
+      canvas.addEventListener('touchend', end);
+    }
+
+    function redrawHanziCanvas() {
+      const canvas = document.getElementById('hanzi-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 7;
+      ctx.strokeStyle = state.darkMode ? '#F8FAFC' : '#0F172A';
+
+      const all = [...canvasStrokes, ...(currentStroke.length ? [currentStroke] : [])];
+      all.forEach(stroke => {
+        if (stroke.length === 0) return;
+        ctx.beginPath();
+        ctx.moveTo(stroke[0].x, stroke[0].y);
+        for (let i = 1; i < stroke.length; i++) ctx.lineTo(stroke[i].x, stroke[i].y);
+        ctx.stroke();
+      });
+    }
+
+    function undoHanziStroke() {
+      canvasStrokes.pop();
+      redrawHanziCanvas();
+    }
+
+    function clearHanziCanvas() {
+      canvasStrokes = [];
+      currentStroke = [];
+      redrawHanziCanvas();
+    }
+
+    function renderHanzi(el) {
+      const cats = ['Semua', ...new Set(HANZI_DATA.map(h => h.cat))];
+      const filtered = HANZI_DATA.filter(h => {
+        const mCat = hanziCat === 'Semua' || h.cat === hanziCat;
+        const done = state.masteredHanzi.includes(h.id);
+        const mStat = hanziFilter === 'Semua' || (hanziFilter === 'Sudah Hafal' && done) || (hanziFilter === 'Belum Hafal' && !done);
+        const q = hanziSearch.toLowerCase();
+        const mQ = !q || h.char.includes(q) || h.pin.toLowerCase().includes(q) || h.mean.toLowerCase().includes(q);
+        return mCat && mStat && mQ;
+      });
+
+      el.innerHTML = `
+        <div class="space-y-5">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3">
+            <div class="flex flex-col sm:flex-row gap-3">
+              <input type="text" value="${hanziSearch}" oninput="hanziSearch=this.value; renderCurrentTab()" placeholder="Cari Hanzi, Pinyin, atau arti..."
+                class="flex-1 px-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-crimson-600/40" />
+              <div class="flex gap-1.5">
+                ${['Semua', 'Belum Hafal', 'Sudah Hafal'].map(st => `
+                  <button onclick="hanziFilter='${st}'; renderCurrentTab()" class="px-3 py-2 rounded-xl text-xs font-bold transition-all ${hanziFilter===st ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${st}</button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${cats.map(c => `
+                <button onclick="hanziCat='${c}'; renderCurrentTab()" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${hanziCat===c ? 'bg-crimson-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'}">${c}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3">
+            ${filtered.map(h => {
+              const done = state.masteredHanzi.includes(h.id);
+              return `
+                <button onclick="openHanziModal('${h.id}')" class="relative group bg-white dark:bg-slate-900 border ${done ? 'border-emerald-500/50 bg-emerald-50/30 dark:bg-emerald-950/20' : 'border-slate-200 dark:border-slate-800'} hover:border-crimson-600 rounded-2xl p-4 flex flex-col items-center text-center transition-all shadow-sm">
+                  <span class="absolute top-2 left-2.5 text-[10px] font-bold text-slate-400">${h.strokes}画</span>
+                  ${done ? '<span class="absolute top-2.5 right-2.5 w-2.5 h-2.5 rounded-full bg-emerald-500"></span>' : ''}
+                  <span class="font-zh text-4xl font-bold mt-2 group-hover:text-crimson-600 transition-colors">${h.char}</span>
+                  ${state.showPinyin ? `<span class="text-xs mt-1.5">${colorizePinyin(h.pin)}</span>` : ''}
+                  <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 mt-0.5 line-clamp-1">${h.mean}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. MODULE 4: KOSAKATA & FLASHCARD 3D
+    // =========================================================================
+    function getFilteredVocab() {
+      const q = vocabSearch.toLowerCase();
+      let list = VOCAB_DATA.filter(v => {
+        const mCat = vocabCat === 'Semua' || v.cat === vocabCat;
+        const mQ = !q || v.zh.includes(q) || v.pin.toLowerCase().includes(q) || v.mean.toLowerCase().includes(q);
+        return mCat && mQ;
+      });
+      if (vocabView === 'flashcard' && flashcardShuffled && shuffledOrder.length === list.length) {
+        return shuffledOrder.map(i => list[i]);
+      }
+      return list;
+    }
+
+    function shuffleFlashcards() {
+      const list = VOCAB_DATA.filter(v => (vocabCat === 'Semua' || v.cat === vocabCat));
+      shuffledOrder = list.map((_, i) => i).sort(() => Math.random() - 0.5);
+      flashcardShuffled = true;
+      flashcardIndex = 0;
+      flashcardFlipped = false;
+      showToast('Dek flashcard diacak!');
+      renderCurrentTab();
+    }
+
+    function toggleMasterVocab(id) {
+      const idx = state.masteredVocab.indexOf(id);
+      if (idx > -1) state.masteredVocab.splice(idx, 1);
+      else state.masteredVocab.push(id);
+      saveState();
+      renderCurrentTab();
+    }
+
+    function handleFlashcardAction(mastered) {
+      const deck = getFilteredVocab();
+      if (!deck.length) return;
+      const card = deck[flashcardIndex % deck.length];
+      if (mastered && !state.masteredVocab.includes(card.id)) {
+        state.masteredVocab.push(card.id);
+        saveState();
+        showToast('Ditandai Sudah Hafal!');
+      } else if (!mastered) {
+        const idx = state.masteredVocab.indexOf(card.id);
+        if (idx > -1) { state.masteredVocab.splice(idx, 1); saveState(); }
+      }
+      flashcardFlipped = false;
+      flashcardIndex = (flashcardIndex + 1) % deck.length;
+      renderCurrentTab();
+    }
+
+    function renderVocab(el) {
+      const cats = ['Semua', ...new Set(VOCAB_DATA.map(v => v.cat))];
+      const filtered = getFilteredVocab();
+
+      el.innerHTML = `
+        <div class="space-y-5">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex gap-2">
+                <button onclick="vocabView='list'; renderCurrentTab()" class="px-4 py-2 rounded-xl text-xs font-bold transition-all ${vocabView==='list' ? 'bg-crimson-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">Daftar (${filtered.length})</button>
+                <button onclick="vocabView='flashcard'; flashcardIndex=0; flashcardFlipped=false; flashcardShuffled=false; renderCurrentTab()" class="px-4 py-2 rounded-xl text-xs font-bold transition-all ${vocabView==='flashcard' ? 'bg-crimson-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">🃏 Flashcard 3D</button>
+              </div>
+              <input type="text" value="${vocabSearch}" oninput="vocabSearch=this.value; flashcardIndex=0; flashcardShuffled=false; renderCurrentTab()" placeholder="Cari kosakata..."
+                class="sm:w-64 px-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-crimson-600/40" />
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${cats.map(c => `
+                <button onclick="vocabCat='${c}'; flashcardIndex=0; flashcardFlipped=false; flashcardShuffled=false; renderCurrentTab()" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${vocabCat===c ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'}">${c}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          ${filtered.length === 0 ? `<div class="text-center py-12 text-slate-500 text-sm">Kosakata tidak ditemukan.</div>` :
+            vocabView === 'list' ? `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                ${filtered.map(v => {
+                  const done = state.masteredVocab.includes(v.id);
+                  return `
+                    <div class="bg-white dark:bg-slate-900 border ${done ? 'border-emerald-500/40' : 'border-slate-200 dark:border-slate-800'} rounded-2xl p-4 flex items-center justify-between gap-3">
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                          <span class="font-zh font-bold text-lg">${v.zh}</span>
+                          <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-500">${v.pos}</span>
+                          ${state.showPinyin ? `<span class="text-xs">${colorizePinyin(v.pin)}</span>` : ''}
+                        </div>
+                        <p class="text-sm font-semibold text-slate-700 dark:text-slate-200 mt-0.5">${v.mean}</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 font-zh mt-1 truncate">${v.ex}</p>
+                      </div>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="speakZH('${v.zh}')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:text-crimson-600" title="Putar Audio">🔊</button>
+                        <button onclick="toggleMasterVocab('${v.id}')" class="p-2 rounded-xl transition-colors ${done ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-emerald-600'}" title="Tandai Hafal">✓</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : (() => {
+              const card = filtered[flashcardIndex % filtered.length];
+              return `
+                <div class="max-w-lg mx-auto space-y-5 py-2">
+                  <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+                    <span>Kartu ${(flashcardIndex % filtered.length) + 1} / ${filtered.length}</span>
+                    <button onclick="shuffleFlashcards()" class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300">🔀 Acak Dek</button>
+                  </div>
+
+                  <div class="perspective-1000 h-72 cursor-pointer" onclick="flashcardFlipped=!flashcardFlipped; renderCurrentTab()">
+                    <div class="relative w-full h-full transition-transform duration-500 transform-style-3d ${flashcardFlipped ? 'rotate-y-180' : ''}">
+                      <!-- Front -->
+                      <div class="absolute inset-0 backface-hidden bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-3xl p-8 flex flex-col items-center justify-center text-center shadow-sm">
+                        <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px] font-bold text-slate-500 mb-3">${card.pos} • ${card.cat}</span>
+                        <p class="font-zh text-5xl font-bold">${card.zh}</p>
+                        ${state.showPinyin ? `<p class="text-base mt-3">${colorizePinyin(card.pin)}</p>` : ''}
+                        <button onclick="event.stopPropagation(); speakZH('${card.zh}')" class="mt-5 px-4 py-2 rounded-full bg-crimson-50 dark:bg-crimson-600/20 text-crimson-600 dark:text-crimson-400 text-xs font-bold">
+                          🔊 Putar Audio
+                        </button>
+                      </div>
+                      <!-- Back -->
+                      <div class="absolute inset-0 backface-hidden rotate-y-180 bg-slate-900 dark:bg-slate-800 text-white rounded-3xl p-7 flex flex-col items-center justify-center text-center shadow-lg">
+                        <span class="text-[11px] font-bold uppercase tracking-widest text-crimson-400 mb-1">Arti Bahasa Indonesia</span>
+                        <p class="text-2xl sm:text-3xl font-extrabold mb-4">${card.mean}</p>
+                        <div class="w-full p-3.5 rounded-2xl bg-white/10 text-left">
+                          <div class="flex items-center justify-between gap-2">
+                            <p class="font-zh text-sm font-bold">${card.ex}</p>
+                            <button onclick="event.stopPropagation(); speakZH('${card.ex}')" class="text-xs px-2 py-1 rounded bg-white/10 hover:bg-white/20">🔊</button>
+                          </div>
+                          <p class="text-xs text-slate-300 mt-1">${card.exMean}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-3">
+                    <button onclick="handleFlashcardAction(false)" class="py-3.5 rounded-2xl border-2 border-slate-200 dark:border-slate-700 font-bold text-sm hover:bg-slate-100 dark:hover:bg-slate-800">↺ Ulangi Lagi</button>
+                    <button onclick="handleFlashcardAction(true)" class="py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">✓ Sudah Hafal</button>
+                  </div>
+                </div>
+              `;
+            })()}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. MODULE 5: TATA BAHASA (YUFA)
+    // =========================================================================
+    function toggleMasterGrammar(id) {
+      const idx = state.masteredGrammar.indexOf(id);
+      if (idx > -1) state.masteredGrammar.splice(idx, 1);
+      else state.masteredGrammar.push(id);
+      saveState();
+      renderCurrentTab();
+    }
+
+    function renderGrammar(el) {
+      el.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <p class="text-sm text-slate-600 dark:text-slate-400">20 pola tata bahasa (语法) wajib New HSK 3.0 Band 1.</p>
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400">
+              ${state.masteredGrammar.length} / ${GRAMMAR_DATA.length} Paham
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4">
+            ${GRAMMAR_DATA.map((g, idx) => {
+              const done = state.masteredGrammar.includes(g.id);
+              return `
+                <div class="bg-white dark:bg-slate-900 border ${done ? 'border-emerald-500/50' : 'border-slate-200 dark:border-slate-800'} rounded-2xl p-5 sm:p-6 shadow-sm">
+                  <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+                    <div>
+                      <span class="text-[11px] font-bold uppercase tracking-wider text-crimson-600 dark:text-crimson-400">#${idx+1} • ${g.cat}</span>
+                      <h3 class="font-zh text-xl font-extrabold mt-0.5">${g.title}</h3>
+                    </div>
+                    <button onclick="toggleMasterGrammar('${g.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${done ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">
+                      ${done ? '✓ Sudah Paham' : 'Tandai Paham'}
+                    </button>
+                  </div>
+
+                  <div class="px-3.5 py-2.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/60 dark:border-indigo-800/50 text-xs font-semibold text-indigo-900 dark:text-indigo-200 mb-3 font-zh">
+                    Struktur: ${g.formula}
+                  </div>
+                  <p class="text-sm text-slate-600 dark:text-slate-300 mb-4 leading-relaxed">${g.desc}</p>
+
+                  <div class="space-y-2">
+                    ${g.ex.map(e => `
+                      <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60">
+                        <div>
+                          <p class="font-zh font-bold text-sm sm:text-base">${e.zh}</p>
+                          ${state.showPinyin ? `<p class="text-xs mt-0.5">${colorizePinyin(e.pin)}</p>` : ''}
+                          <p class="text-xs text-slate-700 dark:text-slate-300 mt-1">${e.id}</p>
+                        </div>
+                        <button onclick="speakZH('${e.zh}')" class="p-2 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-crimson-600 shrink-0">🔊</button>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 11. MODULE 6: SIMULASI UJIAN NEW HSK 1
+    // =========================================================================
+    function startQuiz(mode) {
+      let pool = [];
+      if (mode === 'listening') pool = QUIZ_DATA.filter(q => q.type === 'listening');
+      else if (mode === 'vocab') pool = QUIZ_DATA.filter(q => q.type === 'vocab');
+      else if (mode === 'grammar') pool = QUIZ_DATA.filter(q => q.type === 'grammar');
+      else pool = [...QUIZ_DATA];
+
+      pool = pool.sort(() => Math.random() - 0.5).slice(0, mode === 'mock' ? 20 : 10);
+
+      quizState = {
+        active: true,
+        finished: false,
+        mode,
+        questions: pool,
+        currentIndex: 0,
+        answers: new Array(pool.length).fill(null),
+        timerSec: mode === 'mock' ? 600 : 300,
+        timerInterval: null
+      };
+
+      quizState.timerInterval = setInterval(() => {
+        quizState.timerSec -= 1;
+        const t = document.getElementById('quiz-timer');
+        if (t) t.textContent = `⏱ ${formatTime(quizState.timerSec)}`;
+        if (quizState.timerSec <= 0) finishQuiz();
+      }, 1000);
+
+      renderCurrentTab();
+    }
+
+    function formatTime(sec) {
+      return `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+    }
+
+    function selectQuizAnswer(idx) {
+      quizState.answers[quizState.currentIndex] = idx;
+      renderCurrentTab();
+    }
+
+    function finishQuiz() {
+      clearInterval(quizState.timerInterval);
+      quizState.active = false;
+      quizState.finished = true;
+
+      let score = 0;
+      quizState.questions.forEach((q, i) => { if (quizState.answers[i] === q.ans) score++; });
+      const hskScore = Math.round((score / quizState.questions.length) * 200);
+      const passed = hskScore >= 120;
+      const modeNames = { listening:'Listening (听力)', vocab:'Kosakata & Hanzi', grammar:'Tata Bahasa', mock:'Mini Mock Test HSK 1' };
+
+      state.quizHistory.unshift({
+        date: new Date().toLocaleDateString('id-ID', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }),
+        mode: modeNames[quizState.mode] || 'Simulasi',
+        score,
+        total: quizState.questions.length,
+        hskScore,
+        passed
+      });
+      if (state.quizHistory.length > 10) state.quizHistory.pop();
+      saveState();
+      renderCurrentTab();
+    }
+
+    function renderQuiz(el) {
+      if (quizState.active) {
+        const q = quizState.questions[quizState.currentIndex];
+        const chosen = quizState.answers[quizState.currentIndex];
+        const isLast = quizState.currentIndex === quizState.questions.length - 1;
+
+        el.innerHTML = `
+          <div class="max-w-2xl mx-auto space-y-5">
+            <div class="flex items-center justify-between bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-5 py-3.5">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Soal ${quizState.currentIndex + 1} / ${quizState.questions.length}</span>
+              <span id="quiz-timer" class="font-mono text-sm font-extrabold text-crimson-600 dark:text-crimson-400">⏱ ${formatTime(quizState.timerSec)}</span>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm">
+              <span class="inline-block px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-bold uppercase text-slate-600 dark:text-slate-300 mb-3">
+                ${q.type === 'listening' ? '🎧 Listening (听力)' : q.type === 'vocab' ? '📖 Kosakata & Hanzi' : '📝 Tata Bahasa & Bacaan'}
+              </span>
+
+              ${q.audio ? `
+                <div class="mb-5 p-4 rounded-xl bg-crimson-50/70 dark:bg-crimson-950/30 border border-crimson-200 dark:border-crimson-800/50 flex items-center justify-between">
+                  <span class="text-xs font-bold text-crimson-800 dark:text-crimson-300">Klik untuk memutar audio soal (zh-CN)</span>
+                  <button onclick="speakZH('${q.audio}')" class="px-4 py-2 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-bold">🔊 Putar Audio</button>
+                </div>
+              ` : ''}
+
+              <h3 class="font-zh text-lg sm:text-xl font-bold leading-relaxed mb-6">${q.q}</h3>
+
+              <div class="space-y-2.5">
+                ${q.opts.map((opt, idx) => `
+                  <button onclick="selectQuizAnswer(${idx})" class="w-full text-left px-4 py-3.5 rounded-xl border-2 font-zh font-semibold text-sm sm:text-base transition-all flex items-center gap-3 ${
+                    chosen === idx ? 'border-crimson-600 bg-crimson-50 dark:bg-crimson-600/20 text-crimson-700 dark:text-crimson-300' : 'border-slate-200 dark:border-slate-700 hover:border-slate-400'
+                  }">
+                    <span class="w-6 h-6 rounded-full border flex items-center justify-center text-xs font-sans font-bold ${chosen === idx ? 'border-crimson-600 bg-crimson-600 text-white' : 'border-slate-300 dark:border-slate-600'}">${String.fromCharCode(65+idx)}</span>
+                    <span>${opt}</span>
+                  </button>
+                `).join('')}
+              </div>
+
+              <div class="flex items-center justify-between mt-8 pt-5 border-t border-slate-200 dark:border-slate-800">
+                <button onclick="if(quizState.currentIndex>0){quizState.currentIndex--; renderCurrentTab();}" ${quizState.currentIndex === 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl text-sm font-bold border border-slate-200 dark:border-slate-700 disabled:opacity-40">← Sebelumnya</button>
+                ${isLast ? `
+                  <button onclick="finishQuiz()" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-crimson-600 hover:bg-crimson-700 text-white">Selesai & Nilai</button>
+                ` : `
+                  <button onclick="quizState.currentIndex++; renderCurrentTab();" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900">Selanjutnya →</button>
+                `}
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (quizState.finished) {
+        let score = 0;
+        quizState.questions.forEach((q, i) => { if (quizState.answers[i] === q.ans) score++; });
+        const hskScore = Math.round((score / quizState.questions.length) * 200);
+        const passed = hskScore >= 120;
+
+        el.innerHTML = `
+          <div class="max-w-3xl mx-auto space-y-6">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 text-center shadow-sm">
+              <div class="inline-flex px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider mb-3 ${passed ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-crimson-100 text-crimson-700 dark:bg-crimson-950 dark:text-crimson-300'}">
+                ${passed ? '🎉 LULUS NEW HSK 1' : '💪 BELUM LULUS — TERUS BERLATIH'}
+              </div>
+              <h3 class="text-4xl font-extrabold">${hskScore} <span class="text-lg text-slate-400 font-semibold">/ 200</span></h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Benar ${score} dari ${quizState.questions.length} soal. Standar kelulusan resmi HSK 1: ≥ 120/200.</p>
+              <button onclick="quizState.finished=false; renderCurrentTab()" class="mt-5 px-6 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-sm">Kembali ke Menu Simulasi</button>
+            </div>
+
+            <div class="space-y-3">
+              <h4 class="font-bold text-base">Pembahasan Lengkap</h4>
+              ${quizState.questions.map((q, i) => {
+                const ua = quizState.answers[i];
+                const ok = ua === q.ans;
+                return `
+                  <div class="bg-white dark:bg-slate-900 border ${ok ? 'border-emerald-500/40' : 'border-crimson-500/40'} rounded-2xl p-4 sm:p-5">
+                    <div class="flex items-start justify-between gap-2">
+                      <p class="font-zh font-bold text-sm sm:text-base">${i+1}. ${q.q}</p>
+                      <span class="text-xs font-bold shrink-0 ${ok ? 'text-emerald-600' : 'text-crimson-600'}">${ok ? '✓ Benar' : '✗ Salah'}</span>
+                    </div>
+                    <p class="text-xs mt-2 text-slate-600 dark:text-slate-300">
+                      Jawabanmu: <strong class="font-zh">${ua !== null ? q.opts[ua] : 'Kosong'}</strong> • Kunci: <strong class="font-zh text-emerald-600 dark:text-emerald-400">${q.opts[q.ans]}</strong>
+                    </p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 bg-slate-50 dark:bg-slate-800/70 p-2.5 rounded-lg">${q.exp}</p>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      el.innerHTML = `
+        <div class="space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+              <div>
+                <span class="text-xs font-bold text-crimson-600">10 Soal • 5 Menit</span>
+                <h3 class="text-base font-extrabold mt-1">🎧 Listening (听力)</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Latihan mendengar kalimat Mandarin via audio zh-CN.</p>
+              </div>
+              <button onclick="startQuiz('listening')" class="mt-4 w-full py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-xs">Mulai Listening</button>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+              <div>
+                <span class="text-xs font-bold text-indigo-600">10 Soal • 5 Menit</span>
+                <h3 class="text-base font-extrabold mt-1">📖 Kosakata & Hanzi</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Uji Pinyin, arti kata, dan kata bantu bilangan Band 1.</p>
+              </div>
+              <button onclick="startQuiz('vocab')" class="mt-4 w-full py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-xs">Mulai Kosakata</button>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+              <div>
+                <span class="text-xs font-bold text-emerald-600">10 Soal • 5 Menit</span>
+                <h3 class="text-base font-extrabold mt-1">📝 Tata Bahasa</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Melengkapi kalimat, urutan kata, dan bacaan singkat.</p>
+              </div>
+              <button onclick="startQuiz('grammar')" class="mt-4 w-full py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-xs">Mulai Tata Bahasa</button>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 border-2 border-crimson-600/40 rounded-2xl p-5 flex flex-col justify-between shadow-sm">
+              <div>
+                <span class="text-xs font-bold text-crimson-600">20 Soal • 10 Menit</span>
+                <h3 class="text-base font-extrabold mt-1">🏆 Mini Mock Test</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Campuran Listening + Reading, skala resmi 0–200.</p>
+              </div>
+              <button onclick="startQuiz('mock')" class="mt-4 w-full py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white font-bold text-xs">Mulai Mock Test</button>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
+            <h3 class="text-base font-bold mb-4">Riwayat Simulasi Terakhir</h3>
+            ${state.quizHistory.length === 0 ? `<p class="text-sm text-slate-500">Belum ada riwayat simulasi.</p>` : `
+              <div class="space-y-2.5">
+                ${state.quizHistory.map(h => `
+                  <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 text-sm">
+                    <div>
+                      <p class="font-bold">${h.mode}</p>
+                      <p class="text-xs text-slate-500">${h.date}</p>
+                    </div>
+                    <div class="text-right">
+                      <p class="font-extrabold ${h.passed ? 'text-emerald-600 dark:text-emerald-400' : 'text-crimson-600 dark:text-crimson-400'}">${h.hskScore}/200 (${h.score}/${h.total})</p>
+                      <span class="text-[11px] font-bold uppercase ${h.passed ? 'text-emerald-600' : 'text-crimson-600'}">${h.passed ? 'Lulus' : 'Belum Lulus'}</span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 12. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      updateHeaderControls();
+      renderNavigation();
+      renderCurrentTab();
+
+      document.getElementById('hanzi-modal').addEventListener('click', e => {
+        if (e.target.id === 'hanzi-modal') closeHanziModal();
+      });
+      document.getElementById('reset-modal').addEventListener('click', e => {
+        if (e.target.id === 'reset-modal') closeResetModal();
+      });
+    });
+  </script>
+</body>
+</html>

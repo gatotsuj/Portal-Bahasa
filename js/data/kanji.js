@@ -1,0 +1,126 @@
+(function (root) {
+  'use strict';
+  root.N5Data = root.N5Data || {};
+
+  // 103 Kanji Lengkap Standar New JLPT N5 (k1-k48 dipertahankan untuk migrasi v1)
+  root.N5Data.KANJI_DATA = [
+    // 1. Angka (14)
+    { id:'k1', char:'一', cat:'Angka', on:'イチ', kun:'ひと(つ)', mean:'Satu', strokes:1, ex:[{w:'一つ', r:'ひとつ', m:'satu buah'}, {w:'一月', r:'いちがつ', m:'Januari'}] },
+    { id:'k2', char:'二', cat:'Angka', on:'ニ', kun:'ふた(つ)', mean:'Dua', strokes:2, ex:[{w:'二つ', r:'ふたつ', m:'dua buah'}, {w:'二月', r:'にがつ', m:'Februari'}] },
+    { id:'k3', char:'三', cat:'Angka', on:'サン', kun:'みっ(つ)', mean:'Tiga', strokes:3, ex:[{w:'三つ', r:'みっつ', m:'tiga buah'}, {w:'三日', r:'みっか', m:'tanggal 3'}] },
+    { id:'k4', char:'四', cat:'Angka', on:'シ', kun:'よん・よっ(つ)', mean:'Empat', strokes:5, ex:[{w:'四時', r:'よじ', m:'jam 4'}, {w:'四日', r:'よっか', m:'tanggal 4'}] },
+    { id:'k5', char:'五', cat:'Angka', on:'ゴ', kun:'いつ(つ)', mean:'Lima', strokes:4, ex:[{w:'五つ', r:'いつつ', m:'lima buah'}, {w:'五月', r:'ごがつ', m:'Mei'}] },
+    { id:'k6', char:'六', cat:'Angka', on:'ロク', kun:'むっ(つ)', mean:'Enam', strokes:4, ex:[{w:'六時', r:'ろくじ', m:'jam 6'}, {w:'六日', r:'むいか', m:'tanggal 6'}] },
+    { id:'k7', char:'七', cat:'Angka', on:'シチ', kun:'なな(つ)', mean:'Tujuh', strokes:2, ex:[{w:'七時', r:'しちじ', m:'jam 7'}, {w:'七日', r:'なのか', m:'tanggal 7'}] },
+    { id:'k8', char:'八', cat:'Angka', on:'ハチ', kun:'やっ(つ)', mean:'Delapan', strokes:2, ex:[{w:'八百屋', r:'やおや', m:'toko sayur'}, {w:'八日', r:'ようか', m:'tanggal 8'}] },
+    { id:'k9', char:'九', cat:'Angka', on:'キュウ・ク', kun:'ここの(つ)', mean:'Sembilan', strokes:2, ex:[{w:'九時', r:'くじ', m:'jam 9'}, {w:'九月', r:'くがつ', m:'September'}] },
+    { id:'k10', char:'十', cat:'Angka', on:'ジュウ', kun:'とお', mean:'Sepuluh', strokes:2, ex:[{w:'十日', r:'とおか', m:'tanggal 10'}, {w:'十分', r:'じゅっぷん', m:'10 menit'}] },
+    { id:'k11', char:'百', cat:'Angka', on:'ヒャク', kun:'-', mean:'Ratus', strokes:6, ex:[{w:'三百', r:'さんびゃく', m:'300'}, {w:'百円', r:'ひゃくえん', m:'100 yen'}] },
+    { id:'k12', char:'千', cat:'Angka', on:'セン', kun:'ち', mean:'Ribu', strokes:3, ex:[{w:'千円', r:'せんえん', m:'1.000 yen'}, {w:'三千', r:'さんぜん', m:'3.000'}] },
+    { id:'k13', char:'万', cat:'Angka', on:'マン', kun:'-', mean:'Sepuluh Ribu', strokes:3, ex:[{w:'一万円', r:'いちまんえん', m:'10.000 yen'}, {w:'万歳', r:'ばんざい', m:'hore/hidup!'}] },
+    { id:'k14', char:'円', cat:'Angka', on:'エン', kun:'まる(い)', mean:'Yen / Bulat', strokes:4, ex:[{w:'百円', r:'ひゃくえん', m:'100 yen'}, {w:'円い', r:'まるい', m:'bulat'}] },
+
+    // 2. Waktu (14)
+    { id:'k15', char:'日', cat:'Waktu', on:'ニチ・ジツ', kun:'ひ・か', mean:'Hari / Matahari', strokes:4, ex:[{w:'日本', r:'にほん', m:'Jepang'}, {w:'毎日', r:'まいにち', m:'setiap hari'}] },
+    { id:'k16', char:'月', cat:'Waktu', on:'ゲツ・ガツ', kun:'つき', mean:'Bulan', strokes:4, ex:[{w:'月曜日', r:'げつようび', m:'hari Senin'}, {w:'今月', r:'こんげつ', m:'bulan ini'}] },
+    { id:'k17', char:'年', cat:'Waktu', on:'ネン', kun:'とし', mean:'Tahun', strokes:6, ex:[{w:'今年', r:'ことし', m:'tahun ini'}, {w:'来年', r:'らいねん', m:'tahun depan'}] },
+    { id:'k18', char:'時', cat:'Waktu', on:'ジ', kun:'とき', mean:'Jam / Waktu', strokes:10, ex:[{w:'時間', r:'じかん', m:'waktu'}, {w:'時計', r:'とけい', m:'jam tangan/dinding'}] },
+    { id:'k19', char:'分', cat:'Waktu', on:'フン・ブン', kun:'わ(かる)', mean:'Menit / Mengerti', strokes:4, ex:[{w:'五分', r:'ごふん', m:'5 menit'}, {w:'分かる', r:'わかる', m:'mengerti'}] },
+    { id:'k20', char:'今', cat:'Waktu', on:'コン', kun:'いま', mean:'Sekarang', strokes:4, ex:[{w:'今日', r:'きょう', m:'hari ini'}, {w:'今朝', r:'けさ', m:'tadi pagi'}] },
+    { id:'k21', char:'前', cat:'Waktu', on:'ゼン', kun:'まえ', mean:'Depan / Sebelum', strokes:9, ex:[{w:'午前', r:'ごぜん', m:'pagi (AM)'}, {w:'名前', r:'なまえ', m:'nama'}] },
+    { id:'k22', char:'後', cat:'Waktu', on:'ゴ・コウ', kun:'あと・うし(ろ)', mean:'Belakang / Setelah', strokes:9, ex:[{w:'午後', r:'ごご', m:'siang/sore (PM)'}, {w:'後ろ', r:'うしろ', m:'belakang'}] },
+    { id:'k23', char:'週', cat:'Waktu', on:'シュウ', kun:'-', mean:'Minggu (Pekan)', strokes:11, ex:[{w:'今週', r:'こんしゅう', m:'minggu ini'}, {w:'来週', r:'らいしゅう', m:'minggu depan'}] },
+    { id:'k49', char:'午', cat:'Waktu', on:'ゴ', kun:'-', mean:'Tengah Hari', strokes:4, ex:[{w:'午前', r:'ごぜん', m:'pagi (AM)'}, {w:'午後', r:'ごご', m:'siang/sore (PM)'}] },
+    { id:'k50', char:'半', cat:'Waktu', on:'ハン', kun:'なか(ば)', mean:'Setengah', strokes:5, ex:[{w:'一時半', r:'いちじはん', m:'jam 1.30'}, {w:'半分', r:'はんぶん', m:'setengah bagian'}] },
+    { id:'k51', char:'毎', cat:'Waktu', on:'マイ', kun:'-', mean:'Setiap', strokes:6, ex:[{w:'毎日', r:'まいにち', m:'setiap hari'}, {w:'毎朝', r:'まいあさ', m:'setiap pagi'}] },
+    { id:'k52', char:'間', cat:'Waktu', on:'カン・ケン', kun:'あいだ・ま', mean:'Antara / Durasi', strokes:12, ex:[{w:'時間', r:'じかん', m:'waktu'}, {w:'一週間', r:'いっしゅうかん', m:'1 minggu'}] },
+    { id:'k53', char:'何', cat:'Waktu', on:'カ', kun:'なに・なん', mean:'Apa / Berapa', strokes:7, ex:[{w:'何時', r:'なんじ', m:'jam berapa'}, {w:'何人', r:'なんにん', m:'berapa orang'}] },
+
+    // 3. Alam (12)
+    { id:'k24', char:'火', cat:'Alam', on:'カ', kun:'ひ', mean:'Api', strokes:4, ex:[{w:'火曜日', r:'かようび', m:'hari Selasa'}, {w:'花火', r:'はなび', m:'kembang api'}] },
+    { id:'k25', char:'水', cat:'Alam', on:'スイ', kun:'みず', mean:'Air', strokes:4, ex:[{w:'水曜日', r:'すいようび', m:'hari Rabu'}, {w:'お水', r:'おみず', m:'air minum'}] },
+    { id:'k26', char:'木', cat:'Alam', on:'モク', kun:'き', mean:'Pohon / Kayu', strokes:4, ex:[{w:'木曜日', r:'もくようび', m:'hari Kamis'}, {w:'大きな木', r:'おおきなき', m:'pohon besar'}] },
+    { id:'k27', char:'金', cat:'Alam', on:'キン', kun:'かね', mean:'Emas / Uang', strokes:8, ex:[{w:'金曜日', r:'きんようび', m:'hari Jumat'}, {w:'お金', r:'おかね', m:'uang'}] },
+    { id:'k28', char:'土', cat:'Alam', on:'ド', kun:'つち', mean:'Tanah', strokes:3, ex:[{w:'土曜日', r:'どようび', m:'hari Sabtu'}, {w:'お土産', r:'おみやげ', m:'oleh-oleh'}] },
+    { id:'k29', char:'山', cat:'Alam', on:'サン', kun:'やま', mean:'Gunung', strokes:3, ex:[{w:'富士山', r:'ふじさん', m:'Gunung Fuji'}, {w:'山登り', r:'やまのぼり', m:'mendaki gunung'}] },
+    { id:'k30', char:'川', cat:'Alam', on:'セン', kun:'かわ', mean:'Sungai', strokes:3, ex:[{w:'川', r:'かわ', m:'sungai'}, {w:'小川', r:'おがわ', m:'sungai kecil'}] },
+    { id:'k31', char:'雨', cat:'Alam', on:'ウ', kun:'あめ', mean:'Hujan', strokes:8, ex:[{w:'雨', r:'あめ', m:'hujan'}, {w:'大雨', r:'おおあめ', m:'hujan deras'}] },
+    { id:'k32', char:'天', cat:'Alam', on:'テン', kun:'あま', mean:'Langit / Surga', strokes:4, ex:[{w:'天気', r:'てんき', m:'cuaca'}, {w:'天ぷら', r:'てんぷら', m:'tempura'}] },
+    { id:'k54', char:'気', cat:'Alam', on:'キ・ケ', kun:'-', mean:'Semangat / Udara', strokes:6, ex:[{w:'元気', r:'げんき', m:'sehat/semangat'}, {w:'天気', r:'てんき', m:'cuaca'}] },
+    { id:'k55', char:'空', cat:'Alam', on:'クウ', kun:'そら・あ(く)', mean:'Langit / Kosong', strokes:8, ex:[{w:'空', r:'そら', m:'langit'}, {w:'空港', r:'くうこう', m:'bandara'}] },
+    { id:'k56', char:'花', cat:'Alam', on:'カ', kun:'はな', mean:'Bunga', strokes:7, ex:[{w:'花', r:'はな', m:'bunga'}, {w:'花見', r:'はなみ', m:'melihat bunga sakura'}] },
+
+    // 4. Orang & Tubuh (12)
+    { id:'k33', char:'人', cat:'Orang & Tubuh', on:'ジン・ニン', kun:'ひと', mean:'Orang', strokes:2, ex:[{w:'日本人', r:'にほんじん', m:'orang Jepang'}, {w:'一人', r:'ひとり', m:'sendirian'}] },
+    { id:'k34', char:'男', cat:'Orang & Tubuh', on:'ダン', kun:'おとこ', mean:'Laki-laki', strokes:7, ex:[{w:'男の子', r:'おとこのこ', m:'anak laki-laki'}, {w:'男性', r:'だんせい', m:'pria'}] },
+    { id:'k35', char:'女', cat:'Orang & Tubuh', on:'ジョ', kun:'おんな', mean:'Perempuan', strokes:3, ex:[{w:'女の子', r:'おんなのこ', m:'anak perempuan'}, {w:'女性', r:'じょせい', m:'wanita'}] },
+    { id:'k36', char:'子', cat:'Orang & Tubuh', on:'シ', kun:'こ', mean:'Anak', strokes:3, ex:[{w:'子ども', r:'こども', m:'anak-anak'}, {w:'帽子', r:'ぼうし', m:'topi'}] },
+    { id:'k37', char:'父', cat:'Orang & Tubuh', on:'フ', kun:'ちち', mean:'Ayah', strokes:4, ex:[{w:'お父さん', r:'おとうさん', m:'ayah (sopan)'}, {w:'父', r:'ちち', m:'ayah saya'}] },
+    { id:'k38', char:'母', cat:'Orang & Tubuh', on:'ボ', kun:'はは', mean:'Ibu', strokes:5, ex:[{w:'お母さん', r:'おかあさん', m:'ibu (sopan)'}, {w:'母', r:'はは', m:'ibu saya'}] },
+    { id:'k39', char:'友', cat:'Orang & Tubuh', on:'ユウ', kun:'とも', mean:'Teman', strokes:4, ex:[{w:'友達', r:'ともだち', m:'teman'}, {w:'友人', r:'ゆうじん', m:'sahabat'}] },
+    { id:'k40', char:'手', cat:'Orang & Tubuh', on:'シュ', kun:'て', mean:'Tangan', strokes:4, ex:[{w:'手紙', r:'てがみ', m:'surat'}, {w:'上手', r:'じょうず', m:'pandai/mahir'}] },
+    { id:'k57', char:'口', cat:'Orang & Tubuh', on:'コウ', kun:'くち', mean:'Mulut / Pintu', strokes:3, ex:[{w:'入口', r:'いりぐち', m:'pintu masuk'}, {w:'出口', r:'でぐち', m:'pintu keluar'}] },
+    { id:'k58', char:'目', cat:'Orang & Tubuh', on:'モク', kun:'め', mean:'Mata', strokes:5, ex:[{w:'目', r:'め', m:'mata'}, {w:'一日目', r:'いちにちめ', m:'hari pertama'}] },
+    { id:'k59', char:'耳', cat:'Orang & Tubuh', on:'ジ', kun:'みみ', mean:'Telinga', strokes:6, ex:[{w:'耳', r:'みみ', m:'telinga'}, {w:'耳が痛い', r:'みみがいたい', m:'telinga sakit'}] },
+    { id:'k60', char:'足', cat:'Orang & Tubuh', on:'ソク', kun:'あし・た(りる)', mean:'Kaki / Cukup', strokes:7, ex:[{w:'足', r:'あし', m:'kaki'}, {w:'一足', r:'いっそく', m:'sepasang sepatu'}] },
+
+    // 5. Arah & Tempat (16)
+    { id:'k61', char:'上', cat:'Arah & Tempat', on:'ジョウ', kun:'うえ・あ(がる)', mean:'Atas / Naik', strokes:3, ex:[{w:'机の上', r:'つくえのうえ', m:'di atas meja'}, {w:'上手', r:'じょうず', m:'mahir'}] },
+    { id:'k62', char:'下', cat:'Arah & Tempat', on:'カ・ゲ', kun:'した・さ(がる)', mean:'Bawah / Turun', strokes:3, ex:[{w:'椅子の下', r:'いすのした', m:'di bawah kursi'}, {w:'地下鉄', r:'ちかてつ', m:'kereta bawah tanah'}] },
+    { id:'k63', char:'左', cat:'Arah & Tempat', on:'サ', kun:'ひだり', mean:'Kiri', strokes:5, ex:[{w:'左', r:'ひだり', m:'kiri'}, {w:'左手', r:'ひだりて', m:'tangan kiri'}] },
+    { id:'k64', char:'右', cat:'Arah & Tempat', on:'ウ・ユウ', kun:'みぎ', mean:'Kanan', strokes:5, ex:[{w:'右', r:'みぎ', m:'kanan'}, {w:'右手', r:'みぎて', m:'tangan kanan'}] },
+    { id:'k65', char:'中', cat:'Arah & Tempat', on:'チュウ', kun:'なか', mean:'Tengah / Dalam', strokes:4, ex:[{w:'中', r:'なか', m:'di dalam'}, {w:'中国', r:'ちゅうごく', m:'Tiongkok'}] },
+    { id:'k66', char:'外', cat:'Arah & Tempat', on:'ガイ', kun:'そと', mean:'Luar', strokes:5, ex:[{w:'外国', r:'がいこく', m:'luar negeri'}, {w:'外', r:'そと', m:'di luar'}] },
+    { id:'k67', char:'東', cat:'Arah & Tempat', on:'トウ', kun:'ひがし', mean:'Timur', strokes:8, ex:[{w:'東京', r:'とうきょう', m:'Tokyo'}, {w:'東口', r:'ひがしぐち', m:'pintu timur'}] },
+    { id:'k68', char:'西', cat:'Arah & Tempat', on:'セイ・サイ', kun:'にし', mean:'Barat', strokes:6, ex:[{w:'西口', r:'にしぐち', m:'pintu barat'}, {w:'関西', r:'かんさい', m:'wilayah Kansai'}] },
+    { id:'k69', char:'南', cat:'Arah & Tempat', on:'ナン', kun:'みなみ', mean:'Selatan', strokes:9, ex:[{w:'南', r:'みなみ', m:'selatan'}, {w:'南口', r:'みなみぐち', m:'pintu selatan'}] },
+    { id:'k70', char:'北', cat:'Arah & Tempat', on:'ホク', kun:'きた', mean:'Utara', strokes:5, ex:[{w:'北海道', r:'ほっかいどう', m:'Hokkaido'}, {w:'北口', r:'きたぐち', m:'pintu utara'}] },
+    { id:'k71', char:'国', cat:'Arah & Tempat', on:'コク', kun:'くに', mean:'Negara', strokes:8, ex:[{w:'国', r:'くに', m:'negara'}, {w:'外国人', r:'がいこくじん', m:'orang asing'}] },
+    { id:'k72', char:'駅', cat:'Arah & Tempat', on:'エキ', kun:'-', mean:'Stasiun', strokes:14, ex:[{w:'駅', r:'えき', m:'stasiun'}, {w:'駅前', r:'えきまえ', m:'depan stasiun'}] },
+    { id:'k73', char:'店', cat:'Arah & Tempat', on:'テン', kun:'みせ', mean:'Toko', strokes:8, ex:[{w:'お店', r:'おみせ', m:'toko'}, {w:'店員', r:'てんいん', m:'pegawai toko'}] },
+    { id:'k74', char:'社', cat:'Arah & Tempat', on:'シャ', kun:'やしろ', mean:'Perusahaan / Kuil', strokes:7, ex:[{w:'会社', r:'かいしゃ', m:'perusahaan'}, {w:'神社', r:'じんじゃ', m:'kuil Shinto'}] },
+    { id:'k75', char:'道', cat:'Arah & Tempat', on:'ドウ', kun:'みち', mean:'Jalan / Cara', strokes:12, ex:[{w:'道', r:'みち', m:'jalan'}, {w:'北海道', r:'ほっかいどう', m:'Hokkaido'}] },
+    { id:'k76', char:'車', cat:'Arah & Tempat', on:'シャ', kun:'くるま', mean:'Mobil / Kendaraan', strokes:7, ex:[{w:'電車', r:'でんしゃ', m:'kereta listrik'}, {w:'自動車', r:'じどうしゃ', m:'mobil'}] },
+
+    // 6. Sekolah & Kehidupan (9)
+    { id:'k77', char:'学', cat:'Sekolah & Belajar', on:'ガク', kun:'まな(ぶ)', mean:'Belajar / Ilmu', strokes:8, ex:[{w:'学生', r:'がくせい', m:'pelajar'}, {w:'大学', r:'だいがく', m:'universitas'}] },
+    { id:'k78', char:'校', cat:'Sekolah & Belajar', on:'コウ', kun:'-', mean:'Sekolah', strokes:10, ex:[{w:'学校', r:'がっこう', m:'sekolah'}, {w:'高校', r:'こうこう', m:'SMA'}] },
+    { id:'k79', char:'先', cat:'Sekolah & Belajar', on:'セン', kun:'さき', mean:'Terdahulu / Depan', strokes:6, ex:[{w:'先生', r:'せんせい', m:'guru'}, {w:'先週', r:'せんしゅう', m:'minggu lalu'}] },
+    { id:'k80', char:'生', cat:'Sekolah & Belajar', on:'セイ・ショウ', kun:'い(きる)・う(まれる)', mean:'Hidup / Lahir', strokes:5, ex:[{w:'生活', r:'せいかつ', m:'kehidupan'}, {w:'誕生日', r:'たんじょうび', m:'hari ulang tahun'}] },
+    { id:'k81', char:'本', cat:'Sekolah & Belajar', on:'ホン', kun:'もと', mean:'Buku / Asal', strokes:5, ex:[{w:'本', r:'ほん', m:'buku'}, {w:'日本', r:'にほん', m:'Jepang'}] },
+    { id:'k82', char:'語', cat:'Sekolah & Belajar', on:'ゴ', kun:'かた(る)', mean:'Bahasa / Kata', strokes:14, ex:[{w:'日本語', r:'にほんご', m:'bahasa Jepang'}, {w:'英語', r:'えいご', m:'bahasa Inggris'}] },
+    { id:'k83', char:'名', cat:'Sekolah & Belajar', on:'メイ・ミョウ', kun:'な', mean:'Nama / Terkenal', strokes:6, ex:[{w:'名前', r:'なまえ', m:'nama'}, {w:'有名', r:'ゆうめい', m:'terkenal'}] },
+    { id:'k84', char:'電', cat:'Sekolah & Belajar', on:'デン', kun:'-', mean:'Listrik', strokes:13, ex:[{w:'電気', r:'でんき', m:'listrik/lampu'}, {w:'電話', r:'でんわ', m:'telepon'}] },
+    { id:'k85', char:'魚', cat:'Sekolah & Belajar', on:'ギョ', kun:'さかな', mean:'Ikan', strokes:11, ex:[{w:'魚', r:'さかな', m:'ikan'}, {w:'金魚', r:'きんぎょ', m:'ikan mas koki'}] },
+
+    // 7. Kata Sifat (10)
+    { id:'k86', char:'大', cat:'Kata Sifat', on:'ダイ・タイ', kun:'おお(きい)', mean:'Besar', strokes:3, ex:[{w:'大きい', r:'おおきい', m:'besar'}, {w:'大学', r:'だいがく', m:'universitas'}] },
+    { id:'k87', char:'小', cat:'Kata Sifat', on:'ショウ', kun:'ちい(さい)', mean:'Kecil', strokes:3, ex:[{w:'小さい', r:'ちいさい', m:'kecil'}, {w:'小学校', r:'しょうがっこう', m:'SD'}] },
+    { id:'k88', char:'高', cat:'Kata Sifat', on:'コウ', kun:'たか(い)', mean:'Tinggi / Mahal', strokes:10, ex:[{w:'高い', r:'たかい', m:'mahal/tinggi'}, {w:'高校生', r:'こうこうせい', m:'siswa SMA'}] },
+    { id:'k89', char:'安', cat:'Kata Sifat', on:'アン', kun:'やす(い)', mean:'Murah / Aman', strokes:6, ex:[{w:'安い', r:'やすい', m:'murah'}, {w:'安心', r:'あんしん', m:'lega/tenang'}] },
+    { id:'k90', char:'新', cat:'Kata Sifat', on:'シン', kun:'あたら(しい)', mean:'Baru', strokes:13, ex:[{w:'新しい', r:'あたらしい', m:'baru'}, {w:'新聞', r:'しんぶん', m:'koran'}] },
+    { id:'k91', char:'古', cat:'Kata Sifat', on:'コ', kun:'ふる(い)', mean:'Lama / Tua', strokes:5, ex:[{w:'古い', r:'ふるい', m:'lama/kuno'}, {w:'中古', r:'ちゅうこ', m:'barang bekas'}] },
+    { id:'k92', char:'長', cat:'Kata Sifat', on:'チョウ', kun:'なが(い)', mean:'Panjang / Ketua', strokes:8, ex:[{w:'長い', r:'ながい', m:'panjang'}, {w:'社長', r:'しゃちょう', m:'direktur perusahaan'}] },
+    { id:'k93', char:'多', cat:'Kata Sifat', on:'タ', kun:'おお(い)', mean:'Banyak', strokes:6, ex:[{w:'多い', r:'おおい', m:'banyak'}, {w:'多分', r:'たぶん', m:'mungkin'}] },
+    { id:'k94', char:'少', cat:'Kata Sifat', on:'ショウ', kun:'すく(ない)・すこ(し)', mean:'Sedikit', strokes:4, ex:[{w:'少し', r:'すこし', m:'sedikit'}, {w:'少ない', r:'すくない', m:'sedikit (jumlah)'}] },
+    { id:'k95', char:'白', cat:'Kata Sifat', on:'ハク', kun:'しろ(い)', mean:'Putih', strokes:5, ex:[{w:'白い', r:'しろい', m:'putih'}, {w:'面白い', r:'おもしろい', m:'menarik/lucu'}] },
+
+    // 8. Kata Kerja Dasar (16)
+    { id:'k41', char:'行', cat:'Kata Kerja Dasar', on:'コウ', kun:'い(く)', mean:'Pergi', strokes:6, ex:[{w:'行く', r:'いく', m:'pergi'}, {w:'銀行', r:'ぎんこう', m:'bank'}] },
+    { id:'k42', char:'来', cat:'Kata Kerja Dasar', on:'ライ', kun:'く(る)', mean:'Datang', strokes:7, ex:[{w:'来る', r:'くる', m:'datang'}, {w:'来年', r:'らいねん', m:'tahun depan'}] },
+    { id:'k43', char:'食', cat:'Kata Kerja Dasar', on:'ショク', kun:'た(べる)', mean:'Makan', strokes:9, ex:[{w:'食べる', r:'たべる', m:'makan'}, {w:'食堂', r:'しょくどう', m:'kantin'}] },
+    { id:'k44', char:'飲', cat:'Kata Kerja Dasar', on:'イン', kun:'の(む)', mean:'Minum', strokes:12, ex:[{w:'飲む', r:'のむ', m:'minum'}, {w:'飲み物', r:'のみもの', m:'minuman'}] },
+    { id:'k45', char:'見', cat:'Kata Kerja Dasar', on:'ケン', kun:'み(る)', mean:'Melihat', strokes:7, ex:[{w:'見る', r:'みる', m:'melihat'}, {w:'見学', r:'けんがく', m:'studi banding'}] },
+    { id:'k46', char:'聞', cat:'Kata Kerja Dasar', on:'ブン', kun:'き(く)', mean:'Mendengar / Bertanya', strokes:14, ex:[{w:'聞く', r:'きく', m:'mendengar'}, {w:'新聞', r:'しんぶん', m:'koran'}] },
+    { id:'k47', char:'読', cat:'Kata Kerja Dasar', on:'ドク', kun:'よ(む)', mean:'Membaca', strokes:14, ex:[{w:'読む', r:'よむ', m:'membaca'}, {w:'読書', r:'どくしょ', m:'kegiatan membaca'}] },
+    { id:'k48', char:'書', cat:'Kata Kerja Dasar', on:'ショ', kun:'か(く)', mean:'Menulis', strokes:10, ex:[{w:'書く', r:'かく', m:'menulis'}, {w:'辞書', r:'じしょ', m:'kamus'}] },
+    { id:'k96', char:'話', cat:'Kata Kerja Dasar', on:'ワ', kun:'はな(す)', mean:'Berbicara', strokes:13, ex:[{w:'話す', r:'はなす', m:'berbicara'}, {w:'電話', r:'でんわ', m:'telepon'}] },
+    { id:'k97', char:'言', cat:'Kata Kerja Dasar', on:'ゲン・ゴン', kun:'い(う)', mean:'Berkata', strokes:7, ex:[{w:'言う', r:'いう', m:'mengatakan'}, {w:'言葉', r:'ことば', m:'kata/bahasa'}] },
+    { id:'k98', char:'買', cat:'Kata Kerja Dasar', on:'バイ', kun:'か(う)', mean:'Membeli', strokes:12, ex:[{w:'買う', r:'かう', m:'membeli'}, {w:'買い物', r:'かいもの', m:'belanja'}] },
+    { id:'k99', char:'入', cat:'Kata Kerja Dasar', on:'ニュウ', kun:'はい(る)・い(れる)', mean:'Masuk / Memasukkan', strokes:2, ex:[{w:'入る', r:'はいる', m:'masuk'}, {w:'入口', r:'いりぐち', m:'pintu masuk'}] },
+    { id:'k100', char:'出', cat:'Kata Kerja Dasar', on:'シュツ', kun:'で(る)・だ(す)', mean:'Keluar / Mengeluarkan', strokes:5, ex:[{w:'出る', r:'でる', m:'keluar'}, {w:'出口', r:'でぐち', m:'pintu keluar'}] },
+    { id:'k101', char:'立', cat:'Kata Kerja Dasar', on:'リツ', kun:'た(つ)', mean:'Berdiri', strokes:5, ex:[{w:'立つ', r:'たつ', m:'berdiri'}, {w:'立派', r:'りっぱ', m:'megah/hebat'}] },
+    { id:'k102', char:'休', cat:'Kata Kerja Dasar', on:'キュウ', kun:'やす(む)', mean:'Istirahat / Libur', strokes:6, ex:[{w:'休む', r:'やすむ', m:'beristirahat'}, {w:'休み', r:'やすみ', m:'libur'}] },
+    { id:'k103', char:'会', cat:'Kata Kerja Dasar', on:'カイ', kun:'あ(う)', mean:'Bertemu / Perkumpulan', strokes:6, ex:[{w:'会う', r:'あう', m:'bertemu'}, {w:'会社', r:'かいしゃ', m:'perusahaan'}] }
+  ];
+})(typeof window !== 'undefined' ? window : globalThis);

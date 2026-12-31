@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4F46E5" />
+  <title>N4Go! — Belajar Mandiri JLPT N4 (Offline)</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">四</div>
+        <div>
+          <h1 class="brand-title">N4Go!</h1>
+          <p class="brand-sub">JLPT N4 • Bahasa Jepang</p>
+        </div>
+      </div>
+
+      <nav id="desktop-nav" class="sidebar-nav" aria-label="Navigasi Utama"></nav>
+
+      <div class="sidebar-footer">
+        <div class="streak-box">
+          <div class="row">
+            <span style="font-size:18px" aria-hidden="true">🔥</span>
+            <div>
+              <div class="text-xxs muted" style="font-weight:600">Streak Harian</div>
+              <div id="sidebar-streak" class="text-sm" style="font-weight:800">1 Hari</div>
+            </div>
+          </div>
+          <span class="badge badge-accent">Offline</span>
+        </div>
+
+        <a href="../index.html" class="btn btn-outline btn-sm btn-block" style="text-decoration:none">
+          ← Kembali ke Portal Utama
+        </a>
+        <a href="../jlpt-n5.html" class="btn btn-soft btn-sm btn-block" style="text-decoration:none">
+          五 Ulas Materi JLPT N5
+        </a>
+        <button class="btn btn-soft btn-sm btn-block" onclick="N4Go.openBackupModal()">
+          💾 Backup / Restore Progres
+        </button>
+        <button class="btn btn-sm btn-block muted" onclick="N4Go.openResetModal()">
+          ↺ Reset Progres Belajar
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="mobile-brand">
+          <div class="brand-mark sm">四</div>
+          <span class="brand-title">N4Go!</span>
+        </div>
+
+        <h2 id="header-title" class="desktop-title">Beranda</h2>
+
+        <div class="topbar-controls">
+          <button id="btn-toggle-reading" class="btn btn-sm btn-accent-soft" onclick="N4Go.toggleReadingGuide()" title="Tampilkan/Sembunyikan Furigana">
+            <span id="reading-label">Furigana: ON</span>
+          </button>
+
+          <select id="audio-rate-select" class="select select-compact" onchange="N4Go.setAudioRate(parseFloat(this.value))" title="Kecepatan Audio Jepang (ja-JP)">
+            <option value="0.75">0.75x</option>
+            <option value="0.9" selected>0.9x</option>
+            <option value="1">1.0x</option>
+          </select>
+
+          <button class="btn-icon" onclick="N4Go.testAudio()" title="Tes Audio Jepang (ja-JP)">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+          </button>
+
+          <button id="btn-dark-mode" class="btn-icon" onclick="N4Go.toggleDarkMode()" title="Ganti Tema Gelap/Terang">
+            <span id="theme-icon" style="font-size:15px">🌙</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="app-content" class="main-content"></main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Navigasi Mobile"></nav>
+
+    <!-- Mobile "Lainnya" Sheet -->
+    <div id="mobile-more-sheet" class="more-sheet" onclick="if(event.target.id==='mobile-more-sheet') N4Go.closeMoreSheet()">
+      <div class="more-sheet-panel stack-md">
+        <div class="row-between">
+          <h3 class="h3">Menu Lainnya</h3>
+          <button class="btn btn-sm btn-soft" onclick="N4Go.closeMoreSheet()">Tutup</button>
+        </div>
+        <div id="mobile-more-links" class="grid grid-2"></div>
+        <div class="row" style="padding-top:8px; border-top:1px solid var(--border)">
+          <a href="../index.html" class="btn btn-outline btn-sm" style="flex:1; text-decoration:none">🏠 Portal</a>
+          <button class="btn btn-soft btn-sm" style="flex:1" onclick="N4Go.closeMoreSheet(); N4Go.openBackupModal()">💾 Backup</button>
+          <button class="btn btn-outline btn-sm" style="flex:1" onclick="N4Go.closeMoreSheet(); N4Go.openResetModal()">↺ Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kanji Detail & Writing Canvas Modal -->
+  <div id="kanji-modal" class="modal-backdrop" onclick="if(event.target.id==='kanji-modal') N4Go.modules.kanji.closeModal()">
+    <div class="modal-panel">
+      <div id="kanji-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Backup / Restore Modal -->
+  <div id="backup-modal" class="modal-backdrop" onclick="if(event.target.id==='backup-modal') N4Go.closeBackupModal()">
+    <div class="modal-panel sm stack-md">
+      <div class="row-between">
+        <h3 class="h3">Backup &amp; Restore Progres N4</h3>
+        <button class="btn btn-sm btn-soft" onclick="N4Go.closeBackupModal()">✕</button>
+      </div>
+      <p class="text-sm muted" style="margin:0">
+        Simpan progres belajar JLPT N4 ke file <code>.json</code> agar aman saat pindah browser atau perangkat, 100% offline.
+      </p>
+      <button class="btn btn-primary btn-block" onclick="N4Go.handleExportBackup()">
+        ⬇ Unduh File Backup (.json)
+      </button>
+      <div class="card-soft stack-sm">
+        <label for="backup-file-input" class="text-xs" style="font-weight:700">Pulihkan dari File Backup (.json)</label>
+        <input id="backup-file-input" type="file" accept=".json,application/json" class="input" onchange="N4Go.handleImportBackup(this)" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Progress Modal -->
+  <div id="reset-modal" class="modal-backdrop" onclick="if(event.target.id==='reset-modal') N4Go.closeResetModal()">
+    <div class="modal-panel sm stack-md">
+      <h3 class="h3 text-rose">Reset Semua Progres N4?</h3>
+      <p class="text-sm muted" style="margin:0">
+        Seluruh progres Kanji N4, Kosakata N4 (termasuk SRS), Bunpou, Dokkai, Choukai, dan riwayat Simulasi N4 akan dihapus permanen.
+      </p>
+      <div class="row" style="justify-content:flex-end">
+        <button class="btn btn-outline" onclick="N4Go.closeResetModal()">Batal</button>
+        <button class="btn btn-primary" onclick="N4Go.confirmResetProgress()">Ya, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <div class="toast-inner"><span id="toast-msg">Tersimpan</span></div>
+  </div>
+
+  <!-- Classic Scripts (100% file:// compatible, zero ES modules) -->
+  <script src="js/data/kanji.js"></script>
+  <script src="js/data/vocab.js"></script>
+  <script src="js/data/grammar.js"></script>
+  <script src="js/data/dokkai.js"></script>
+  <script src="js/data/choukai.js"></script>
+  <script src="js/data/quiz.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/modules/dashboard.js"></script>
+  <script src="js/modules/kanji.js"></script>
+  <script src="js/modules/vocab.js"></script>
+  <script src="js/modules/grammar.js"></script>
+  <script src="js/modules/dokkai.js"></script>
+  <script src="js/modules/choukai.js"></script>
+  <script src="js/modules/quiz.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

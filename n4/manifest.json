@@ -1,0 +1,18 @@
+{
+  "name": "N4Go! — Belajar Mandiri JLPT N4 (Offline)",
+  "short_name": "N4Go!",
+  "description": "Aplikasi belajar mandiri JLPT N4 100% offline: 200+ Kanji baru N4 + Kanvas Menulis, 800+ Kosakata N4 + SRS, 120+ Pola Bunpou N4 + Konjugasi, 8 Dokkai, 10 Choukai (ja-JP TTS), dan 64 Soal Simulasi JLPT N4.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#4F46E5",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

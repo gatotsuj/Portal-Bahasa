@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EngGo! — Belajar Bahasa Inggris (CEFR A1–A2 Foundation)</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            royal: {
+              50: '#EFF6FF',
+              100: '#DBEAFE',
+              500: '#3B82F6',
+              600: '#2563EB',
+              700: '#1D4ED8',
+              800: '#1E40AF',
+              900: '#1E3A8A',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    .perspective-1000 { perspective: 1000px; }
+    .transform-style-3d { transform-style: preserve-3d; }
+    .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #334155; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-royal-600 selection:text-white">
+
+  <div class="min-h-screen flex flex-col md:flex-row">
+
+    <!-- Desktop Sidebar -->
+    <aside class="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 z-30">
+      <!-- Brand -->
+      <div class="h-16 flex items-center gap-3 px-6 border-b border-slate-200 dark:border-slate-800">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-royal-600 to-royal-800 text-white flex items-center justify-center font-extrabold text-base shadow-sm">
+          En
+        </div>
+        <div>
+          <h1 class="font-extrabold text-base tracking-tight leading-none">EngGo!</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">CEFR A1–A2 Foundation</p>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav id="desktop-nav" class="flex-1 px-3 py-5 space-y-1 overflow-y-auto"></nav>
+
+      <!-- Sidebar Footer: Streak & Reset -->
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+        <div class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+          <div class="flex items-center gap-2">
+            <span class="text-lg" aria-hidden="true">🔥</span>
+            <div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Streak Harian</p>
+              <p id="sidebar-streak" class="text-sm font-bold">1 Hari</p>
+            </div>
+          </div>
+          <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400">Aktif</span>
+        </div>
+
+        <button onclick="openResetModal()" class="w-full text-xs text-slate-500 hover:text-red-600 dark:text-slate-400 dark:hover:text-red-400 py-1.5 rounded-lg transition-colors flex items-center justify-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Reset Progres Belajar
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 md:pl-64 flex flex-col min-h-screen pb-20 md:pb-0">
+
+      <!-- Top Header Bar -->
+      <header class="sticky top-0 z-20 h-16 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 flex items-center justify-between gap-2">
+        <!-- Mobile Brand -->
+        <div class="flex items-center gap-2 md:hidden">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-royal-600 to-royal-800 text-white flex items-center justify-center font-extrabold text-sm">En</div>
+          <span class="font-extrabold text-sm tracking-tight">EngGo!</span>
+        </div>
+
+        <!-- Page Title (Desktop) -->
+        <div class="hidden md:block">
+          <h2 id="header-title" class="text-lg font-bold tracking-tight">Beranda</h2>
+        </div>
+
+        <!-- Global Audio & Theme Controls -->
+        <div class="flex items-center gap-1.5 sm:gap-2.5">
+          <!-- Accent Toggle: US vs UK -->
+          <button id="btn-accent" onclick="toggleAccent()" title="Ganti Aksen Suara (US English / UK English)"
+            class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold border border-royal-600/30 bg-royal-50 text-royal-700 dark:bg-royal-600/20 dark:text-royal-300 transition-all">
+            <span id="accent-flag">🇺🇸</span>
+            <span id="accent-label">US</span>
+          </button>
+
+          <!-- Speech Speed Toggle -->
+          <button id="btn-speed" onclick="toggleSpeechSpeed()" title="Kecepatan Bicara Audio"
+            class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition-colors">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            <span id="speed-label">1.0x</span>
+          </button>
+
+          <!-- Test Audio -->
+          <button onclick="speakEN('Hello! Welcome to EngGo. Let us practice English together.')" title="Tes Audio Bahasa Inggris"
+            class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors hidden sm:flex">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+            </svg>
+          </button>
+
+          <!-- Dark Mode Toggle -->
+          <button onclick="toggleDarkMode()" title="Ganti Tema Gelap/Terang"
+            class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors">
+            <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+            </svg>
+            <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic Main Container -->
+      <main id="app-content" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6"></main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-30 flex justify-around items-center h-16 px-1"></nav>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <div class="w-11 h-11 rounded-full bg-red-50 dark:bg-red-600/20 text-red-600 flex items-center justify-center mb-4">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+      </div>
+      <h3 class="text-lg font-bold mb-1">Reset Semua Progres?</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-400 mb-6">Seluruh data hafalan Kosakata, Grammar, Fonetik, dan riwayat simulasi EngGo! akan dihapus permanen.</p>
+      <div class="flex gap-3 justify-end">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">Batal</button>
+        <button onclick="confirmResetProgress()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-red-600 hover:bg-red-700 text-white">Ya, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2">
+      <span id="toast-msg">Tersimpan</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. AUDIO TTS ENGINE (US en-US / UK en-GB + Speed)
+    // =========================================================================
+    function speakEN(text, onEndCallback = null) {
+      if (!text) return;
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          const langCode = state.accent === 'UK' ? 'en-GB' : 'en-US';
+          utter.lang = langCode;
+          utter.rate = state.speechRate || 1.0;
+
+          const voices = window.speechSynthesis.getVoices();
+          let voice = voices.find(v => v.lang && v.lang.replace('_', '-').toLowerCase() === langCode.toLowerCase());
+          if (!voice) voice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+          if (voice) utter.voice = voice;
+
+          if (onEndCallback) utter.onend = onEndCallback;
+          window.speechSynthesis.speak(utter);
+        } else {
+          showToast('Browser tidak mendukung audio TTS');
+        }
+      } catch (e) {
+        showToast('Gagal memutar audio');
+      }
+    }
+
+    // =========================================================================
+    // 2. DATA KURIKULUM ENGGO! (CEFR A1–A2 FOUNDATION)
+    // =========================================================================
+
+    // --- MODULE 2: IPA PHONETICS & MINIMAL PAIRS ---
+    const IPA_DATA = [
+      // Short vs Long Vowels
+      { id:'ipa1', sym:'/ɪ/', cat:'Short vs Long Vowels', word:'ship', ipa:'/ʃɪp/', mean:'kapal', idGuide:'"i" pendek dan rileks, sedikit condong ke "e".', tip:'Bibir santai, lidah agak rendah dibanding "i" Indonesia.' },
+      { id:'ipa2', sym:'/iː/', cat:'Short vs Long Vowels', word:'sheep', ipa:'/ʃiːp/', mean:'domba', idGuide:'"ii" panjang dan tegang.', tip:'Tarik sudut bibir seperti tersenyum lebar, tahan bunyi sedikit lebih lama.' },
+      { id:'ipa3', sym:'/ʊ/', cat:'Short vs Long Vowels', word:'full', ipa:'/fʊl/', mean:'penuh', idGuide:'"u" pendek dan rileks.', tip:'Bibir sedikit membulat tapi tidak terlalu maju, bunyikan singkat.' },
+      { id:'ipa4', sym:'/uː/', cat:'Short vs Long Vowels', word:'fool', ipa:'/fuːl/', mean:'bodoh', idGuide:'"uu" panjang dan bulat.', tip:'Majukan bibir membentuk lingkaran kecil dan tahan bunyi "u".' },
+      { id:'ipa5', sym:'/æ/', cat:'Short vs Long Vowels', word:'bat', ipa:'/bæt/', mean:'kelelawar / pemukul', idGuide:'Antara "a" dan "e" terbuka.', tip:'Buka mulut cukup lebar seperti hendak mengucap "a", tapi lidah di posisi "e".' },
+      { id:'ipa6', sym:'/e/', cat:'Short vs Long Vowels', word:'bet', ipa:'/bet/', mean:'taruhan', idGuide:'"e" jelas seperti kata "bebek".', tip:'Mulut terbuka sedang, tidak selebar /æ/, bunyikan singkat.' },
+      { id:'ipa7', sym:'/ʌ/', cat:'Short vs Long Vowels', word:'cup', ipa:'/kʌp/', mean:'cangkir', idGuide:'"a" pendek, ringan di tengah mulut.', tip:'Rahang turun sedikit saja, lidah santai di tengah, bunyikan cepat.' },
+      { id:'ipa8', sym:'/ɑː/', cat:'Short vs Long Vowels', word:'car', ipa:'/kɑː(r)/', mean:'mobil', idGuide:'"aa" panjang dan dalam.', tip:'Buka mulut lebar seperti saat dokter meminta bilang "Aaa".' },
+
+      // Diphthongs
+      { id:'ipa9', sym:'/eɪ/', cat:'Diphthongs', word:'day', ipa:'/deɪ/', mean:'hari', idGuide:'Luncuran "e" ke "i" (dei).', tip:'Mulai dari "e" lalu tutup rahang perlahan menuju bunyi "i".' },
+      { id:'ipa10', sym:'/aɪ/', cat:'Diphthongs', word:'time', ipa:'/taɪm/', mean:'waktu', idGuide:'Luncuran "a" ke "i" (taim).', tip:'Mulai dengan mulut terbuka "a" lalu naikkan lidah ke "i".' },
+      { id:'ipa11', sym:'/əʊ/', cat:'Diphthongs', word:'go', ipa:'/ɡəʊ/', mean:'pergi', idGuide:'Luncuran "o" ke "u" (gou).', tip:'Bukan "o" datar Indonesia; akhiri dengan membulatkan bibir ke "u".' },
+
+      // Tricky Consonants
+      { id:'ipa12', sym:'/θ/', cat:'Konsonan Sulit', word:'think', ipa:'/θɪŋk/', mean:'berpikir', idGuide:'Desis "th" tanpa getaran suara.', tip:'Selipkan ujung lidah sedikit di antara gigi atas & bawah, hembuskan udara (jangan jadi "t" atau "s").' },
+      { id:'ipa13', sym:'/ð/', cat:'Konsonan Sulit', word:'this', ipa:'/ðɪs/', mean:'ini', idGuide:'"th" bergetar (bersuara).', tip:'Posisi lidah sama dengan /θ/ di antara gigi, namun getarkan pita suara (jangan jadi "d").' },
+      { id:'ipa14', sym:'/ʃ/', cat:'Konsonan Sulit', word:'she', ipa:'/ʃiː/', mean:'dia (pr)', idGuide:'"sy" tebal seperti menyuruh diam "ssshhh".', tip:'Bulatkan bibir sedikit ke depan, lidah sedikit ditarik ke belakang.' },
+      { id:'ipa15', sym:'/tʃ/', cat:'Konsonan Sulit', word:'check', ipa:'/tʃek/', mean:'periksa', idGuide:'"c" tegas dengan hembusan udara (ch).', tip:'Tekan ujung lidah ke langit-langit belakang gigi lalu lepaskan dengan hembusan.' },
+      { id:'ipa16', sym:'/v/', cat:'Konsonan Sulit', word:'van', ipa:'/væn/', mean:'mobil van', idGuide:'"v" bergetar (bukan "f" atau "p").', tip:'Tempelkan gigi atas ke bibir bawah, lalu getarkan pita suara saat menghembus.' },
+      { id:'ipa17', sym:'/f/', cat:'Konsonan Sulit', word:'fan', ipa:'/fæn/', mean:'kipas / penggemar', idGuide:'"f" tanpa getaran suara.', tip:'Gigi atas menyentuh bibir bawah, hembuskan udara murni tanpa getaran tenggorokan.' },
+      { id:'ipa18', sym:'/ʒ/', cat:'Konsonan Sulit', word:'vision', ipa:'/ˈvɪʒ.ən/', mean:'visi / penglihatan', idGuide:'"z/j" lembut seperti pada "television".', tip:'Posisi mulut seperti /ʃ/ ("sssh"), namun getarkan pita suara.' }
+    ];
+
+    const MINIMAL_PAIRS = [
+      { a:{ w:'ship', ipa:'/ʃɪp/', m:'kapal' }, b:{ w:'sheep', ipa:'/ʃiːp/', m:'domba' } },
+      { a:{ w:'live', ipa:'/lɪv/', m:'tinggal' }, b:{ w:'leave', ipa:'/liːv/', m:'berangkat' } },
+      { a:{ w:'think', ipa:'/θɪŋk/', m:'berpikir' }, b:{ w:'sink', ipa:'/sɪŋk/', m:'wastafel / tenggelam' } },
+      { a:{ w:'bat', ipa:'/bæt/', m:'kelelawar' }, b:{ w:'bet', ipa:'/bet/', m:'taruhan' } },
+      { a:{ w:'full', ipa:'/fʊl/', m:'penuh' }, b:{ w:'fool', ipa:'/fuːl/', m:'bodoh' } },
+      { a:{ w:'fan', ipa:'/fæn/', m:'kipas' }, b:{ w:'van', ipa:'/væn/', m:'mobil van' } },
+      { a:{ w:'cheap', ipa:'/tʃiːp/', m:'murah' }, b:{ w:'sheep', ipa:'/ʃiːp/', m:'domba' } },
+      { a:{ w:'walk', ipa:'/wɔːk/', m:'berjalan' }, b:{ w:'work', ipa:'/wɜːrk/', m:'bekerja' } },
+      { a:{ w:'three', ipa:'/θriː/', m:'tiga' }, b:{ w:'tree', ipa:'/triː/', m:'pohon' } },
+      { a:{ w:'bit', ipa:'/bɪt/', m:'sedikit' }, b:{ w:'beat', ipa:'/biːt/', m:'memukul / irama' } }
+    ];
+
+    // --- MODULE 3: VOCABULARY (66 Oxford 3000 Core A1-A2 + Phrasal Verbs) ---
+    const VOCAB_DATA = [
+      // Sehari-hari (10)
+      { id:'v1', w:'always', ipa:'/ˈɔːl.weɪz/', pos:'adv.', mean:'selalu', cat:'Sehari-hari', ex:'I always drink water in the morning.', exId:'Saya selalu minum air di pagi hari.' },
+      { id:'v2', w:'usually', ipa:'/ˈjuː.ʒu.ə.li/', pos:'adv.', mean:'biasanya', cat:'Sehari-hari', ex:'She usually goes to bed at 10 PM.', exId:'Dia biasanya tidur pukul 10 malam.' },
+      { id:'v3', w:'habit', ipa:'/ˈhæb.ɪt/', pos:'n.', mean:'kebiasaan', cat:'Sehari-hari', ex:'Reading every day is a good habit.', exId:'Membaca setiap hari adalah kebiasaan baik.' },
+      { id:'v4', w:'neighbor', ipa:'/ˈneɪ.bər/', pos:'n.', mean:'tetangga', cat:'Sehari-hari', ex:'Our neighbor is very friendly.', exId:'Tetangga kami sangat ramah.' },
+      { id:'v5', w:'borrow', ipa:'/ˈbɒr.əʊ/', pos:'v.', mean:'meminjam', cat:'Sehari-hari', ex:'Can I borrow your pen for a moment?', exId:'Bolehkah saya meminjam pulpenmu sebentar?' },
+      { id:'v6', w:'remember', ipa:'/rɪˈmem.bər/', pos:'v.', mean:'mengingat', cat:'Sehari-hari', ex:'Please remember to lock the door.', exId:'Tolong ingat untuk mengunci pintu.' },
+      { id:'v7', w:'decide', ipa:'/dɪˈsaɪd/', pos:'v.', mean:'memutuskan', cat:'Sehari-hari', ex:'We need to decide what to eat tonight.', exId:'Kita perlu memutuskan mau makan apa malam ini.' },
+      { id:'v8', w:'prefer', ipa:'/prɪˈfɜːr/', pos:'v.', mean:'lebih memilih', cat:'Sehari-hari', ex:'I prefer tea to coffee.', exId:'Saya lebih suka teh daripada kopi.' },
+      { id:'v9', w:'schedule', ipa:'/ˈskedʒ.uːl/', pos:'n.', mean:'jadwal', cat:'Sehari-hari', ex:'My schedule is very tight today.', exId:'Jadwal saya sangat padat hari ini.' },
+      { id:'v10', w:'clean', ipa:'/kliːn/', pos:'v./adj.', mean:'membersihkan / bersih', cat:'Sehari-hari', ex:'I clean my room every Sunday.', exId:'Saya membersihkan kamar setiap hari Minggu.' },
+
+      // Kerja & Studi (10)
+      { id:'v11', w:'colleague', ipa:'/ˈkɒl.iːɡ/', pos:'n.', mean:'rekan kerja', cat:'Kerja & Studi', ex:'I had lunch with my colleagues.', exId:'Saya makan siang bersama rekan kerja.' },
+      { id:'v12', w:'deadline', ipa:'/ˈded.laɪn/', pos:'n.', mean:'tenggat waktu', cat:'Kerja & Studi', ex:'The deadline for this report is Friday.', exId:'Tenggat waktu laporan ini hari Jumat.' },
+      { id:'v13', w:'meeting', ipa:'/ˈmiː.tɪŋ/', pos:'n.', mean:'rapat', cat:'Kerja & Studi', ex:'We have a team meeting at 9 AM.', exId:'Kami ada rapat tim pukul 9 pagi.' },
+      { id:'v14', w:'experience', ipa:'/ɪkˈspɪə.ri.əns/', pos:'n.', mean:'pengalaman', cat:'Kerja & Studi', ex:'She has three years of work experience.', exId:'Dia memiliki tiga tahun pengalaman kerja.' },
+      { id:'v15', w:'improve', ipa:'/ɪmˈpruːv/', pos:'v.', mean:'meningkatkan / memperbaiki', cat:'Kerja & Studi', ex:'I want to improve my English speaking.', exId:'Saya ingin meningkatkan kemampuan bicara bahasa Inggris saya.' },
+      { id:'v16', w:'explain', ipa:'/ɪkˈspleɪn/', pos:'v.', mean:'menjelaskan', cat:'Kerja & Studi', ex:'Could you explain this grammar rule?', exId:'Bisakah Anda menjelaskan aturan tata bahasa ini?' },
+      { id:'v17', w:'prepare', ipa:'/prɪˈpeər/', pos:'v.', mean:'mempersiapkan', cat:'Kerja & Studi', ex:'He is preparing for his job interview.', exId:'Dia sedang bersiap untuk wawancara kerjanya.' },
+      { id:'v18', w:'assignment', ipa:'/əˈsaɪn.mənt/', pos:'n.', mean:'tugas', cat:'Kerja & Studi', ex:'I finished my English assignment early.', exId:'Saya menyelesaikan tugas bahasa Inggris lebih awal.' },
+      { id:'v19', w:'career', ipa:'/kəˈrɪər/', pos:'n.', mean:'karier', cat:'Kerja & Studi', ex:'She is building a successful career.', exId:'Dia sedang membangun karier yang sukses.' },
+      { id:'v20', w:'skill', ipa:'/skɪl/', pos:'n.', mean:'keterampilan', cat:'Kerja & Studi', ex:'Communication is an important skill.', exId:'Komunikasi adalah keterampilan yang penting.' },
+
+      // Perjalanan (9)
+      { id:'v21', w:'airport', ipa:'/ˈeə.pɔːt/', pos:'n.', mean:'bandara', cat:'Perjalanan', ex:'We arrived at the airport two hours early.', exId:'Kami tiba di bandara dua jam lebih awal.' },
+      { id:'v22', w:'luggage', ipa:'/ˈlʌɡ.ɪdʒ/', pos:'n.', mean:'bagasi / koper', cat:'Perjalanan', ex:'Please keep your luggage close to you.', exId:'Harap jaga bagasi Anda tetap dekat.' },
+      { id:'v23', w:'departure', ipa:'/dɪˈpɑː.tʃər/', pos:'n.', mean:'keberangkatan', cat:'Perjalanan', ex:'Check the departure gate on your ticket.', exId:'Periksa gerbang keberangkatan di tiket Anda.' },
+      { id:'v24', w:'destination', ipa:'/ˌdes.tɪˈneɪ.ʃən/', pos:'n.', mean:'tujuan perjalanan', cat:'Perjalanan', ex:'Bali is a popular holiday destination.', exId:'Bali adalah tujuan liburan yang populer.' },
+      { id:'v25', w:'direction', ipa:'/daɪˈrek.ʃən/', pos:'n.', mean:'arah', cat:'Perjalanan', ex:'Excuse me, can you give me directions?', exId:'Permisi, bisakah Anda memberi saya petunjuk arah?' },
+      { id:'v26', w:'book', ipa:'/bʊk/', pos:'v.', mean:'memesan (tiket/hotel)', cat:'Perjalanan', ex:'I booked a hotel room online.', exId:'Saya memesan kamar hotel secara online.' },
+      { id:'v27', w:'passenger', ipa:'/ˈpæs.ən.dʒər/', pos:'n.', mean:'penumpang', cat:'Perjalanan', ex:'All passengers must wear seatbelts.', exId:'Semua penumpang wajib mengenakan sabuk pengaman.' },
+      { id:'v28', w:'delay', ipa:'/dɪˈleɪ/', pos:'n./v.', mean:'penundaan / menunda', cat:'Perjalanan', ex:'The train was delayed by twenty minutes.', exId:'Keretanya tertunda selama dua puluh menit.' },
+      { id:'v29', w:'abroad', ipa:'/əˈbrɔːd/', pos:'adv.', mean:'ke/di luar negeri', cat:'Perjalanan', ex:'She dreams of studying abroad.', exId:'Dia bermimpi kuliah di luar negeri.' },
+
+      // Makanan (9)
+      { id:'v30', w:'delicious', ipa:'/dɪˈlɪʃ.əs/', pos:'adj.', mean:'lezat / enak sekali', cat:'Makanan', ex:'This fried rice is really delicious!', exId:'Nasi goreng ini sangat lezat!' },
+      { id:'v31', w:'ingredient', ipa:'/ɪnˈɡriː.di.ənt/', pos:'n.', mean:'bahan makanan', cat:'Makanan', ex:'Fresh ingredients make the food taste better.', exId:'Bahan segar membuat makanan terasa lebih enak.' },
+      { id:'v32', w:'beverage', ipa:'/ˈbev.ər.ɪdʒ/', pos:'n.', mean:'minuman', cat:'Makanan', ex:'Would you like a hot or cold beverage?', exId:'Apakah Anda ingin minuman panas atau dingin?' },
+      { id:'v33', w:'spicy', ipa:'/ˈspaɪ.si/', pos:'adj.', mean:'pedas', cat:'Makanan', ex:'Indonesian food is often spicy.', exId:'Makanan Indonesia sering kali pedas.' },
+      { id:'v34', w:'bill', ipa:'/bɪl/', pos:'n.', mean:'tagihan / struk', cat:'Makanan', ex:'Excuse me, could we have the bill, please?', exId:'Permisi, boleh kami minta tagihannya?' },
+      { id:'v35', w:'order', ipa:'/ˈɔː.dər/', pos:'v./n.', mean:'memesan / pesanan', cat:'Makanan', ex:'Are you ready to order?', exId:'Apakah Anda sudah siap memesan?' },
+      { id:'v36', w:'hungry', ipa:'/ˈhʌŋ.ɡri/', pos:'adj.', mean:'lapar', cat:'Makanan', ex:'I am hungry because I skipped breakfast.', exId:'Saya lapar karena melewatkan sarapan.' },
+      { id:'v37', w:'thirsty', ipa:'/ˈθɜː.sti/', pos:'adj.', mean:'haus', cat:'Makanan', ex:'After running, I felt very thirsty.', exId:'Setelah berlari, saya merasa sangat haus.' },
+      { id:'v38', w:'dessert', ipa:'/dɪˈzɜːt/', pos:'n.', mean:'makanan penutup', cat:'Makanan', ex:'We shared a chocolate cake for dessert.', exId:'Kami berbagi kue cokelat untuk makanan penutup.' },
+
+      // Sifat & Perasaan (10)
+      { id:'v39', w:'confident', ipa:'/ˈkɒn.fɪ.dənt/', pos:'adj.', mean:'percaya diri', cat:'Sifat & Perasaan', ex:'She feels confident during presentations.', exId:'Dia merasa percaya diri saat presentasi.' },
+      { id:'v40', w:'excited', ipa:'/ɪkˈsaɪ.tɪd/', pos:'adj.', mean:'bersemangat / antusias', cat:'Sifat & Perasaan', ex:'I am excited about our trip next week.', exId:'Saya sangat antusias dengan perjalanan kita minggu depan.' },
+      { id:'v41', w:'nervous', ipa:'/ˈnɜː.vəs/', pos:'adj.', mean:'gugup', cat:'Sifat & Perasaan', ex:'He was nervous before the exam.', exId:'Dia gugup sebelum ujian.' },
+      { id:'v42', w:'patient', ipa:'/ˈpeɪ.ʃənt/', pos:'adj.', mean:'sabar', cat:'Sifat & Perasaan', ex:'Learning a language requires being patient.', exId:'Belajar bahasa membutuhkan kesabaran.' },
+      { id:'v43', w:'polite', ipa:'/pəˈlaɪt/', pos:'adj.', mean:'sopan', cat:'Sifat & Perasaan', ex:'It is polite to say thank you.', exId:'Mengucapkan terima kasih itu sopan.' },
+      { id:'v44', w:'tired', ipa:'/taɪəd/', pos:'adj.', mean:'lelah', cat:'Sifat & Perasaan', ex:'I am too tired to watch a movie tonight.', exId:'Saya terlalu lelah untuk menonton film malam ini.' },
+      { id:'v45', w:'honest', ipa:'/ˈɒn.ɪst/', pos:'adj.', mean:'jujur', cat:'Sifat & Perasaan', ex:'Thank you for being honest with me.', exId:'Terima kasih sudah jujur kepada saya.' },
+      { id:'v46', w:'curious', ipa:'/ˈkjʊə.ri.əs/', pos:'adj.', mean:'penasaran / ingin tahu', cat:'Sifat & Perasaan', ex:'Children are naturally curious.', exId:'Anak-anak secara alami memiliki rasa ingin tahu.' },
+      { id:'v47', w:'generous', ipa:'/ˈdʒen.ər.əs/', pos:'adj.', mean:'murah hati', cat:'Sifat & Perasaan', ex:'My uncle is a very generous person.', exId:'Paman saya adalah orang yang sangat murah hati.' },
+      { id:'v48', w:'worried', ipa:'/ˈwʌr.id/', pos:'adj.', mean:'khawatir', cat:'Sifat & Perasaan', ex:'Don’t be worried, everything will be fine.', exId:'Jangan khawatir, semuanya akan baik-baik saja.' },
+
+      // Teknologi (9)
+      { id:'v49', w:'device', ipa:'/dɪˈvaɪs/', pos:'n.', mean:'perangkat', cat:'Teknologi', ex:'You can connect three devices to this Wi-Fi.', exId:'Anda bisa menghubungkan tiga perangkat ke Wi-Fi ini.' },
+      { id:'v50', w:'download', ipa:'/ˌdaʊnˈləʊd/', pos:'v.', mean:'mengunduh', cat:'Teknologi', ex:'I downloaded a new dictionary app.', exId:'Saya mengunduh aplikasi kamus baru.' },
+      { id:'v51', w:'password', ipa:'/ˈpɑːs.wɜːd/', pos:'n.', mean:'kata sandi', cat:'Teknologi', ex:'Never share your password with anyone.', exId:'Jangan pernah membagikan kata sandimu kepada siapa pun.' },
+      { id:'v52', w:'screen', ipa:'/skriːn/', pos:'n.', mean:'layar', cat:'Teknologi', ex:'Looking at a screen all day hurts my eyes.', exId:'Menatap layar seharian membuat mata saya sakit.' },
+      { id:'v53', w:'battery', ipa:'/ˈbæt.ər.i/', pos:'n.', mean:'baterai', cat:'Teknologi', ex:'My phone battery is almost dead.', exId:'Baterai ponsel saya hampir habis.' },
+      { id:'v54', w:'search', ipa:'/sɜːtʃ/', pos:'v./n.', mean:'mencari / pencarian', cat:'Teknologi', ex:'Let’s search for the answer online.', exId:'Ayo cari jawabannya secara online.' },
+      { id:'v55', w:'update', ipa:'/ʌpˈdeɪt/', pos:'v./n.', mean:'memperbarui / pembaruan', cat:'Teknologi', ex:'Please update your software regularly.', exId:'Harap perbarui perangkat lunak Anda secara rutin.' },
+      { id:'v56', w:'message', ipa:'/ˈmes.ɪdʒ/', pos:'n.', mean:'pesan', cat:'Teknologi', ex:'I will send you a message later.', exId:'Saya akan mengirimimu pesan nanti.' },
+      { id:'v57', w:'connect', ipa:'/kəˈnekt/', pos:'v.', mean:'menghubungkan', cat:'Teknologi', ex:'I cannot connect to the internet.', exId:'Saya tidak bisa terhubung ke internet.' },
+
+      // Phrasal Verbs (9)
+      { id:'v58', w:'wake up', ipa:'/weɪk ʌp/', pos:'phr.v.', mean:'bangun tidur', cat:'Phrasal Verbs', ex:'I wake up at 6 AM every weekday.', exId:'Saya bangun tidur jam 6 pagi setiap hari kerja.' },
+      { id:'v59', w:'give up', ipa:'/ɡɪv ʌp/', pos:'phr.v.', mean:'menyerah', cat:'Phrasal Verbs', ex:'Never give up on learning English!', exId:'Jangan pernah menyerah belajar bahasa Inggris!' },
+      { id:'v60', w:'look for', ipa:'/lʊk fɔːr/', pos:'phr.v.', mean:'mencari', cat:'Phrasal Verbs', ex:'I am looking for my keys.', exId:'Saya sedang mencari kunci saya.' },
+      { id:'v61', w:'find out', ipa:'/faɪnd aʊt/', pos:'phr.v.', mean:'menemukan / mencari tahu', cat:'Phrasal Verbs', ex:'Let’s find out what time the train leaves.', exId:'Ayo cari tahu jam berapa kereta berangkat.' },
+      { id:'v62', w:'turn on', ipa:'/tɜːn ɒn/', pos:'phr.v.', mean:'menyalakan', cat:'Phrasal Verbs', ex:'Could you turn on the air conditioner?', exId:'Bisakah kamu menyalakan AC?' },
+      { id:'v63', w:'turn off', ipa:'/tɜːn ɒf/', pos:'phr.v.', mean:'mematikan', cat:'Phrasal Verbs', ex:'Don’t forget to turn off the lights.', exId:'Jangan lupa mematikan lampu.' },
+      { id:'v64', w:'get along', ipa:'/ɡet əˈlɒŋ/', pos:'phr.v.', mean:'akur / cocok bergaul', cat:'Phrasal Verbs', ex:'I get along well with my coworkers.', exId:'Saya bergaul dengan baik bersama rekan kerja.' },
+      { id:'v65', w:'put off', ipa:'/pʊt ɒf/', pos:'phr.v.', mean:'menunda', cat:'Phrasal Verbs', ex:'Don’t put off your work until tomorrow.', exId:'Jangan menunda pekerjaanmu sampai besok.' },
+      { id:'v66', w:'run out of', ipa:'/rʌn aʊt əv/', pos:'phr.v.', mean:'kehabisan', cat:'Phrasal Verbs', ex:'We ran out of coffee this morning.', exId:'Kami kehabisan kopi pagi ini.' }
+    ];
+
+    // --- MODULE 4: GRAMMAR & TENSES (18 Pola Wajib A1–A2) ---
+    const GRAMMAR_DATA = [
+      {
+        id:'g1', title:'Simple Present Tense', cat:'Tenses',
+        formula:'S + V1 (s/es untuk He/She/It) | Negatif: S + do/does + not + V1',
+        desc:'Digunakan untuk kebiasaan rutin, fakta umum, dan jadwal tetap.',
+        mistake:{ wrong:'She go to work every day.', right:'She goes to work every day.', why:'Untuk subjek tunggal (He/She/It), kata kerja wajib ditambah -s/-es.' },
+        ex:[
+          { en:'I drink coffee every morning.', id:'Saya minum kopi setiap pagi.' },
+          { en:'He works in a tech company.', id:'Dia bekerja di perusahaan teknologi.' }
+        ]
+      },
+      {
+        id:'g2', title:'Present Continuous Tense', cat:'Tenses',
+        formula:'S + am / is / are + V-ing',
+        desc:'Menyatakan aksi yang sedang berlangsung saat ini juga atau rencana dekat yang sudah pasti.',
+        mistake:{ wrong:'I am study English right now.', right:'I am studying English right now.', why:'Setelah to be (am/is/are) untuk aksi sedang berlangsung, kata kerja harus berbentuk V-ing.' },
+        ex:[
+          { en:'She is reading a book at the moment.', id:'Dia sedang membaca buku saat ini.' },
+          { en:'We are having a meeting now.', id:'Kami sedang rapat sekarang.' }
+        ]
+      },
+      {
+        id:'g3', title:'Simple Past Tense (Regular & Irregular)', cat:'Tenses',
+        formula:'S + V2 | Negatif: S + did + not + V1',
+        desc:'Menyatakan kejadian yang sudah selesai di masa lampau (yesterday, last week, ago).',
+        mistake:{ wrong:'I didn’t went to the party.', right:'I didn’t go to the party.', why:'Setelah "did" atau "didn’t", kata kerja selalu kembali ke bentuk dasar (V1).' },
+        ex:[
+          { en:'I visited Yogyakarta last month.', id:'Saya mengunjungi Yogyakarta bulan lalu.' },
+          { en:'They bought a new laptop yesterday.', id:'Mereka membeli laptop baru kemarin.' }
+        ]
+      },
+      {
+        id:'g4', title:'Future: Will vs Going to', cat:'Tenses',
+        formula:'S + will + V1 (spontan/janji) | S + am/is/are + going to + V1 (rencana)',
+        desc:'"Will" untuk keputusan spontan atau prediksi; "Going to" untuk rencana yang sudah dipikirkan sebelumnya.',
+        mistake:{ wrong:'I will going to Jakarta tomorrow.', right:'I am going to go to Jakarta tomorrow.', why:'Jangan menggabungkan "will" langsung dengan "going to".' },
+        ex:[
+          { en:'The phone is ringing. I will answer it.', id:'Telepon berdering. Saya akan mengangkatnya.' },
+          { en:'We are going to launch the app next week.', id:'Kami berencana meluncurkan aplikasi minggu depan.' }
+        ]
+      },
+      {
+        id:'g5', title:'Present Perfect Tense', cat:'Tenses',
+        formula:'S + have / has + V3',
+        desc:'Menyatakan pengalaman hidup (tanpa waktu spesifik) atau kejadian lampau yang masih berdampak hingga sekarang.',
+        mistake:{ wrong:'I have visited Bali yesterday.', right:'I visited Bali yesterday. / I have visited Bali.', why:'Jangan gunakan penanda waktu lampau spesifik (yesterday) bersama Present Perfect.' },
+        ex:[
+          { en:'I have lived in Indonesia for ten years.', id:'Saya sudah tinggal di Indonesia selama sepuluh tahun.' },
+          { en:'Have you ever tried Japanese ramen?', id:'Apakah kamu pernah mencoba ramen Jepang?' }
+        ]
+      },
+      {
+        id:'g6', title:'Past Continuous Tense', cat:'Tenses',
+        formula:'S + was / were + V-ing',
+        desc:'Menyatakan aksi yang sedang berlangsung pada titik waktu tertentu di masa lalu, sering disela Simple Past.',
+        mistake:{ wrong:'I was sleep when you called.', right:'I was sleeping when you called.', why:'Past Continuous selalu menggunakan was/were + V-ing.' },
+        ex:[
+          { en:'I was cooking dinner when she arrived.', id:'Saya sedang memasak makan malam ketika dia tiba.' },
+          { en:'They were studying at 8 PM last night.', id:'Mereka sedang belajar jam 8 malam tadi.' }
+        ]
+      },
+      {
+        id:'g7', title:'Articles: a / an / the', cat:'Dasar',
+        formula:'a (bunyi konsonan) | an (bunyi vokal) | the (spesifik/sudah diketahui)',
+        desc:'Kata sandang sebelum kata benda tunggal. "An" mengikuti BUNYI vokal, bukan sekadar huruf vokal (misal: an hour, a university).',
+        mistake:{ wrong:'She is teacher. / I waited for a hour.', right:'She is a teacher. / I waited for an hour.', why:'Profesi tunggal butuh a/an, dan "hour" dibaca /aʊər/ (bunyi vokal) sehingga pakai "an".' },
+        ex:[
+          { en:'He is an honest engineer.', id:'Dia adalah seorang insinyur yang jujur.' },
+          { en:'Please close the window.', id:'Tolong tutup jendela itu.' }
+        ]
+      },
+      {
+        id:'g8', title:'Prepositions of Time & Place (in / on / at)', cat:'Preposisi',
+        formula:'AT (jam/titik tepat) | ON (hari/tanggal/permukaan) | IN (bulan/tahun/ruangan)',
+        desc:'Digunakan untuk menunjukkan waktu dan lokasi dari yang paling spesifik (at) hingga paling luas (in).',
+        mistake:{ wrong:'See you in Monday at the morning.', right:'See you on Monday in the morning.', why:'Hari selalu pakai ON, bagian hari (morning/afternoon) pakai IN.' },
+        ex:[
+          { en:'The class starts at 8 AM on Friday.', id:'Kelas mulai pukul 8 pagi pada hari Jumat.' },
+          { en:'My keys are on the table in the kitchen.', id:'Kunci saya ada di atas meja di dapur.' }
+        ]
+      },
+      {
+        id:'g9', title:'Modal Verbs (can / must / should)', cat:'Modal',
+        formula:'S + can / must / should + V1 (tanpa "to")',
+        desc:'Can (kemampuan/izin), Must (kewajiban kuat), Should (saran/anjuran).',
+        mistake:{ wrong:'You must to study hard. / She cans swim.', right:'You must study hard. / She can swim.', why:'Modal verbs tidak pernah diikuti "to" dan tidak ditambah "-s".' },
+        ex:[
+          { en:'You should drink more water.', id:'Kamu sebaiknya minum lebih banyak air.' },
+          { en:'We must submit the project today.', id:'Kita harus mengumpulkan proyek hari ini.' }
+        ]
+      },
+      {
+        id:'g10', title:'Countable & Uncountable (much / many / some / any)', cat:'Kuantitas',
+        formula:'Many (bisa dihitung) | Much (tak bisa dihitung) | Some (positif) | Any (negatif/tanya)',
+        desc:'Membedakan benda yang bisa dihitung (books, apples) dan tidak bisa dihitung (water, money, information).',
+        mistake:{ wrong:'I have many informations.', right:'I have much information. / a lot of information.', why:'"Information", "advice", dan "luggage" adalah uncountable (tidak pakai -s atau many).' },
+        ex:[
+          { en:'How many books do you have?', id:'Berapa banyak buku yang kamu punya?' },
+          { en:'There isn’t any milk left in the fridge.', id:'Tidak ada susu tersisa di kulkas.' }
+        ]
+      },
+      {
+        id:'g11', title:'Comparative & Superlative', cat:'Perbandingan',
+        formula:'1 suku kata: -er / the -est | 2+ suku kata: more ... / the most ...',
+        desc:'Membandingkan dua hal (comparative + than) atau menyatakan yang paling (the + superlative).',
+        mistake:{ wrong:'This phone is more cheaper than that one.', right:'This phone is cheaper than that one.', why:'Jangan memakai "more" dan "-er" secara bersamaan (double comparative).' },
+        ex:[
+          { en:'English is easier than I thought.', id:'Bahasa Inggris lebih mudah dari yang saya kira.' },
+          { en:'She is the most diligent student in class.', id:'Dia adalah siswa paling rajin di kelas.' }
+        ]
+      },
+      {
+        id:'g12', title:'Passive Voice Dasar', cat:'Struktur',
+        formula:'S + to be (is/are/was/were) + V3 (+ by ...)',
+        desc:'Digunakan ketika fokus kalimat ada pada objek yang dikenai tindakan, bukan pelakunya.',
+        mistake:{ wrong:'This cake was make by my mom.', right:'This cake was made by my mom.', why:'Kalimat pasif WAJIB menggunakan kata kerja bentuk ketiga (V3).' },
+        ex:[
+          { en:'English is spoken all over the world.', id:'Bahasa Inggris dituturkan di seluruh dunia.' },
+          { en:'The email was sent this morning.', id:'Email tersebut dikirim pagi ini.' }
+        ]
+      },
+      {
+        id:'g13', title:'Conditional Type 0 & 1', cat:'Pengandaian',
+        formula:'Type 0: If + Present, Present | Type 1: If + Present, will + V1',
+        desc:'Type 0 untuk fakta ilmiah/pasti; Type 1 untuk kemungkinan nyata di masa depan.',
+        mistake:{ wrong:'If it will rain, I will stay home.', right:'If it rains, I will stay home.', why:'Di dalam klausa "If" Type 1, gunakan Simple Present (jangan pakai "will").' },
+        ex:[
+          { en:'If you heat ice, it melts.', id:'Jika kamu memanaskan es, es itu mencair.' },
+          { en:'If I have time, I will call you tonight.', id:'Jika saya punya waktu, saya akan meneleponmu malam ini.' }
+        ]
+      },
+      {
+        id:'g14', title:'Question Tags', cat:'Kalimat Tanya',
+        formula:'Kalimat Positif, tag Negatif? | Kalimat Negatif, tag Positif?',
+        desc:'Pertanyaan singkat di akhir kalimat untuk meminta konfirmasi ("... bukan? / ... kan?").',
+        mistake:{ wrong:'You like coffee, isn’t it?', right:'You like coffee, don’t you?', why:'Question tag harus menyesuaikan kata kerja bantu (auxiliary) dan subjek kalimat utamanya.' },
+        ex:[
+          { en:'It’s a nice day, isn’t it?', id:'Hari ini cerah, bukan?' },
+          { en:'She can speak English, can’t she?', id:'Dia bisa berbahasa Inggris, kan?' }
+        ]
+      },
+      {
+        id:'g15', title:'Gerund (V-ing) vs Infinitive (to V1)', cat:'Kata Kerja',
+        formula:'enjoy/finish/avoid + V-ing | want/decide/hope + to V1',
+        desc:'Beberapa kata kerja tertentu wajib diikuti V-ing (Gerund), sementara lainnya diikuti to + V1 (Infinitive).',
+        mistake:{ wrong:'I enjoy to listen to music.', right:'I enjoy listening to music.', why:'Kata kerja "enjoy" selalu diikuti V-ing (Gerund), bukan "to V1".' },
+        ex:[
+          { en:'I finished writing the report.', id:'Saya selesai menulis laporan.' },
+          { en:'They decided to move to a new city.', id:'Mereka memutuskan untuk pindah ke kota baru.' }
+        ]
+      },
+      {
+        id:'g16', title:'Pronouns & Possessives', cat:'Dasar',
+        formula:'I/me/my/mine | He/him/his | She/her/hers | They/them/their',
+        desc:'Membedakan kata ganti subjek, objek, dan kepemilikan.',
+        mistake:{ wrong:'This book is my. / Give it to I.', right:'This book is mine. / Give it to me.', why:'Gunakan possessive pronoun (mine) tanpa kata benda, dan object pronoun (me) setelah preposisi.' },
+        ex:[
+          { en:'That blue bag is hers.', id:'Tas biru itu miliknya.' },
+          { en:'Can you help us with this task?', id:'Bisakah kamu membantu kami dengan tugas ini?' }
+        ]
+      },
+      {
+        id:'g17', title:'Used to (Kebiasaan Masa Lalu)', cat:'Tenses',
+        formula:'S + used to + V1 | Negatif: S + didn’t use to + V1',
+        desc:'Menyatakan kebiasaan atau keadaan di masa lalu yang sekarang sudah tidak dilakukan lagi.',
+        mistake:{ wrong:'I use to live in Bandung five years ago.', right:'I used to live in Bandung five years ago.', why:'Bentuk positifnya selalu "used to" (dengan huruf -d).' },
+        ex:[
+          { en:'I used to play football every weekend.', id:'Dulu saya biasa bermain sepak bola setiap akhir pekan.' },
+          { en:'She didn’t use to like spicy food.', id:'Dulu dia tidak suka makanan pedas.' }
+        ]
+      },
+      {
+        id:'g18', title:'Conjunctions (although / because / however)', cat:'Penghubung',
+        formula:'Although (meskipun) | Because (karena) | However, ... (namun)',
+        desc:'Menghubungkan ide sebab-akibat atau pertentangan dalam kalimat.',
+        mistake:{ wrong:'Although it was raining, but we went out.', right:'Although it was raining, we went out.', why:'Jangan memakai "although" dan "but" bersamaan dalam satu kalimat.' },
+        ex:[
+          { en:'I stayed home because I was sick.', id:'Saya tinggal di rumah karena saya sakit.' },
+          { en:'The test was hard. However, I passed it.', id:'Ujiannya sulit. Namun, saya lulus.' }
+        ]
+      }
+    ];
+
+    // --- MODULE 5: SPEAKING & DIALOGUES (5 Skenario) ---
+    const DIALOG_DATA = [
+      {
+        id:'d1', title:'Perkenalan & Small Talk', level:'A1', icon:'👋',
+        desc:'Memperkenalkan diri, menanyakan asal, pekerjaan, dan basa-basi sopan.',
+        lines:[
+          { sp:'Alex', en:'Hi! I don’t think we’ve met before. I’m Alex.', id:'Hai! Sepertinya kita belum pernah bertemu. Saya Alex.' },
+          { sp:'Rina', en:'Nice to meet you, Alex. I’m Rina from Indonesia.', id:'Senang bertemu denganmu, Alex. Saya Rina dari Indonesia.' },
+          { sp:'Alex', en:'Nice to meet you too! What do you do for a living?', id:'Senang bertemu denganmu juga! Apa pekerjaanmu?' },
+          { sp:'Rina', en:'I work as a graphic designer. How about you?', id:'Saya bekerja sebagai desainer grafis. Bagaimana denganmu?' },
+          { sp:'Alex', en:'I’m a software developer. Are you enjoying the event so far?', id:'Saya seorang pengembang perangkat lunak. Apakah kamu menikmati acaranya sejauh ini?' },
+          { sp:'Rina', en:'Yes, it’s been great! Everyone here is very friendly.', id:'Ya, luar biasa! Semua orang di sini sangat ramah.' }
+        ],
+        phrases:[
+          { en:'What do you do for a living?', id:'Apa pekerjaanmu?' },
+          { en:'I work as a ...', id:'Saya bekerja sebagai ...' },
+          { en:'Nice to meet you!', id:'Senang bertemu denganmu!' }
+        ]
+      },
+      {
+        id:'d2', title:'Memesan di Kafe', level:'A1', icon:'☕',
+        desc:'Memesan minuman dan makanan dengan sopan menggunakan "I’d like" dan "Could I".',
+        lines:[
+          { sp:'Barista', en:'Good morning! Welcome to Blue Bean Cafe. What can I get for you?', id:'Selamat pagi! Selamat datang di Blue Bean Cafe. Mau pesan apa?' },
+          { sp:'Budi', en:'Hi, I’d like an iced latte with less sugar, please.', id:'Hai, saya mau pesan es latte dengan sedikit gula, tolong.' },
+          { sp:'Barista', en:'Sure! Would you like that for here or to go?', id:'Tentu! Untuk diminum di sini atau dibawa pulang?' },
+          { sp:'Budi', en:'For here, please. Also, could I have a chocolate croissant?', id:'Di sini saja. Juga, boleh saya pesan satu croissant cokelat?' },
+          { sp:'Barista', en:'Of course. That will be seven dollars and fifty cents.', id:'Tentu saja. Totalnya tujuh dolar lima puluh sen.' },
+          { sp:'Budi', en:'Here you go. Can I pay by card?', id:'Ini dia. Bisakah saya bayar dengan kartu?' }
+        ],
+        phrases:[
+          { en:'I’d like ..., please.', id:'Saya ingin memesan ..., tolong.' },
+          { en:'For here or to go?', id:'Makan di sini atau dibawa pulang?' },
+          { en:'Can I pay by card?', id:'Bisakah saya bayar pakai kartu?' }
+        ]
+      },
+      {
+        id:'d3', title:'Menanyakan Arah', level:'A2', icon:'🗺️',
+        desc:'Menanyakan jalan menuju stasiun dan memahami petunjuk arah dasar.',
+        lines:[
+          { sp:'Siti', en:'Excuse me, could you tell me how to get to the train station?', id:'Permisi, bisakah Anda memberi tahu cara menuju stasiun kereta?' },
+          { sp:'Local', en:'Sure! Go straight ahead for two blocks, then turn left at the traffic light.', id:'Tentu! Jalan lurus terus selama dua blok, lalu belok kiri di lampu lalu lintas.' },
+          { sp:'Siti', en:'Okay, straight for two blocks and turn left. Is it far from here?', id:'Oke, lurus dua blok lalu belok kiri. Apakah jauh dari sini?' },
+          { sp:'Local', en:'Not at all. It takes about five minutes on foot. You’ll see it on your right.', id:'Tidak sama sekali. Sekitar lima menit jalan kaki. Kamu akan melihatnya di sebelah kanan.' },
+          { sp:'Siti', en:'Thank you so much for your help!', id:'Terima kasih banyak atas bantuannya!' },
+          { sp:'Local', en:'You’re welcome! Have a safe trip.', id:'Sama-sama! Semoga perjalananmu aman.' }
+        ],
+        phrases:[
+          { en:'Could you tell me how to get to ...?', id:'Bisakah Anda beri tahu cara menuju ...?' },
+          { en:'Go straight ahead / Turn left', id:'Jalan lurus / Belok kiri' },
+          { en:'It takes about five minutes on foot.', id:'Butuh sekitar 5 menit jalan kaki.' }
+        ]
+      },
+      {
+        id:'d4', title:'Wawancara Kerja Dasar', level:'A2', icon:'💼',
+        desc:'Menjawab pertanyaan umum wawancara kerja seperti perkenalan dan kelebihan diri.',
+        lines:[
+          { sp:'HRD', en:'Thank you for coming today. Can you tell me a little about yourself?', id:'Terima kasih sudah datang hari ini. Bisakah Anda ceritakan sedikit tentang diri Anda?' },
+          { sp:'Andi', en:'Thank you for having me. I’m Andi, a computer science graduate with two years of experience.', id:'Terima kasih telah mengundang saya. Saya Andi, lulusan ilmu komputer dengan 2 tahun pengalaman.' },
+          { sp:'HRD', en:'What would you say is your greatest strength?', id:'Menurut Anda, apa kelebihan terbesar Anda?' },
+          { sp:'Andi', en:'I am a fast learner and I work well in a team. I always meet my deadlines.', id:'Saya cepat belajar dan bisa bekerja sama dalam tim. Saya selalu memenuhi tenggat waktu.' },
+          { sp:'HRD', en:'That’s great. Why do you want to work at our company?', id:'Bagus sekali. Mengapa Anda ingin bekerja di perusahaan kami?' },
+          { sp:'Andi', en:'I admire your innovative products and I want to grow my career here.', id:'Saya mengagumi produk inovatif Anda dan ingin mengembangkan karier saya di sini.' }
+        ],
+        phrases:[
+          { en:'Thank you for having me.', id:'Terima kasih telah mengundang saya.' },
+          { en:'I am a fast learner.', id:'Saya orang yang cepat belajar.' },
+          { en:'I always meet my deadlines.', id:'Saya selalu memenuhi tenggat waktu.' }
+        ]
+      },
+      {
+        id:'d5', title:'Daily Standup / Diskusi Kerja', level:'A2', icon:'💻',
+        desc:'Melaporkan progres kerja harian dan kendala dalam rapat tim singkat.',
+        lines:[
+          { sp:'Lead', en:'Good morning, everyone. Let’s start our daily standup. Maya, what’s your update?', id:'Selamat pagi semuanya. Ayo mulai standup harian. Maya, bagaimana progresmu?' },
+          { sp:'Maya', en:'Yesterday, I finished designing the login page. Today, I’m going to work on the dashboard.', id:'Kemarin saya selesai mendesain halaman login. Hari ini saya akan mengerjakan dashboard.' },
+          { sp:'Lead', en:'Awesome. Do you have any blockers?', id:'Keren. Apakah kamu ada kendala?' },
+          { sp:'Maya', en:'Not right now, everything is on track. I’ll share the preview this afternoon.', id:'Tidak ada saat ini, semuanya sesuai rencana. Saya akan bagikan pratinjaunya sore ini.' },
+          { sp:'Lead', en:'Sounds good! Let me know if you need any help.', id:'Kedengarannya bagus! Beri tahu saya jika kamu butuh bantuan.' }
+        ],
+        phrases:[
+          { en:'What’s your update?', id:'Bagaimana progres terbarumu?' },
+          { en:'Do you have any blockers?', id:'Apakah ada kendala?' },
+          { en:'Everything is on track.', id:'Semuanya berjalan sesuai rencana.' }
+        ]
+      }
+    ];
+
+    // --- MODULE 6: SIMULATION QUIZ (32 Soal: 10 Listening, 11 Grammar, 11 Vocab/Reading) ---
+    const QUIZ_DATA = [
+      // LISTENING (10)
+      { type:'listening', audio:'The train to London departs at quarter past nine from platform four.', q:'Dengarkan audio, dari peron berapa kereta ke London berangkat?', opts:['Platform 2','Platform 4','Platform 5','Platform 9'], ans:1, exp:'Audio: "...departs at quarter past nine from platform four" (berangkat dari peron 4).' },
+      { type:'listening', audio:'I usually drink coffee, but today I would like a cup of green tea, please.', q:'Apa yang ingin diminum pembicara hari ini?', opts:['Coffee','Orange juice','Green tea','Cold water'], ans:2, exp:'Audio: "...but today I would like a cup of green tea" (hari ini ingin secangkir teh hijau).' },
+      { type:'listening', audio:'Excuse me, the museum is closed on Mondays. We open from Tuesday to Sunday.', q:'Kapan museum tersebut TUTUP?', opts:['On Mondays','On Tuesdays','On Saturdays','On Sundays'], ans:0, exp:'Audio: "the museum is closed on Mondays" (tutup setiap hari Senin).' },
+      { type:'listening', audio:'Sarah has worked as a nurse at the city hospital for five years.', q:'Berapa lama Sarah sudah bekerja sebagai perawat?', opts:['Two years','Three years','Five years','Ten years'], ans:2, exp:'Audio: "...for five years" (selama lima tahun).' },
+      { type:'listening', audio:'Don’t forget to bring your umbrella because it is going to rain this afternoon.', q:'Mengapa pembicara menyarankan membawa payung?', opts:['It is very hot','It is going to rain','It is snowing','It is windy'], ans:1, exp:'Audio: "...because it is going to rain this afternoon" (karena sore ini akan hujan).' },
+      { type:'listening', audio:'Go straight ahead and turn right at the bank. The post office is next to the bakery.', q:'Di mana letak kantor pos (post office)?', opts:['Opposite the bank','Behind the school','Next to the bakery','Inside the station'], ans:2, exp:'Audio: "The post office is next to the bakery" (di sebelah toko roti).' },
+      { type:'listening', audio:'Our team meeting has been moved from ten AM to two PM.', q:'Pukul berapa rapat tim akan diadakan sekarang?', opts:['10:00 AM','12:00 PM','2:00 PM','4:00 PM'], ans:2, exp:'Audio: "...moved from ten AM to two PM" (dipindahkan ke pukul 2 siang).' },
+      { type:'listening', audio:'I’m sorry I missed your call. I was taking a shower when my phone rang.', q:'Apa yang sedang dilakukan pembicara saat telepon berdering?', opts:['Cooking dinner','Driving a car','Taking a shower','Sleeping'], ans:2, exp:'Audio: "I was taking a shower when my phone rang" (sedang mandi).' },
+      { type:'listening', audio:'This blue jacket costs forty-five dollars, and the red one is fifty dollars.', q:'Berapa harga jaket berwarna BIRU?', opts:['$40','$45','$50','$55'], ans:1, exp:'Audio: "This blue jacket costs forty-five dollars" ($45).' },
+      { type:'listening', audio:'Please turn off your mobile phones before the movie starts.', q:'Apa yang diminta pembicara sebelum film dimulai?', opts:['Buy popcorn','Turn off mobile phones','Change seats','Open the door'], ans:1, exp:'Audio: "Please turn off your mobile phones" (harap matikan ponsel).' },
+
+      // GRAMMAR & STRUCTURE (11)
+      { type:'grammar', q:'She ____ to the gym three times a week.', opts:['go','goes','going','is go'], ans:1, exp:'Simple Present untuk subjek tunggal (She) menggunakan V1 + es → goes.' },
+      { type:'grammar', q:'I didn’t ____ breakfast this morning because I was late.', opts:['ate','eaten','eat','eating'], ans:2, exp:'Setelah "didn’t", kata kerja selalu kembali ke bentuk dasar (V1) → eat.' },
+      { type:'grammar', q:'We have lived in this house ____ 2018.', opts:['for','since','at','on'], ans:1, exp:'"Since" digunakan untuk titik awal waktu (2018), sedangkan "for" untuk durasi.' },
+      { type:'grammar', q:'My birthday is ____ July 15th.', opts:['in','at','on','to'], ans:2, exp:'Tanggal spesifik (July 15th) selalu menggunakan preposisi "on".' },
+      { type:'grammar', q:'You ____ wear a helmet when riding a motorcycle. It’s the law.', opts:['must','might','can','would'], ans:0, exp:'"Must" menyatakan kewajiban kuat atau aturan hukum.' },
+      { type:'grammar', q:'How ____ money do you need for the trip?', opts:['many','much','few','some'], ans:1, exp:'"Money" adalah kata benda tidak dapat dihitung (uncountable), sehingga pakai "much".' },
+      { type:'grammar', q:'Jakarta is ____ than Bandung.', opts:['more big','biger','bigger','the biggest'], ans:2, exp:'Comparative 1 suku kata berpola konsonan-vokal-konsonan menggandakan huruf akhir → bigger.' },
+      { type:'grammar', q:'If it ____ tomorrow, we will cancel the picnic.', opts:['rain','rains','will rain','rained'], ans:1, exp:'Conditional Type 1 menggunakan Simple Present di klausa If → If it rains.' },
+      { type:'grammar', q:'I really enjoy ____ English podcasts on my way to work.', opts:['listen','to listen','listening','listened'], ans:2, exp:'Kata kerja "enjoy" selalu diikuti Gerund (V-ing) → listening.' },
+      { type:'grammar', q:'This email ____ sent by the manager yesterday.', opts:['is','are','was','were'], ans:2, exp:'Passive Voice lampau (yesterday) untuk subjek tunggal (This email) → was sent.' },
+      { type:'grammar', q:'You speak English very well, ____ you?', opts:['aren’t','isn’t','don’t','didn’t'], ans:2, exp:'Kalimat utama Simple Present positif (You speak) → question tag negatif "don’t you?".' },
+
+      // VOCABULARY & READING (11)
+      { type:'vocab', q:'I’m ____ my glasses. Have you seen them anywhere?', opts:['looking for','giving up','turning off','putting off'], ans:0, exp:'"Look for" adalah phrasal verb yang berarti mencari.' },
+      { type:'vocab', q:'Don’t ____! You are making great progress in English.', opts:['wake up','give up','run out','turn on'], ans:1, exp:'"Give up" berarti menyerah.' },
+      { type:'vocab', q:'My flight was ____ by two hours because of bad weather.', opts:['borrowed','prepared','delayed','decided'], ans:2, exp:'"Delayed" berarti ditunda (penerbangan tertunda karena cuaca buruk).' },
+      { type:'vocab', q:'A person who works with you in the same office is your ____.', opts:['passenger','neighbor','colleague','customer'], ans:2, exp:'"Colleague" berarti rekan kerja.' },
+      { type:'vocab', q:'We ____ milk, so I need to go to the supermarket.', opts:['ran out of','got along','found out','woke up'], ans:0, exp:'"Run out of" (lampau: ran out of) berarti kehabisan.' },
+      { type:'vocab', q:'Lawan kata (antonym) dari "polite" (sopan) adalah...', opts:['honest','rude','generous','patient'], ans:1, exp:'"Rude" berarti kasar / tidak sopan, lawan kata dari "polite".' },
+      { type:'vocab', q:'Bacaan: "Tom works from 9 AM to 5 PM. After work, he goes to a language school for two hours." Jam berapa Tom selesai kursus bahasa?', opts:['5:00 PM','6:00 PM','7:00 PM','8:00 PM'], ans:2, exp:'Selesai kerja jam 5 PM + 2 jam kursus = 7:00 PM.' },
+      { type:'vocab', q:'Bacaan: "Notice: The elevator is out of order. Please use the stairs." Apa maksud pengumuman tersebut?', opts:['Lift sedang rusak','Tangga ditutup','Lift hanya untuk staf','Gedung sedang tutup'], ans:0, exp:'"Out of order" berarti sedang rusak / tidak berfungsi.' },
+      { type:'vocab', q:'Which word is an UNCOUNTABLE noun?', opts:['apple','device','luggage','chair'], ans:2, exp:'"Luggage" (bagasi) tidak dapat dihitung dalam bahasa Inggris (tidak ada "luggages").' },
+      { type:'vocab', q:'"Could we have the ____, please?" — Ungkapan ini dipakai di restoran saat ingin...', opts:['memesan makanan','membayar tagihan','meminjam menu','mencari toilet'], ans:1, exp:'"Bill" berarti tagihan / struk pembayaran di restoran.' },
+      { type:'vocab', q:'He felt very ____ before his first job interview, so he took a deep breath.', opts:['delicious','nervous','spicy','abroad'], ans:1, exp:'"Nervous" berarti gugup, cocok dengan konteks sebelum wawancara kerja.' }
+    ];
+
+    // =========================================================================
+    // 3. STATE & LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'enggo_cefr_progress_v1';
+    const DEFAULT_STATE = {
+      darkMode: false,
+      accent: 'US',      // 'US' | 'UK'
+      speechRate: 1.0,   // 1.0 | 0.75
+      streak: 1,
+      lastStudyDate: new Date().toISOString().slice(0, 10),
+      masteredIPA: [],
+      masteredVocab: [],
+      masteredGrammar: [],
+      masteredDialogs: [],
+      quizHistory: []
+    };
+
+    let state = loadState();
+    let currentTab = 'dashboard';
+
+    // Transient UI states
+    let ipaSubTab = 'chart'; // 'chart' | 'pairs'
+    let selectedIPA = IPA_DATA[0];
+    let pairDrill = { score:0, total:0, currentPair:null, targetKey:'a', answered:false, chosen:null };
+
+    let vocabView = 'list'; // 'list' | 'flashcard'
+    let vocabSearch = '';
+    let vocabCat = 'Semua';
+    let vocabFilter = 'Semua';
+    let flashcardIndex = 0;
+    let flashcardFlipped = false;
+    let flashcardShuffled = false;
+    let shuffledOrder = [];
+
+    let selectedDialogId = DIALOG_DATA[0].id;
+    let showDialogTranslation = true;
+    let playingDialogLine = -1;
+    let isPlayingAllDialog = false;
+
+    let quizState = {
+      active: false,
+      finished: false,
+      mode: 'placement',
+      questions: [],
+      currentIndex: 0,
+      answers: [],
+      replaysLeft: [],
+      timerSec: 0,
+      timerInterval: null
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...DEFAULT_STATE };
+        const merged = { ...DEFAULT_STATE, ...JSON.parse(raw) };
+        const today = new Date().toISOString().slice(0, 10);
+        if (merged.lastStudyDate !== today) {
+          const diff = Math.round((new Date(today) - new Date(merged.lastStudyDate)) / 86400000);
+          merged.streak = diff === 1 ? merged.streak + 1 : 1;
+          merged.lastStudyDate = today;
+        }
+        return merged;
+      } catch (e) {
+        return { ...DEFAULT_STATE };
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    // =========================================================================
+    // 4. GLOBAL CONTROLS
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('translate-y-20', 'opacity-0'), 2200);
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', state.darkMode);
+    }
+
+    function toggleDarkMode() {
+      state.darkMode = !state.darkMode;
+      applyTheme();
+      saveState();
+    }
+
+    function toggleAccent() {
+      state.accent = state.accent === 'US' ? 'UK' : 'US';
+      saveState();
+      updateHeaderControls();
+      showToast(state.accent === 'US' ? 'Aksen Audio: US English (en-US)' : 'Aksen Audio: UK English (en-GB)');
+    }
+
+    function toggleSpeechSpeed() {
+      state.speechRate = state.speechRate === 1.0 ? 0.75 : 1.0;
+      saveState();
+      updateHeaderControls();
+      showToast(state.speechRate === 0.75 ? 'Kecepatan: Lambat (0.75x)' : 'Kecepatan: Normal (1.0x)');
+    }
+
+    function updateHeaderControls() {
+      document.getElementById('accent-flag').textContent = state.accent === 'US' ? '🇺🇸' : '🇬🇧';
+      document.getElementById('accent-label').textContent = state.accent;
+      document.getElementById('speed-label').textContent = state.speechRate === 0.75 ? '0.75x' : '1.0x';
+    }
+
+    function openResetModal() {
+      const m = document.getElementById('reset-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeResetModal() {
+      const m = document.getElementById('reset-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function confirmResetProgress() {
+      state = { ...DEFAULT_STATE, darkMode: state.darkMode, accent: state.accent, speechRate: state.speechRate };
+      saveState();
+      closeResetModal();
+      showToast('Semua progres berhasil direset');
+      renderNavigation();
+      renderCurrentTab();
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION
+    // =========================================================================
+    const NAV_ITEMS = [
+      { id:'dashboard', label:'Beranda', short:'Beranda', icon:'<path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>' },
+      { id:'ipa', label:'Fonetik & IPA', short:'Fonetik', icon:'<path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>' },
+      { id:'vocab', label:'Kosakata & Kartu', short:'Kosakata', icon:'<path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>' },
+      { id:'grammar', label:'Tata Bahasa', short:'Grammar', icon:'<path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>' },
+      { id:'speaking', label:'Percakapan', short:'Dialog', icon:'<path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>' },
+      { id:'quiz', label:'Simulasi Tes', short:'Simulasi', icon:'<path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>' }
+    ];
+
+    function stopDialogPlayback() {
+      isPlayingAllDialog = false;
+      playingDialogLine = -1;
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function switchTab(tabId) {
+      stopDialogPlayback();
+      if (quizState.active && quizState.timerInterval) {
+        clearInterval(quizState.timerInterval);
+        quizState.active = false;
+      }
+      currentTab = tabId;
+      renderNavigation();
+      renderCurrentTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderNavigation() {
+      const desktopNav = document.getElementById('desktop-nav');
+      const mobileNav = document.getElementById('mobile-nav');
+      document.getElementById('sidebar-streak').textContent = `${state.streak} Hari`;
+      const activeItem = NAV_ITEMS.find(i => i.id === currentTab);
+      if (activeItem) document.getElementById('header-title').textContent = activeItem.label;
+
+      desktopNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = item.id === currentTab;
+        return `
+          <button onclick="switchTab('${item.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+            active ? 'bg-royal-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+          }">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${item.icon}</svg>
+            <span>${item.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      mobileNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = item.id === currentTab;
+        return `
+          <button onclick="switchTab('${item.id}')" class="flex flex-col items-center justify-center flex-1 py-1.5 rounded-lg transition-colors ${
+            active ? 'text-royal-600 dark:text-royal-400' : 'text-slate-500 dark:text-slate-400'
+          }">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="${active ? '2.4' : '1.8'}" viewBox="0 0 24 24">${item.icon}</svg>
+            <span class="text-[10px] font-semibold mt-0.5">${item.short}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderCurrentTab() {
+      const container = document.getElementById('app-content');
+      if (currentTab === 'dashboard') renderDashboard(container);
+      else if (currentTab === 'ipa') renderIPA(container);
+      else if (currentTab === 'vocab') renderVocab(container);
+      else if (currentTab === 'grammar') renderGrammar(container);
+      else if (currentTab === 'speaking') renderSpeaking(container);
+      else if (currentTab === 'quiz') renderQuiz(container);
+    }
+
+    // =========================================================================
+    // 6. MODULE 1: BERANDA (DASHBOARD)
+    // =========================================================================
+    function getStats() {
+      const ipaPct = Math.round((state.masteredIPA.length / IPA_DATA.length) * 100);
+      const vocabPct = Math.round((state.masteredVocab.length / VOCAB_DATA.length) * 100);
+      const grammarPct = Math.round((state.masteredGrammar.length / GRAMMAR_DATA.length) * 100);
+      const dialogPct = Math.round((state.masteredDialogs.length / DIALOG_DATA.length) * 100);
+      const bestQuiz = state.quizHistory.length ? Math.max(...state.quizHistory.map(q => q.pct)) : 0;
+      const overall = Math.round((ipaPct + vocabPct + grammarPct + dialogPct + bestQuiz) / 5);
+      return { ipaPct, vocabPct, grammarPct, dialogPct, bestQuiz, overall };
+    }
+
+    function renderDashboard(el) {
+      const s = getStats();
+      const cefrTable = [
+        { lvl:'A1', name:'Beginner', ielts:'2.0 – 3.0', toefl:'0 – 31', toeic:'120 – 220', desc:'Memahami frasa dasar & perkenalan diri sederhana.', active:true },
+        { lvl:'A2', name:'Elementary', ielts:'3.5 – 4.0', toefl:'32 – 41', toeic:'225 – 545', desc:'Berkomunikasi dalam tugas rutin & percakapan harian.', active:true },
+        { lvl:'B1', name:'Intermediate', ielts:'4.5 – 5.0', toefl:'42 – 71', toeic:'550 – 780', desc:'Mandiri dalam perjalanan, kerja, dan topik familiar.', active:false },
+        { lvl:'B2', name:'Upper-Int.', ielts:'5.5 – 6.5', toefl:'72 – 94', toeic:'785 – 940', desc:'Fasih berdiskusi teknis & kuliah di luar negeri.', active:false },
+        { lvl:'C1', name:'Advanced', ielts:'7.0 – 8.0', toefl:'95 – 114', toeic:'945 – 990', desc:'Sangat fasih untuk akademik & profesional tinggi.', active:false },
+        { lvl:'C2', name:'Proficiency', ielts:'8.5 – 9.0', toefl:'115 – 120', toeic:'990', desc:'Penguasaan setara penutur asli (native-like).', active:false }
+      ];
+
+      el.innerHTML = `
+        <div class="space-y-6">
+          <!-- Hero Readiness Banner -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div class="space-y-2 max-w-xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-royal-50 dark:bg-royal-600/20 text-royal-700 dark:text-royal-300 text-xs font-bold">
+                  <span>CEFR A1–A2 Foundation</span>
+                  <span>•</span>
+                  <span class="text-amber-600 dark:text-amber-400">🔥 Streak ${state.streak} Hari</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Bangun Fondasi Bahasa Inggris!</h2>
+                <p class="text-sm text-slate-600 dark:text-slate-400">Pelajari pengucapan IPA (US/UK), kosakata Oxford 3000 Core, 18 pola Grammar anti-bingung, dialog interaktif, hingga simulasi placement test.</p>
+              </div>
+              <div class="w-full lg:w-72 bg-slate-50 dark:bg-slate-800/70 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-700/80">
+                <div class="flex items-end justify-between mb-2">
+                  <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Kesiapan CEFR A1–A2</span>
+                  <span class="text-2xl font-extrabold text-royal-600 dark:text-royal-400">${s.overall}%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                  <div class="h-full bg-royal-600 rounded-full transition-all duration-500" style="width:${s.overall}%"></div>
+                </div>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">Aksen aktif: <strong>${state.accent === 'US' ? 'US English (en-US)' : 'UK English (en-GB)'}</strong></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress Stats -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            ${[
+              { title:'Fonetik IPA', val:`${state.masteredIPA.length}/${IPA_DATA.length}`, pct:s.ipaPct, tab:'ipa', color:'bg-royal-600' },
+              { title:'Kosakata Hafal', val:`${state.masteredVocab.length}/${VOCAB_DATA.length}`, pct:s.vocabPct, tab:'vocab', color:'bg-emerald-500' },
+              { title:'Grammar Paham', val:`${state.masteredGrammar.length}/${GRAMMAR_DATA.length}`, pct:s.grammarPct, tab:'grammar', color:'bg-amber-500' },
+              { title:'Dialog Selesai', val:`${state.masteredDialogs.length}/${DIALOG_DATA.length}`, pct:s.dialogPct, tab:'speaking', color:'bg-indigo-600' },
+              { title:'Skor Simulasi', val:`${s.bestQuiz}%`, pct:s.bestQuiz, tab:'quiz', color:'bg-royal-800' }
+            ].map(c => `
+              <button onclick="switchTab('${c.tab}')" class="text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-royal-500 rounded-2xl p-4 transition-all shadow-sm">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${c.title}</span>
+                  <span class="text-xs font-bold">${c.pct}%</span>
+                </div>
+                <p class="text-lg font-extrabold mb-3">${c.val}</p>
+                <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full ${c.color} rounded-full" style="width:${c.pct}%"></div>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Quick Access Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div onclick="ipaSubTab='pairs'; startPairDrill(); switchTab('ipa')" class="cursor-pointer group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 hover:border-royal-500 transition-all">
+              <div class="w-10 h-10 rounded-xl bg-royal-50 dark:bg-royal-600/20 text-royal-600 flex items-center justify-center font-extrabold text-lg mb-3">/ɪ/</div>
+              <h4 class="font-bold group-hover:text-royal-600 transition-colors">Latihan Minimal Pairs</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Bedakan kata mirip seperti ship/sheep, live/leave, dan think/sink.</p>
+            </div>
+            <div onclick="vocabView='flashcard'; switchTab('vocab')" class="cursor-pointer group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 hover:border-emerald-500 transition-all">
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-extrabold text-lg mb-3">🃏</div>
+              <h4 class="font-bold group-hover:text-emerald-600 transition-colors">Flashcard 3D Oxford Core</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Hafalkan 66 kosakata esensial A1–A2 & Phrasal Verbs dengan kartu balik.</p>
+            </div>
+            <div onclick="switchTab('quiz')" class="cursor-pointer group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 hover:border-amber-500 transition-all">
+              <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center font-extrabold text-lg mb-3">🎯</div>
+              <h4 class="font-bold group-hover:text-amber-600 transition-colors">Mini Placement Test</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Uji level CEFR dan estimasi skor IELTS Band-mu dalam 10 menit.</p>
+            </div>
+          </div>
+
+          <!-- CEFR Reference Table -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
+            <h3 class="text-base font-bold mb-1 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-royal-600"></span>
+              Tabel Referensi Standar Bahasa Inggris (CEFR, IELTS, TOEFL iBT, TOEIC)
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Perbandingan kisaran skor internasional sebagai panduan target belajarmu.</p>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs sm:text-sm text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                    <th class="py-2.5 pr-3 font-bold">CEFR</th>
+                    <th class="py-2.5 px-3 font-bold">IELTS Band</th>
+                    <th class="py-2.5 px-3 font-bold">TOEFL iBT</th>
+                    <th class="py-2.5 px-3 font-bold">TOEIC</th>
+                    <th class="py-2.5 pl-3 font-bold">Deskripsi Kemampuan</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80">
+                  ${cefrTable.map(row => `
+                    <tr class="${row.active ? 'bg-royal-50/50 dark:bg-royal-950/30 font-semibold' : ''}">
+                      <td class="py-2.5 pr-3 whitespace-nowrap">
+                        <span class="inline-block px-2 py-0.5 rounded-md text-xs font-extrabold ${row.active ? 'bg-royal-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}">${row.lvl}</span>
+                        <span class="ml-1.5 text-xs text-slate-500 hidden sm:inline">${row.name}</span>
+                      </td>
+                      <td class="py-2.5 px-3 whitespace-nowrap">${row.ielts}</td>
+                      <td class="py-2.5 px-3 whitespace-nowrap">${row.toefl}</td>
+                      <td class="py-2.5 px-3 whitespace-nowrap">${row.toeic}</td>
+                      <td class="py-2.5 pl-3 text-slate-600 dark:text-slate-300">${row.desc}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. MODULE 2: FONETIK & PENGUCAPAN (IPA + MINIMAL PAIRS)
+    // =========================================================================
+    function selectIPACard(id) {
+      const found = IPA_DATA.find(x => x.id === id);
+      if (!found) return;
+      selectedIPA = found;
+      speakEN(found.word);
+      if (!state.masteredIPA.includes(found.id)) {
+        state.masteredIPA.push(found.id);
+        saveState();
+      }
+      renderCurrentTab();
+    }
+
+    function startPairDrill() {
+      pairDrill = { score:0, total:0, currentPair:null, targetKey:'a', answered:false, chosen:null };
+      nextPairDrill();
+    }
+
+    function nextPairDrill() {
+      const pair = MINIMAL_PAIRS[Math.floor(Math.random() * MINIMAL_PAIRS.length)];
+      const targetKey = Math.random() < 0.5 ? 'a' : 'b';
+      pairDrill.currentPair = pair;
+      pairDrill.targetKey = targetKey;
+      pairDrill.answered = false;
+      pairDrill.chosen = null;
+      renderCurrentTab();
+      setTimeout(() => speakEN(pair[targetKey].w), 150);
+    }
+
+    function answerPairDrill(key) {
+      if (pairDrill.answered) return;
+      pairDrill.answered = true;
+      pairDrill.chosen = key;
+      pairDrill.total += 1;
+      if (key === pairDrill.targetKey) pairDrill.score += 1;
+      renderCurrentTab();
+    }
+
+    function renderIPA(el) {
+      const groups = ['Short vs Long Vowels', 'Diphthongs', 'Konsonan Sulit'];
+
+      el.innerHTML = `
+        <div class="space-y-5">
+          <div class="flex flex-wrap gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3">
+            <button onclick="ipaSubTab='chart'; renderCurrentTab()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${ipaSubTab==='chart' ? 'bg-royal-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">Tabel Simbol IPA</button>
+            <button onclick="ipaSubTab='pairs'; if(!pairDrill.currentPair) startPairDrill(); else renderCurrentTab()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${ipaSubTab==='pairs' ? 'bg-royal-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">🎧 Latihan Minimal Pairs</button>
+          </div>
+
+          ${ipaSubTab === 'chart' ? `
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div class="lg:col-span-2 space-y-5">
+                ${groups.map(grp => `
+                  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+                    <h3 class="text-sm font-bold mb-3">${grp}</h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                      ${IPA_DATA.filter(x => x.cat === grp).map(item => {
+                        const active = selectedIPA.id === item.id;
+                        const done = state.masteredIPA.includes(item.id);
+                        return `
+                          <button onclick="selectIPACard('${item.id}')" class="relative p-3 rounded-xl border text-center transition-all ${
+                            active ? 'border-royal-600 bg-royal-50 dark:bg-royal-600/20 ring-2 ring-royal-600/20' :
+                            done ? 'border-emerald-500/40 bg-emerald-50/40 dark:bg-emerald-950/20' :
+                            'border-slate-200 dark:border-slate-800 hover:border-slate-400'
+                          }">
+                            ${done ? '<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500"></span>' : ''}
+                            <p class="text-2xl font-extrabold text-royal-700 dark:text-royal-400">${item.sym}</p>
+                            <p class="text-xs font-bold mt-1">${item.word}</p>
+                            <p class="text-[11px] text-slate-500">${item.mean}</p>
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <!-- Inspector -->
+              <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 h-fit sticky top-20">
+                <div class="text-center">
+                  <div class="w-24 h-24 mx-auto rounded-2xl bg-royal-50 dark:bg-royal-600/20 text-royal-700 dark:text-royal-300 flex items-center justify-center text-4xl font-extrabold">
+                    ${selectedIPA.sym}
+                  </div>
+                  <h3 class="text-2xl font-extrabold mt-3">${selectedIPA.word} <span class="text-sm font-medium text-slate-500">${selectedIPA.ipa}</span></h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Arti: ${selectedIPA.mean}</p>
+                  <button onclick="speakEN('${selectedIPA.word}')" class="mt-3 px-4 py-2 rounded-xl bg-royal-600 hover:bg-royal-700 text-white text-xs font-bold">
+                    🔊 Putar (${state.accent})
+                  </button>
+                </div>
+
+                <div class="mt-5 space-y-3">
+                  <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                    <p class="text-[11px] font-bold uppercase text-royal-600 dark:text-royal-400 mb-1">Cara Baca (Bahasa Indonesia)</p>
+                    <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300">${selectedIPA.idGuide}</p>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-800/50">
+                    <p class="text-[11px] font-bold uppercase text-amber-700 dark:text-amber-400 mb-1">Tips Posisi Lidah & Bibir</p>
+                    <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300">${selectedIPA.tip}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ` : `
+            <!-- Minimal Pairs Game -->
+            <div class="max-w-md mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 text-center shadow-sm">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-6">
+                <span>Latihan Minimal Pairs (${state.accent})</span>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">Skor: ${pairDrill.score}/${pairDrill.total}</span>
+              </div>
+
+              <button onclick="speakEN('${pairDrill.currentPair[pairDrill.targetKey].w}')" class="w-28 h-28 mx-auto rounded-full bg-royal-50 dark:bg-royal-600/20 border-2 border-royal-600/30 text-royal-600 dark:text-royal-400 flex flex-col items-center justify-center hover:scale-105 transition-transform mb-5">
+                <span class="text-4xl">🔊</span>
+                <span class="text-[11px] font-bold mt-1">Putar Kata</span>
+              </button>
+
+              <p class="text-xs text-slate-500 mb-5">Kata mana yang baru saja diucapkan?</p>
+
+              <div class="grid grid-cols-2 gap-3">
+                ${['a', 'b'].map(k => {
+                  const item = pairDrill.currentPair[k];
+                  let cls = 'border-slate-200 dark:border-slate-700 hover:border-royal-500';
+                  if (pairDrill.answered) {
+                    if (k === pairDrill.targetKey) cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300';
+                    else if (k === pairDrill.chosen) cls = 'border-red-500 bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300';
+                  }
+                  return `
+                    <button onclick="answerPairDrill('${k}')" ${pairDrill.answered ? 'disabled' : ''} class="p-4 rounded-2xl border-2 transition-all ${cls}">
+                      <p class="text-xl font-extrabold">${item.w}</p>
+                      <p class="text-xs text-slate-500 mt-1">${item.ipa}</p>
+                      ${pairDrill.answered ? `<p class="text-[11px] font-semibold mt-1">${item.m}</p>` : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              ${pairDrill.answered ? `
+                <button onclick="nextPairDrill()" class="mt-6 w-full py-3 rounded-xl bg-royal-600 hover:bg-royal-700 text-white font-bold text-sm">
+                  Pasangan Berikutnya →
+                </button>
+              ` : ''}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. MODULE 3: KOSAKATA & FLASHCARD 3D
+    // =========================================================================
+    function getFilteredVocab() {
+      const q = vocabSearch.toLowerCase();
+      let list = VOCAB_DATA.filter(v => {
+        const mCat = vocabCat === 'Semua' || v.cat === vocabCat;
+        const done = state.masteredVocab.includes(v.id);
+        const mStat = vocabFilter === 'Semua' || (vocabFilter === 'Sudah Hafal' && done) || (vocabFilter === 'Belum Hafal' && !done);
+        const mQ = !q || v.w.toLowerCase().includes(q) || v.mean.toLowerCase().includes(q) || v.ex.toLowerCase().includes(q);
+        return mCat && mStat && mQ;
+      });
+      if (vocabView === 'flashcard' && flashcardShuffled && shuffledOrder.length === list.length) {
+        return shuffledOrder.map(i => list[i]);
+      }
+      return list;
+    }
+
+    function shuffleFlashcards() {
+      const list = getFilteredVocab();
+      shuffledOrder = list.map((_, i) => i).sort(() => Math.random() - 0.5);
+      flashcardShuffled = true;
+      flashcardIndex = 0;
+      flashcardFlipped = false;
+      showToast('Kartu flashcard diacak!');
+      renderCurrentTab();
+    }
+
+    function toggleMasterVocab(id) {
+      const idx = state.masteredVocab.indexOf(id);
+      if (idx > -1) state.masteredVocab.splice(idx, 1);
+      else state.masteredVocab.push(id);
+      saveState();
+      renderCurrentTab();
+    }
+
+    function handleFlashcardAction(mastered) {
+      const deck = getFilteredVocab();
+      if (!deck.length) return;
+      const card = deck[flashcardIndex % deck.length];
+      if (mastered && !state.masteredVocab.includes(card.id)) {
+        state.masteredVocab.push(card.id);
+        saveState();
+        showToast('Ditandai Sudah Hafal!');
+      } else if (!mastered) {
+        const idx = state.masteredVocab.indexOf(card.id);
+        if (idx > -1) { state.masteredVocab.splice(idx, 1); saveState(); }
+      }
+      flashcardFlipped = false;
+      flashcardIndex = (flashcardIndex + 1) % deck.length;
+      renderCurrentTab();
+    }
+
+    function renderVocab(el) {
+      const cats = ['Semua', ...new Set(VOCAB_DATA.map(v => v.cat))];
+      const filtered = getFilteredVocab();
+
+      el.innerHTML = `
+        <div class="space-y-5">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div class="flex gap-2">
+                <button onclick="vocabView='list'; renderCurrentTab()" class="px-4 py-2 rounded-xl text-xs font-bold transition-all ${vocabView==='list' ? 'bg-royal-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">Daftar (${filtered.length})</button>
+                <button onclick="vocabView='flashcard'; flashcardIndex=0; flashcardFlipped=false; flashcardShuffled=false; renderCurrentTab()" class="px-4 py-2 rounded-xl text-xs font-bold transition-all ${vocabView==='flashcard' ? 'bg-royal-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">🃏 Flashcard 3D</button>
+              </div>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input type="text" value="${vocabSearch}" oninput="vocabSearch=this.value; flashcardIndex=0; flashcardShuffled=false; renderCurrentTab()" placeholder="Cari kosakata..."
+                  class="sm:w-56 px-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-royal-600/40" />
+                <div class="flex gap-1">
+                  ${['Semua', 'Belum Hafal', 'Sudah Hafal'].map(st => `
+                    <button onclick="vocabFilter='${st}'; flashcardIndex=0; flashcardShuffled=false; renderCurrentTab()" class="px-2.5 py-2 rounded-xl text-xs font-bold ${vocabFilter===st ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${st}</button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${cats.map(c => `
+                <button onclick="vocabCat='${c}'; flashcardIndex=0; flashcardFlipped=false; flashcardShuffled=false; renderCurrentTab()" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${vocabCat===c ? 'bg-royal-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'}">${c}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          ${filtered.length === 0 ? `<div class="text-center py-12 text-slate-500 text-sm">Kosakata tidak ditemukan.</div>` :
+            vocabView === 'list' ? `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                ${filtered.map(v => {
+                  const done = state.masteredVocab.includes(v.id);
+                  return `
+                    <div class="bg-white dark:bg-slate-900 border ${done ? 'border-emerald-500/50 bg-emerald-50/20 dark:bg-emerald-950/10' : 'border-slate-200 dark:border-slate-800'} rounded-2xl p-4 flex flex-col justify-between gap-2">
+                      <div class="flex items-start justify-between gap-2">
+                        <div>
+                          <div class="flex items-center gap-2 flex-wrap">
+                            <span class="font-extrabold text-lg text-slate-900 dark:text-white">${v.w}</span>
+                            <span class="text-xs text-royal-600 dark:text-royal-400 font-medium">${v.ipa}</span>
+                            <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-500">${v.pos}</span>
+                          </div>
+                          <p class="text-sm font-semibold text-slate-700 dark:text-slate-200 mt-0.5">${v.mean}</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                          <button onclick="speakEN('${v.w}')" class="p-2 rounded-xl bg-royal-50 dark:bg-royal-600/20 text-royal-600 dark:text-royal-400 hover:bg-royal-100" title="Audio Kata">🔊</button>
+                          <button onclick="toggleMasterVocab('${v.id}')" class="p-2 rounded-xl font-bold text-xs transition-colors ${done ? 'bg-emerald-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-emerald-600'}" title="Tandai Hafal">✓</button>
+                        </div>
+                      </div>
+                      <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between gap-2">
+                        <div class="text-xs">
+                          <p class="font-medium text-slate-800 dark:text-slate-200">"${v.ex}"</p>
+                          <p class="text-slate-500 dark:text-slate-400 mt-0.5">${v.exId}</p>
+                        </div>
+                        <button onclick="speakEN(\`${v.ex.replace(/'/g, "\\'")}\`)" class="p-1.5 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-xs shrink-0" title="Audio Kalimat">▶</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : (() => {
+              const card = filtered[flashcardIndex % filtered.length];
+              return `
+                <div class="max-w-lg mx-auto space-y-5 py-2">
+                  <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+                    <span>Kartu ${(flashcardIndex % filtered.length) + 1} / ${filtered.length}</span>
+                    <button onclick="shuffleFlashcards()" class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300">🔀 Acak Kartu</button>
+                  </div>
+
+                  <div class="perspective-1000 h-72 cursor-pointer" onclick="flashcardFlipped=!flashcardFlipped; renderCurrentTab()">
+                    <div class="relative w-full h-full transition-transform duration-500 transform-style-3d ${flashcardFlipped ? 'rotate-y-180' : ''}">
+                      <div class="absolute inset-0 backface-hidden bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-3xl p-8 flex flex-col items-center justify-center text-center shadow-sm">
+                        <span class="px-2.5 py-0.5 rounded bg-royal-50 dark:bg-royal-600/20 text-royal-700 dark:text-royal-300 text-[11px] font-bold mb-3">${card.pos} • ${card.cat}</span>
+                        <p class="text-4xl sm:text-5xl font-extrabold">${card.w}</p>
+                        <p class="text-sm text-slate-500 mt-2">${card.ipa}</p>
+                        <button onclick="event.stopPropagation(); speakEN('${card.w}')" class="mt-5 px-4 py-2 rounded-full bg-royal-600 hover:bg-royal-700 text-white text-xs font-bold">
+                          🔊 Putar (${state.accent})
+                        </button>
+                      </div>
+                      <div class="absolute inset-0 backface-hidden rotate-y-180 bg-royal-800 dark:bg-slate-800 text-white rounded-3xl p-7 flex flex-col items-center justify-center text-center shadow-lg">
+                        <span class="text-[11px] font-bold uppercase tracking-widest text-amber-300 mb-1">Arti Bahasa Indonesia</span>
+                        <p class="text-2xl sm:text-3xl font-extrabold mb-4">${card.mean}</p>
+                        <div class="w-full p-3.5 rounded-2xl bg-white/10 text-left">
+                          <div class="flex items-center justify-between gap-2">
+                            <p class="text-sm font-semibold">${card.ex}</p>
+                            <button onclick="event.stopPropagation(); speakEN(\`${card.ex.replace(/'/g, "\\'")}\`)" class="text-xs px-2 py-1 rounded bg-white/20 hover:bg-white/30">🔊</button>
+                          </div>
+                          <p class="text-xs text-royal-100 mt-1">${card.exId}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-3">
+                    <button onclick="handleFlashcardAction(false)" class="py-3.5 rounded-2xl border-2 border-slate-200 dark:border-slate-700 font-bold text-sm hover:bg-slate-100 dark:hover:bg-slate-800">↺ Pelajari Lagi</button>
+                    <button onclick="handleFlashcardAction(true)" class="py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm">✓ Sudah Hafal</button>
+                  </div>
+                </div>
+              `;
+            })()}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. MODULE 4: TATA BAHASA (GRAMMAR & TENSES)
+    // =========================================================================
+    function toggleMasterGrammar(id) {
+      const idx = state.masteredGrammar.indexOf(id);
+      if (idx > -1) state.masteredGrammar.splice(idx, 1);
+      else state.masteredGrammar.push(id);
+      saveState();
+      renderCurrentTab();
+    }
+
+    function renderGrammar(el) {
+      el.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <p class="text-sm text-slate-600 dark:text-slate-400">18 pola Grammar & Tenses wajib CEFR A1–A2 lengkap dengan jebakan umum.</p>
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400">
+              ${state.masteredGrammar.length} / ${GRAMMAR_DATA.length} Paham
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4">
+            ${GRAMMAR_DATA.map((g, idx) => {
+              const done = state.masteredGrammar.includes(g.id);
+              return `
+                <div class="bg-white dark:bg-slate-900 border ${done ? 'border-emerald-500/50' : 'border-slate-200 dark:border-slate-800'} rounded-2xl p-5 sm:p-6 shadow-sm">
+                  <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+                    <div>
+                      <span class="text-[11px] font-bold uppercase tracking-wider text-royal-600 dark:text-royal-400">#${idx+1} • ${g.cat}</span>
+                      <h3 class="text-lg sm:text-xl font-extrabold mt-0.5">${g.title}</h3>
+                    </div>
+                    <button onclick="toggleMasterGrammar('${g.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${done ? 'bg-emerald-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">
+                      ${done ? '✓ Sudah Paham' : 'Tandai Paham'}
+                    </button>
+                  </div>
+
+                  <div class="px-3.5 py-2.5 rounded-xl bg-royal-50/80 dark:bg-royal-950/40 border border-royal-200/70 dark:border-royal-800/50 text-xs font-bold text-royal-900 dark:text-royal-200 mb-3">
+                    Rumus: ${g.formula}
+                  </div>
+                  <p class="text-sm text-slate-600 dark:text-slate-300 mb-4 leading-relaxed">${g.desc}</p>
+
+                  <!-- Kesalahan Umum Orang Indonesia -->
+                  <div class="p-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/50 mb-4 text-xs space-y-1">
+                    <p class="font-extrabold text-amber-800 dark:text-amber-400 uppercase tracking-wider">⚠️ Kesalahan Umum Orang Indonesia</p>
+                    <p class="text-red-600 dark:text-red-400"><span class="font-bold">✗ Salah:</span> ${g.mistake.wrong}</p>
+                    <p class="text-emerald-700 dark:text-emerald-400"><span class="font-bold">✓ Benar:</span> ${g.mistake.right}</p>
+                    <p class="text-slate-600 dark:text-slate-300 pt-0.5">${g.mistake.why}</p>
+                  </div>
+
+                  <div class="space-y-2">
+                    ${g.ex.map(e => `
+                      <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60">
+                        <div>
+                          <p class="font-bold text-sm">${e.en}</p>
+                          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${e.id}</p>
+                        </div>
+                        <button onclick="speakEN(\`${e.en.replace(/'/g, "\\'")}\`)" class="p-2 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-royal-600 shrink-0">🔊</button>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. MODULE 5: PERCAKAPAN & FRASA (SPEAKING & DIALOG)
+    // =========================================================================
+    function playAllDialog(dialogId) {
+      const d = DIALOG_DATA.find(x => x.id === dialogId);
+      if (!d) return;
+      if (isPlayingAllDialog) {
+        stopDialogPlayback();
+        renderCurrentTab();
+        return;
+      }
+      isPlayingAllDialog = true;
+      let idx = 0;
+
+      function playNext() {
+        if (!isPlayingAllDialog || idx >= d.lines.length) {
+          isPlayingAllDialog = false;
+          playingDialogLine = -1;
+          renderCurrentTab();
+          return;
+        }
+        playingDialogLine = idx;
+        renderCurrentTab();
+        speakEN(d.lines[idx].en, () => {
+          idx++;
+          setTimeout(playNext, 450);
+        });
+      }
+      playNext();
+    }
+
+    function toggleMasterDialog(id) {
+      const idx = state.masteredDialogs.indexOf(id);
+      if (idx > -1) state.masteredDialogs.splice(idx, 1);
+      else state.masteredDialogs.push(id);
+      saveState();
+      renderCurrentTab();
+    }
+
+    function renderSpeaking(el) {
+      const d = DIALOG_DATA.find(x => x.id === selectedDialogId) || DIALOG_DATA[0];
+      const done = state.masteredDialogs.includes(d.id);
+
+      el.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Scenario List -->
+          <div class="space-y-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">Pilih Skenario (5)</h3>
+            ${DIALOG_DATA.map(item => {
+              const active = item.id === d.id;
+              const isDone = state.masteredDialogs.includes(item.id);
+              return `
+                <button onclick="stopDialogPlayback(); selectedDialogId='${item.id}'; renderCurrentTab()" class="w-full text-left p-4 rounded-2xl border transition-all flex items-center justify-between gap-3 ${
+                  active ? 'border-royal-600 bg-royal-50 dark:bg-royal-600/20' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-slate-400'
+                }">
+                  <div class="flex items-center gap-3">
+                    <span class="text-2xl">${item.icon}</span>
+                    <div>
+                      <p class="font-bold text-sm">${item.title}</p>
+                      <span class="text-[11px] font-semibold text-slate-500">Level ${item.level}</span>
+                    </div>
+                  </div>
+                  ${isDone ? '<span class="text-emerald-500 font-bold text-sm">✓</span>' : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Active Dialog Viewer -->
+          <div class="lg:col-span-2 space-y-5">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+              <div class="flex flex-wrap items-start justify-between gap-3 mb-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+                <div>
+                  <span class="text-xs font-bold text-royal-600 dark:text-royal-400">CEFR ${d.level} • ${d.icon}</span>
+                  <h3 class="text-xl font-extrabold mt-0.5">${d.title}</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">${d.desc}</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="playAllDialog('${d.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold ${isPlayingAllDialog ? 'bg-red-600 text-white' : 'bg-royal-600 hover:bg-royal-700 text-white'}">
+                    ${isPlayingAllDialog ? '⏹ Berhenti' : '▶ Putar Semua'}
+                  </button>
+                  <button onclick="showDialogTranslation=!showDialogTranslation; renderCurrentTab()" class="px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700">
+                    ${showDialogTranslation ? 'Sembunyikan Arti' : 'Tampilkan Arti'}
+                  </button>
+                </div>
+              </div>
+
+              <!-- Dialogue Bubbles -->
+              <div class="space-y-3 mb-6">
+                ${d.lines.map((line, i) => {
+                  const isRight = i % 2 === 1;
+                  const isPlaying = playingDialogLine === i;
+                  return `
+                    <div class="flex ${isRight ? 'justify-end' : 'justify-start'}">
+                      <div class="max-w-[88%] rounded-2xl p-3.5 border transition-all ${
+                        isPlaying ? 'border-royal-600 ring-2 ring-royal-600/30 bg-royal-50 dark:bg-royal-950/50' :
+                        isRight ? 'bg-royal-600 text-white border-royal-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
+                      }">
+                        <div class="flex items-center justify-between gap-4 mb-1">
+                          <span class="text-[11px] font-extrabold uppercase tracking-wider ${isRight && !isPlaying ? 'text-royal-100' : 'text-royal-600 dark:text-royal-400'}">${line.sp}</span>
+                          <button onclick="speakEN(\`${line.en.replace(/'/g, "\\'")}\`)" class="text-xs px-1.5 py-0.5 rounded ${isRight && !isPlaying ? 'bg-white/20 hover:bg-white/30' : 'bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600'}">🔊</button>
+                        </div>
+                        <p class="text-sm font-semibold leading-relaxed">${line.en}</p>
+                        ${showDialogTranslation ? `<p class="text-xs mt-1 ${isRight && !isPlaying ? 'text-royal-100' : 'text-slate-500 dark:text-slate-400'}">${line.id}</p>` : ''}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Key Expressions -->
+              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 mb-5">
+                <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2.5">Frasa Kunci (Key Expressions)</p>
+                <div class="space-y-2">
+                  ${d.phrases.map(p => `
+                    <div class="flex items-center justify-between gap-2 text-xs sm:text-sm">
+                      <div>
+                        <span class="font-bold text-royal-700 dark:text-royal-400">${p.en}</span>
+                        <span class="text-slate-500 dark:text-slate-400 ml-1.5">— ${p.id}</span>
+                      </div>
+                      <button onclick="speakEN(\`${p.en.replace(/'/g, "\\'")}\`)" class="text-xs p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700">🔊</button>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <button onclick="toggleMasterDialog('${d.id}')" class="w-full py-2.5 rounded-xl text-sm font-bold transition-all ${done ? 'bg-emerald-500 text-white' : 'bg-slate-900 dark:bg-white text-white dark:text-slate-900'}">
+                ${done ? '✓ Dialog Selesai Dipelajari' : 'Tandai Selesai Dipelajari'}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 11. MODULE 6: SIMULASI TES (PLACEMENT & MINI MOCK TEST)
+    // =========================================================================
+    function startQuiz(mode) {
+      let pool = [];
+      if (mode === 'listening') pool = QUIZ_DATA.filter(q => q.type === 'listening');
+      else if (mode === 'grammar') pool = QUIZ_DATA.filter(q => q.type === 'grammar');
+      else if (mode === 'vocab') pool = QUIZ_DATA.filter(q => q.type === 'vocab');
+      else pool = [...QUIZ_DATA];
+
+      pool = pool.sort(() => Math.random() - 0.5).slice(0, mode === 'placement' ? 20 : 10);
+
+      quizState = {
+        active: true,
+        finished: false,
+        mode,
+        questions: pool,
+        currentIndex: 0,
+        answers: new Array(pool.length).fill(null),
+        replaysLeft: new Array(pool.length).fill(2),
+        timerSec: mode === 'placement' ? 600 : 300,
+        timerInterval: null
+      };
+
+      quizState.timerInterval = setInterval(() => {
+        quizState.timerSec -= 1;
+        const t = document.getElementById('quiz-timer');
+        if (t) t.textContent = `⏱ ${formatTime(quizState.timerSec)}`;
+        if (quizState.timerSec <= 0) finishQuiz();
+      }, 1000);
+
+      renderCurrentTab();
+    }
+
+    function playQuizAudio() {
+      const idx = quizState.currentIndex;
+      if (quizState.replaysLeft[idx] <= 0) {
+        showToast('Batas putar audio (maks 2x) habis');
+        return;
+      }
+      quizState.replaysLeft[idx] -= 1;
+      speakEN(quizState.questions[idx].audio);
+      renderCurrentTab();
+    }
+
+    function formatTime(sec) {
+      return `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+    }
+
+    function selectQuizAnswer(idx) {
+      quizState.answers[quizState.currentIndex] = idx;
+      renderCurrentTab();
+    }
+
+    function getCEFREstimate(pct) {
+      if (pct >= 85) return { cefr:'B1 (Intermediate)', ielts:'4.5 – 5.0', color:'text-emerald-600 dark:text-emerald-400', badge:'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' };
+      if (pct >= 60) return { cefr:'A2 (Elementary)', ielts:'3.5 – 4.0', color:'text-royal-600 dark:text-royal-400', badge:'bg-royal-100 text-royal-800 dark:bg-royal-950 dark:text-royal-300' };
+      return { cefr:'A1 (Beginner)', ielts:'2.0 – 3.0', color:'text-amber-600 dark:text-amber-400', badge:'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300' };
+    }
+
+    function finishQuiz() {
+      clearInterval(quizState.timerInterval);
+      quizState.active = false;
+      quizState.finished = true;
+
+      let score = 0;
+      quizState.questions.forEach((q, i) => { if (quizState.answers[i] === q.ans) score++; });
+      const pct = Math.round((score / quizState.questions.length) * 100);
+      const est = getCEFREstimate(pct);
+      const modeNames = { listening:'Listening', grammar:'Grammar & Structure', vocab:'Vocabulary & Reading', placement:'Mini Placement Test' };
+
+      state.quizHistory.unshift({
+        date: new Date().toLocaleDateString('id-ID', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }),
+        mode: modeNames[quizState.mode] || 'Simulasi',
+        score,
+        total: quizState.questions.length,
+        pct,
+        cefr: est.cefr
+      });
+      if (state.quizHistory.length > 10) state.quizHistory.pop();
+      saveState();
+      renderCurrentTab();
+    }
+
+    function renderQuiz(el) {
+      if (quizState.active) {
+        const q = quizState.questions[quizState.currentIndex];
+        const chosen = quizState.answers[quizState.currentIndex];
+        const isLast = quizState.currentIndex === quizState.questions.length - 1;
+        const replays = quizState.replaysLeft[quizState.currentIndex];
+
+        el.innerHTML = `
+          <div class="max-w-2xl mx-auto space-y-5">
+            <div class="flex items-center justify-between bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-5 py-3.5">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Soal ${quizState.currentIndex + 1} / ${quizState.questions.length}</span>
+              <span id="quiz-timer" class="font-mono text-sm font-extrabold text-royal-600 dark:text-royal-400">⏱ ${formatTime(quizState.timerSec)}</span>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm">
+              <span class="inline-block px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-bold uppercase text-slate-600 dark:text-slate-300 mb-3">
+                ${q.type === 'listening' ? '🎧 Listening' : q.type === 'grammar' ? '📝 Grammar & Structure' : '📖 Vocabulary & Reading'}
+              </span>
+
+              ${q.audio ? `
+                <div class="mb-5 p-4 rounded-xl bg-royal-50 dark:bg-royal-950/40 border border-royal-200 dark:border-royal-800/50 flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p class="text-xs font-bold text-royal-800 dark:text-royal-300">Audio Soal (${state.accent} English)</p>
+                    <p class="text-[11px] text-slate-500">Sisa kesempatan putar: <strong>${replays}x</strong></p>
+                  </div>
+                  <button onclick="playQuizAudio()" ${replays <= 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-royal-600 hover:bg-royal-700 disabled:opacity-40 text-white text-xs font-bold">
+                    🔊 Putar Audio
+                  </button>
+                </div>
+              ` : ''}
+
+              <h3 class="text-base sm:text-lg font-bold leading-relaxed mb-6">${q.q}</h3>
+
+              <div class="space-y-2.5">
+                ${q.opts.map((opt, idx) => `
+                  <button onclick="selectQuizAnswer(${idx})" class="w-full text-left px-4 py-3.5 rounded-xl border-2 font-semibold text-sm sm:text-base transition-all flex items-center gap-3 ${
+                    chosen === idx ? 'border-royal-600 bg-royal-50 dark:bg-royal-600/20 text-royal-800 dark:text-royal-200' : 'border-slate-200 dark:border-slate-700 hover:border-slate-400'
+                  }">
+                    <span class="w-6 h-6 rounded-full border flex items-center justify-center text-xs font-bold ${chosen === idx ? 'border-royal-600 bg-royal-600 text-white' : 'border-slate-300 dark:border-slate-600'}">${String.fromCharCode(65+idx)}</span>
+                    <span>${opt}</span>
+                  </button>
+                `).join('')}
+              </div>
+
+              <div class="flex items-center justify-between mt-8 pt-5 border-t border-slate-200 dark:border-slate-800">
+                <button onclick="if(quizState.currentIndex>0){quizState.currentIndex--; renderCurrentTab();}" ${quizState.currentIndex === 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl text-sm font-bold border border-slate-200 dark:border-slate-700 disabled:opacity-40">← Sebelumnya</button>
+                ${isLast ? `
+                  <button onclick="finishQuiz()" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-royal-600 hover:bg-royal-700 text-white">Selesai & Lihat Hasil</button>
+                ` : `
+                  <button onclick="quizState.currentIndex++; renderCurrentTab();" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900">Selanjutnya →</button>
+                `}
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (quizState.finished) {
+        let score = 0;
+        quizState.questions.forEach((q, i) => { if (quizState.answers[i] === q.ans) score++; });
+        const pct = Math.round((score / quizState.questions.length) * 100);
+        const est = getCEFREstimate(pct);
+
+        el.innerHTML = `
+          <div class="max-w-3xl mx-auto space-y-6">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 text-center shadow-sm">
+              <div class="inline-flex px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider mb-3 ${est.badge}">
+                Estimasi Level: ${est.cefr}
+              </div>
+              <h3 class="text-4xl font-extrabold">${pct}%</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Benar ${score} dari ${quizState.questions.length} soal • Setara IELTS Band <strong>${est.ielts}</strong></p>
+              <button onclick="quizState.finished=false; renderCurrentTab()" class="mt-5 px-6 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-sm">Kembali ke Menu Simulasi</button>
+            </div>
+
+            <div class="space-y-3">
+              <h4 class="font-bold text-base">Pembahasan Lengkap</h4>
+              ${quizState.questions.map((q, i) => {
+                const ua = quizState.answers[i];
+                const ok = ua === q.ans;
+                return `
+                  <div class="bg-white dark:bg-slate-900 border ${ok ? 'border-emerald-500/40' : 'border-red-500/40'} rounded-2xl p-4 sm:p-5">
+                    <div class="flex items-start justify-between gap-2">
+                      <p class="font-bold text-sm sm:text-base">${i+1}. ${q.q}</p>
+                      <span class="text-xs font-bold shrink-0 ${ok ? 'text-emerald-600' : 'text-red-600'}">${ok ? '✓ Benar' : '✗ Salah'}</span>
+                    </div>
+                    <p class="text-xs mt-2 text-slate-600 dark:text-slate-300">
+                      Jawabanmu: <strong>${ua !== null ? q.opts[ua] : 'Kosong'}</strong> • Kunci: <strong class="text-emerald-600 dark:text-emerald-400">${q.opts[q.ans]}</strong>
+                    </p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 bg-slate-50 dark:bg-slate-800/70 p-2.5 rounded-lg">${q.exp}</p>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      el.innerHTML = `
+        <div class="space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+              <div>
+                <span class="text-xs font-bold text-royal-600">10 Soal • 5 Menit</span>
+                <h3 class="text-base font-extrabold mt-1">🎧 Listening</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Audio US/UK English dengan batas putar ulang maks 2x per soal.</p>
+              </div>
+              <button onclick="startQuiz('listening')" class="mt-4 w-full py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-xs">Mulai Listening</button>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+              <div>
+                <span class="text-xs font-bold text-amber-600">10 Soal • 5 Menit</span>
+                <h3 class="text-base font-extrabold mt-1">📝 Grammar & Structure</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Uji tenses, preposisi, modal verbs, dan struktur kalimat A1–A2.</p>
+              </div>
+              <button onclick="startQuiz('grammar')" class="mt-4 w-full py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-xs">Mulai Grammar</button>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+              <div>
+                <span class="text-xs font-bold text-emerald-600">10 Soal • 5 Menit</span>
+                <h3 class="text-base font-extrabold mt-1">📖 Vocab & Reading</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Kosakata Oxford Core, phrasal verbs, dan bacaan singkat.</p>
+              </div>
+              <button onclick="startQuiz('vocab')" class="mt-4 w-full py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-xs">Mulai Vocab</button>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 border-2 border-royal-600/40 rounded-2xl p-5 flex flex-col justify-between shadow-sm">
+              <div>
+                <span class="text-xs font-bold text-royal-600">20 Soal • 10 Menit</span>
+                <h3 class="text-base font-extrabold mt-1">🎯 Mini Placement Test</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Campuran lengkap + estimasi level CEFR & band IELTS.</p>
+              </div>
+              <button onclick="startQuiz('placement')" class="mt-4 w-full py-2.5 rounded-xl bg-royal-600 hover:bg-royal-700 text-white font-bold text-xs">Mulai Placement Test</button>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
+            <h3 class="text-base font-bold mb-4">Riwayat Simulasi Terakhir</h3>
+            ${state.quizHistory.length === 0 ? `<p class="text-sm text-slate-500">Belum ada riwayat simulasi.</p>` : `
+              <div class="space-y-2.5">
+                ${state.quizHistory.map(h => `
+                  <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 text-sm">
+                    <div>
+                      <p class="font-bold">${h.mode}</p>
+                      <p class="text-xs text-slate-500">${h.date}</p>
+                    </div>
+                    <div class="text-right">
+                      <p class="font-extrabold text-royal-600 dark:text-royal-400">${h.pct}% (${h.score}/${h.total})</p>
+                      <span class="text-[11px] font-bold text-slate-500">${h.cefr}</span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 12. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      updateHeaderControls();
+      renderNavigation();
+      renderCurrentTab();
+
+      document.getElementById('reset-modal').addEventListener('click', e => {
+        if (e.target.id === 'reset-modal') closeResetModal();
+      });
+    });
+  </script>
+</body>
+</html>

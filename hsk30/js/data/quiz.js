@@ -1,0 +1,75 @@
+(function (root) {
+  'use strict';
+  root.HSKData = root.HSKData || {};
+
+  // 62 Soal Simulasi New HSK 3.0 Band 1 (20 Listening, 21 Vocab/Hanzi, 21 Grammar/Reading)
+  root.HSKData.QUIZ_DATA = [
+    // --- LISTENING (20 Soal) ---
+    { id:'q1', type:'listening', audio:'我今天在学校学习汉语。', q:'Di mana pembicara belajar bahasa Mandarin?', opts:['Di rumah (家)','Di sekolah (学校)','Di restoran (饭店)','Di toko (商店)'], ans:1, exp:'Audio: 我今天在学校学习汉语 (belajar Mandarin di sekolah).' },
+    { id:'q2', type:'listening', audio:'现在是上午九点。', q:'Sekarang jam berapa menurut audio?', opts:['Jam 7 pagi','Jam 8 pagi','Jam 9 pagi','Jam 10 pagi'], ans:2, exp:'Audio: 现在是上午九点 (jam 9 pagi).' },
+    { id:'q3', type:'listening', audio:'我想喝一杯热茶。', q:'Apa yang ingin diminum pembicara?', opts:['Secangkir teh panas','Segelas air dingin','Secangkir kopi','Susu'], ans:0, exp:'Audio: 我想喝一杯热茶 (secangkir teh panas).' },
+    { id:'q4', type:'listening', audio:'这个苹果五块钱。', q:'Berapa harga apel tersebut?', opts:['3 yuan','4 yuan','5 yuan','6 yuan'], ans:2, exp:'Audio: 这个苹果五块钱 (5 yuan).' },
+    { id:'q5', type:'listening', audio:'我爸爸是医生，妈妈是老师。', q:'Apa pekerjaan ayah pembicara?', opts:['Guru','Dokter','Pelajar','Karyawan'], ans:1, exp:'Audio: 我爸爸是医生 (ayah saya dokter).' },
+    { id:'q6', type:'listening', audio:'明天天气很冷，会下雨。', q:'Bagaimana cuaca besok?', opts:['Panas dan cerah','Dingin dan akan hujan','Hangat','Berangin saja'], ans:1, exp:'Audio: 明天天气很冷，会下雨 (dingin dan akan hujan).' },
+    { id:'q7', type:'listening', audio:'昨天我买了两本汉语书。', q:'Berapa buku Mandarin yang dibeli kemarin?', opts:['1 buku','2 buku','3 buku','4 buku'], ans:1, exp:'Audio: 两本汉语书 (2 buku Mandarin).' },
+    { id:'q8', type:'listening', audio:'对不起，我来晚了。', q:'Mengapa pembicara meminta maaf?', opts:['Lupa membawa buku','Datang terlambat','Salah jalan','Tidak bisa datang'], ans:1, exp:'Audio: 对不起，我来晚了 (datang terlambat).' },
+    { id:'q9', type:'listening', audio:'你喝茶还是喝咖啡？', q:'Apa yang ditanyakan pembicara?', opts:['Mau makan apa?','Minum teh atau kopi?','Pergi ke mana?','Kapan pulang?'], ans:1, exp:'Audio: 你喝茶还是喝咖啡？(minum teh atau kopi?).' },
+    { id:'q10', type:'listening', audio:'我们都是大学同学。', q:'Apa hubungan mereka?', opts:['Kakak adik','Guru dan murid','Teman sekelas di universitas','Rekan kerja'], ans:2, exp:'Audio: 大学同学 (teman kuliah).' },
+    { id:'q11', type:'listening', audio:'我家离地铁站很近，走路只要五分钟。', q:'Berapa lama jalan kaki ke stasiun MRT?', opts:['5 menit','10 menit','15 menit','20 menit'], ans:0, exp:'Audio: 走路只要五分钟 (jalan kaki hanya 5 menit).' },
+    { id:'q12', type:'listening', audio:'我每天早上六点半起床。', q:'Jam berapa pembicara bangun setiap pagi?', opts:['6.00','6.30','7.00','7.30'], ans:1, exp:'Audio: 六点半起床 (bangun jam 6.30).' },
+    { id:'q13', type:'listening', audio:'星期天我打算去公园跑步。', q:'Apa rencana pembicara hari Minggu?', opts:['Tidur di rumah','Joging di taman','Belanja di supermarket','Pergi ke bandara'], ans:1, exp:'Audio: 去公园跑步 (joging di taman).' },
+    { id:'q14', type:'listening', audio:'图书馆在学校的左边。', q:'Di mana letak perpustakaan?', opts:['Di depan sekolah','Di belakang sekolah','Di sebelah kiri sekolah','Di sebelah kanan sekolah'], ans:2, exp:'Audio: 在学校的左边 (di sebelah kiri sekolah).' },
+    { id:'q15', type:'listening', audio:'这双鞋太贵了，我不买了。', q:'Mengapa pembicara tidak jadi membeli sepatu?', opts:['Terlalu kecil','Terlalu mahal','Warnanya jelek','Sudah habis'], ans:1, exp:'Audio: 这双鞋太贵了 (sepatu ini terlalu mahal).' },
+    { id:'q16', type:'listening', audio:'我哥哥比我高，他今年二十五岁。', q:'Berapa usia kakak laki-laki pembicara?', opts:['20 tahun','22 tahun','25 tahun','30 tahun'], ans:2, exp:'Audio: 今年二十五岁 (25 tahun).' },
+    { id:'q17', type:'listening', audio:'请把手机放在桌子上。', q:'Di mana HP harus diletakkan?', opts:['Di dalam tas','Di atas meja','Di atas kursi','Di saku'], ans:1, exp:'Audio: 放在桌子上 (letakkan di atas meja).' },
+    { id:'q18', type:'listening', audio:'我去过两次上海，没去过北京。', q:'Kota mana yang belum pernah dikunjungi pembicara?', opts:['Shanghai','Beijing','Jakarta','Keduanya'], ans:1, exp:'Audio: 没去过北京 (belum pernah ke Beijing).' },
+    { id:'q19', type:'listening', audio:'妹妹很喜欢唱歌和跳舞。', q:'Apa hobi adik perempuan?', opts:['Berenang','Menyanyi dan menari','Main sepak bola','Memasak'], ans:1, exp:'Audio: 喜欢唱歌和跳舞 (suka menyanyi dan menari).' },
+    { id:'q20', type:'listening', audio:'服务员，请给我一碗牛肉面。', q:'Apa yang dipesan pembicara?', opts:['Semangkuk nasi','Semangkuk mi daging sapi','Sepiring bakpao','Secangkir kopi'], ans:1, exp:'Audio: 一碗牛肉面 (semangkuk mi daging sapi).' },
+
+    // --- VOCAB & HANZI (21 Soal) ---
+    { id:'q21', type:'vocab', q:'Pinyin yang benar untuk Hanzi「朋友」adalah...', opts:['péng you','pěng yǒu','bēng you','fēng yòu'], ans:0, exp:'朋友 dibaca péng you (teman).' },
+    { id:'q22', type:'vocab', q:'Arti dari kata「医院 (yī yuàn)」adalah...', opts:['Sekolah','Toko','Rumah sakit','Restoran'], ans:2, exp:'医院 = rumah sakit.' },
+    { id:'q23', type:'vocab', q:'Pilih Hanzi yang tepat untuk「shuǐ guǒ (buah-buahan)」:', opts:['米饭','水果','苹果','喝水'], ans:1, exp:'水果 = buah-buahan.' },
+    { id:'q24', type:'vocab', q:'Lawan kata dari「大 (dà / besar)」adalah...', opts:['多 (duō)','小 (xiǎo)','冷 (lěng)','少 (shǎo)'], ans:1, exp:'大 (besar) >< 小 (kecil).' },
+    { id:'q25', type:'vocab', q:'Kata bantu bilangan yang tepat untuk buku (书) adalah...', opts:['个 (gè)','杯 (bēi)','本 (běn)','件 (jiàn)'], ans:2, exp:'本 (běn) khusus untuk buku/jilid.' },
+    { id:'q26', type:'vocab', q:'Arti dari ungkapan「没关系 (méi guān xi)」adalah...', opts:['Terima kasih','Sama-sama','Maaf','Tidak apa-apa'], ans:3, exp:'没关系 = tidak apa-apa.' },
+    { id:'q27', type:'vocab', q:'Pinyin yang tepat untuk「谢谢」adalah...', opts:['xiè xie','xiē xie','xué xí','xǐ huan'], ans:0, exp:'谢谢 dibaca xiè xie (terima kasih).' },
+    { id:'q28', type:'vocab', q:'Hanzi yang berarti「menulis」adalah...', opts:['读','听','写','看'], ans:2, exp:'写 (xiě) = menulis.' },
+    { id:'q29', type:'vocab', q:'Arti dari「手机 (shǒu jī)」adalah...', opts:['Komputer','Televisi','Ponsel / HP','Jam tangan'], ans:2, exp:'手机 = ponsel/HP.' },
+    { id:'q30', type:'vocab', q:'Pinyin untuk「明天 (besok)」adalah...', opts:['jīn tiān','zuó tiān','míng tiān','tiān qì'], ans:2, exp:'明天 = míng tiān (besok).' },
+    { id:'q31', type:'vocab', q:'Kata bantu bilangan untuk pakaian (衣服) adalah...', opts:['件 (jiàn)','本 (běn)','杯 (bēi)','张 (zhāng)'], ans:0, exp:'件 (jiàn) untuk baju/pakaian.' },
+    { id:'q32', type:'vocab', q:'Arti dari「图书馆 (tú shū guǎn)」adalah...', opts:['Toko buku','Perpustakaan','Kantor pos','Bandara'], ans:1, exp:'图书馆 = perpustakaan.' },
+    { id:'q33', type:'vocab', q:'Lawan kata dari「贵 (guì / mahal)」adalah...', opts:['便宜 (pián yi)','高兴 (gāo xìng)','容易 (róng yì)','安静 (ān jìng)'], ans:0, exp:'贵 (mahal) >< 便宜 (murah).' },
+    { id:'q34', type:'vocab', q:'Lawan kata dari「远 (yuǎn / jauh)」adalah...', opts:['快 (kuài)','近 (jìn)','新 (xīn)','早 (zǎo)'], ans:1, exp:'远 (jauh) >< 近 (dekat).' },
+    { id:'q35', type:'vocab', q:'Kata bantu bilangan untuk tiket (票) atau meja (桌子) adalah...', opts:['张 (zhāng)','只 (zhī)','碗 (wǎn)','双 (shuāng)'], ans:0, exp:'张 (zhāng) untuk benda datar seperti tiket/kertas/meja.' },
+    { id:'q36', type:'vocab', q:'Arti dari「地铁 (dì tiě)」adalah...', opts:['Pesawat','Sepeda','Kereta bawah tanah / MRT','Taksi'], ans:2, exp:'地铁 = MRT / subway.' },
+    { id:'q37', type:'vocab', q:'Pinyin untuk「休息 (beristirahat)」adalah...', opts:['xué xí','xiū xi','xǐ huan','xiè xie'], ans:1, exp:'休息 dibaca xiū xi.' },
+    { id:'q38', type:'vocab', q:'Arti dari「便宜 (pián yi)」adalah...', opts:['Mahal','Murah','Enak','Sibuk'], ans:1, exp:'便宜 = murah.' },
+    { id:'q39', type:'vocab', q:'Pilih kata yang berarti「musim gugur」:', opts:['春天','夏天','秋天','冬天'], ans:2, exp:'秋天 (qiū tiān) = musim gugur.' },
+    { id:'q40', type:'vocab', q:'Arti dari「感冒 (gǎn mào)」adalah...', opts:['Lapar','Haus','Flu / Masuk angin','Lelah'], ans:2, exp:'感冒 = flu / masuk angin.' },
+    { id:'q41', type:'vocab', q:'Kata bantu bilangan untuk sepasang sepatu (鞋) adalah...', opts:['双 (shuāng)','本 (běn)','杯 (bēi)','辆 (liàng)'], ans:0, exp:'双 (shuāng) berarti pasang (一双鞋).' },
+
+    // --- GRAMMAR & READING (21 Soal) ---
+    { id:'q42', type:'grammar', q:'Lengkapi kalimat: 我（　　）有哥哥。', opts:['不','没','很','都'], ans:1, exp:'Negatif dari 有 selalu 没 → 没有.' },
+    { id:'q43', type:'grammar', q:'Lengkapi kalimat: 今天天气（　　）热了！', opts:['太','很','都','也'], ans:0, exp:'Pola 太 + Kata Sifat + 了.' },
+    { id:'q44', type:'grammar', q:'Lengkapi kalimat: 这（　　）我的汉语书。', opts:['有','在','是','很'], ans:2, exp:'Menghubungkan dua kata benda memakai 是.' },
+    { id:'q45', type:'grammar', q:'Lengkapi kalimat: 你会说（　　）汉语吗？', opts:['一点儿','几个','多少','怎么'], ans:0, exp:'一点儿 = sedikit.' },
+    { id:'q46', type:'grammar', q:'Pilih urutan kalimat yang benar:', opts:['我学习汉语明天在学校。','我明天在学校学习汉语。','我在学校学习汉语明天。','学习汉语我明天在学校。'], ans:1, exp:'Urutan baku: Subjek + Waktu + 在 + Tempat + V + Objek.' },
+    { id:'q47', type:'grammar', q:'Lengkapi kalimat: 这个汉字（　　）写？', opts:['什么','怎么','多少','哪儿'], ans:1, exp:'怎么 + V = bagaimana cara...' },
+    { id:'q48', type:'grammar', q:'Lengkapi kalimat: 我很好，你（　　）？', opts:['吗','呢','了','的'], ans:1, exp:'呢 menanyakan balik ("bagaimana denganmu?").' },
+    { id:'q49', type:'grammar', q:'Lengkapi kalimat: 昨天我买（　　）一件新衣服。', opts:['了','吗','呢','的'], ans:0, exp:'了 menandai aksi sudah selesai dilakukan.' },
+    { id:'q50', type:'grammar', q:'Lengkapi kalimat: 我们（　　）喜欢看电影。', opts:['和','都','很','太'], ans:1, exp:'都 (semua) diletakkan setelah subjek jamak.' },
+    { id:'q51', type:'grammar', q:'Bacaan:「王老师每天早上七点去学校，下午五点回家。」Kapan Guru Wang pulang?', opts:['Jam 7 pagi','Jam 12 siang','Jam 5 sore','Jam 7 malam'], ans:2, exp:'下午五点回家 = pulang jam 5 sore.' },
+    { id:'q52', type:'grammar', q:'Lengkapi kalimat: 你想吃米饭（　　）面条？', opts:['或者','还是','和','也'], ans:1, exp:'还是 dipakai untuk "atau" dalam kalimat tanya pilihan.' },
+    { id:'q53', type:'grammar', q:'Lengkapi kalimat: 今天（　　）昨天冷。', opts:['比','和','在','离'], ans:0, exp:'Perbandingan: A 比 B + Kata Sifat.' },
+    { id:'q54', type:'grammar', q:'Lengkapi kalimat: 我去（　　）两次北京。', opts:['了','过','着','得'], ans:1, exp:'V + 过 menyatakan pengalaman ("pernah pergi").' },
+    { id:'q55', type:'grammar', q:'Lengkapi kalimat: 她说汉语说（　　）很好。', opts:['的','得','了','过'], ans:1, exp:'Pelengkap derajat memakai 得 (说得很好).' },
+    { id:'q56', type:'grammar', q:'Lengkapi kalimat: 因为下雨，（　　）我没去公园。', opts:['但是','所以','虽然','如果'], ans:1, exp:'Pasangan 因为 (karena) adalah 所以 (oleh karena itu).' },
+    { id:'q57', type:'grammar', q:'Lengkapi kalimat: 汉语虽然难，（　　）很有意思。', opts:['所以','因为','但是','而且'], ans:2, exp:'Pasangan 虽然 (meskipun) adalah 但是 (tetapi).' },
+    { id:'q58', type:'grammar', q:'Lengkapi kalimat: 医院（　　）我家很近。', opts:['离','比','从','往'], ans:0, exp:'A 离 B 很近 = A sangat dekat dari B.' },
+    { id:'q59', type:'grammar', q:'Lengkapi kalimat: 请（　　）书放在桌子上。', opts:['把','比','被','给'], ans:0, exp:'Kalimat 把: 把 + Objek + V + Tempat.' },
+    { id:'q60', type:'grammar', q:'Lengkapi kalimat: 我已经写（　　）作业了。', opts:['完','在','给','比'], ans:0, exp:'Pelengkap hasil 完 (写完 = selesai menulis).' },
+    { id:'q61', type:'grammar', q:'Lengkapi kalimat: 这件衣服（　　）贵，我不买了。', opts:['一点儿','有点儿','很多','最'], ans:1, exp:'有点儿 + Kata Sifat (nuansa keluhan "agak mahal").' },
+    { id:'q62', type:'grammar', q:'Bacaan:「从我家到公司坐地铁只要二十分钟。」Berapa lama ke kantor naik MRT?', opts:['10 menit','15 menit','20 menit','30 menit'], ans:2, exp:'Tertulis 二十分钟 (20 menit).' }
+  ];
+})(typeof window !== 'undefined' ? window : globalThis);

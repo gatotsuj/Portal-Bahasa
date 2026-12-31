@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>N5Go! — Belajar New JLPT N5</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            jp: ['"Noto Sans JP"', 'sans-serif'],
+          },
+          colors: {
+            vermilion: {
+              50: '#FEF2F2',
+              100: '#FEE2E2',
+              500: '#EF4444',
+              600: '#DC2626',
+              700: '#B91C1C',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Custom Minimal Styles for 3D Flashcard Flip & Clean Scrollbars -->
+  <style>
+    .font-jp { font-family: 'Noto Sans JP', sans-serif; }
+    .perspective-1000 { perspective: 1000px; }
+    .transform-style-3d { transform-style: preserve-3d; }
+    .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+
+    /* Subtle custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #334155; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-vermilion-600 selection:text-white">
+
+  <!-- App Shell -->
+  <div class="min-h-screen flex flex-col md:flex-row">
+
+    <!-- Desktop Sidebar -->
+    <aside class="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 z-30">
+      <!-- Brand -->
+      <div class="h-16 flex items-center gap-3 px-6 border-b border-slate-200 dark:border-slate-800">
+        <div class="w-9 h-9 rounded-xl bg-vermilion-600 text-white flex items-center justify-center font-jp font-bold text-lg shadow-sm">
+          五
+        </div>
+        <div>
+          <h1 class="font-extrabold text-base tracking-tight leading-none">N5Go!</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">Belajar New JLPT N5</p>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav id="desktop-nav" class="flex-1 px-3 py-5 space-y-1 overflow-y-auto">
+        <!-- Populated by JS -->
+      </nav>
+
+      <!-- Sidebar Footer: Streak & Reset -->
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+        <div class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+          <div class="flex items-center gap-2">
+            <span class="text-lg" aria-hidden="true">🔥</span>
+            <div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Streak Harian</p>
+              <p id="sidebar-streak" class="text-sm font-bold">1 Hari</p>
+            </div>
+          </div>
+          <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-vermilion-50 text-vermilion-600 dark:bg-vermilion-600/20 dark:text-vermilion-400">Aktif</span>
+        </div>
+        <button onclick="openResetModal()" class="w-full text-xs text-slate-500 hover:text-vermilion-600 dark:text-slate-400 dark:hover:text-vermilion-400 py-1.5 rounded-lg transition-colors flex items-center justify-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Reset Progres Belajar
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 md:pl-64 flex flex-col min-h-screen pb-20 md:pb-0">
+
+      <!-- Top Header Bar -->
+      <header class="sticky top-0 z-20 h-16 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 flex items-center justify-between gap-3">
+        <!-- Mobile Brand -->
+        <div class="flex items-center gap-2.5 md:hidden">
+          <div class="w-8 h-8 rounded-lg bg-vermilion-600 text-white flex items-center justify-center font-jp font-bold text-base">五</div>
+          <span class="font-extrabold text-sm tracking-tight">N5Go!</span>
+        </div>
+
+        <!-- Page Title (Desktop) -->
+        <div class="hidden md:block">
+          <h2 id="header-title" class="text-lg font-bold tracking-tight">Beranda</h2>
+        </div>
+
+        <!-- Global Controls -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Toggle Furigana / Romaji -->
+          <button id="btn-toggle-reading" onclick="toggleReadingGuide()" title="Tampilkan/Sembunyikan Furigana & Romaji"
+            class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all">
+            <span class="font-jp">あ/a</span>
+            <span class="hidden sm:inline" id="reading-label">Furigana: ON</span>
+          </button>
+
+          <!-- Audio Status / Test -->
+          <button onclick="speakJP('こんにちは、がんばりましょう')" title="Tes Audio Jepang (ja-JP)"
+            class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+            </svg>
+          </button>
+
+          <!-- Dark Mode Toggle -->
+          <button onclick="toggleDarkMode()" title="Ganti Tema Gelap/Terang"
+            class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors">
+            <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+            </svg>
+            <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic Main Container -->
+      <main id="app-content" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+        <!-- Rendered dynamically by JS -->
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-30 flex justify-around items-center h-16 px-1">
+      <!-- Populated by JS -->
+    </nav>
+  </div>
+
+  <!-- Kanji Detail Modal -->
+  <div id="kanji-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden animate-fade-in">
+      <div id="kanji-modal-body" class="p-6 max-h-[85vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Reset Progress Confirmation Modal (No native confirm/alert) -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <div class="w-11 h-11 rounded-full bg-vermilion-50 dark:bg-vermilion-600/20 text-vermilion-600 flex items-center justify-center mb-4">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+      </div>
+      <h3 class="text-lg font-bold mb-1">Reset Semua Progres?</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-400 mb-6">Seluruh data hafalan Kana, Kanji, Kosakata, Tata Bahasa, dan riwayat simulasi ujian akan dihapus permanen.</p>
+      <div class="flex gap-3 justify-end">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">Batal</button>
+        <button onclick="confirmResetProgress()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-vermilion-600 hover:bg-vermilion-700 text-white">Ya, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2">
+      <span id="toast-msg">Tersimpan</span>
+    </div>
+  </div>
+
+  <!-- Application Script -->
+  <script>
+    // =========================================================================
+    // 1. DATA KURIKULUM NEW JLPT N5 (KANA, KANJI, KOSAKATA, BUNPOU, KUIS)
+    // =========================================================================
+
+    // --- KANA DATA ---
+    const HIRAGANA_BASIC = [
+      { c:'あ', r:'a', s:3, tip:'Seperti huruf "a" dengan topi melingkar.' },
+      { c:'い', r:'i', s:2, tip:'Dua garis lengkung seperti dua ikan berenang.' },
+      { c:'う', r:'u', s:2, tip:'Seperti telinga atau orang membungkuk "uuh".' },
+      { c:'え', r:'e', s:2, tip:'Seperti burung eksotis sedang menari.' },
+      { c:'お', r:'o', s:3, tip:'Seperti orang bermain golf dengan bola "o".' },
+      { c:'か', r:'ka', s:3, tip:'Seperti pisau memotong kayu ("ka-t").' },
+      { c:'き', r:'ki', s:4, tip:'Bentuknya persis seperti kunci ("key").' },
+      { c:'く', r:'ku', s:1, tip:'Seperti paruh burung kukuk ("ku-ku").' },
+      { c:'け', r:'ke', s:3, tip:'Seperti tong kayu ("keg").' },
+      { c:'こ', r:'ko', s:2, tip:'Dua garis sejajar seperti koin dilihat dari samping.' },
+      { c:'さ', r:'sa', s:3, tip:'Mirip "ki" tapi hanya satu garis horizontal.' },
+      { c:'し', r:'shi', s:1, tip:'Seperti mata kail pancing ("shi-sh").' },
+      { c:'す', r:'su', s:2, tip:'Seperti ayunan melingkar ("su-wing").' },
+      { c:'せ', r:'se', s:3, tip:'Seperti mulut berkata "se-lamat".' },
+      { c:'そ', r:'so', s:1, tip:'Satu tarikan zig-zag seperti benang jahit ("sew").' },
+      { c:'た', r:'ta', s:4, tip:'Terlihat jelas seperti huruf "t" dan "a".' },
+      { c:'ち', r:'chi', s:2, tip:'Seperti angka 5 dengan garis atas ("chi-lima").' },
+      { c:'つ', r:'tsu', s:1, tip:'Seperti ombak besar tsunami.' },
+      { c:'て', r:'te', s:1, tip:'Seperti ekor anjing ("tail").' },
+      { c:'と', r:'to', s:2, tip:'Seperti jari kaki ("toe") tertusuk duri.' },
+      { c:'な', r:'na', s:4, tip:'Seperti simpul tali ("knot").' },
+      { c:'に', r:'ni', s:3, tip:'Seperti lutut ("knee") di samping garis.' },
+      { c:'ぬ', r:'nu', s:2, tip:'Seperti sumpit mengambil mi ("noodle").' },
+      { c:'ね', r:'ne', s:2, tip:'Seperti kucing ("neko") dengan ekor melingkar.' },
+      { c:'の', r:'no', s:1, tip:'Seperti tanda larangan ("no").' },
+      { c:'は', r:'ha', s:3, tip:'Seperti huruf H kecil dengan simpul di kanan.' },
+      { c:'ひ', r:'hi', s:1, tip:'Seperti senyum lebar "hihi".' },
+      { c:'ふ', r:'fu', s:4, tip:'Seperti Gunung Fuji di tengah awan.' },
+      { c:'へ', r:'he', s:1, tip:'Seperti atap rumah atau bukit kecil.' },
+      { c:'ほ', r:'ho', s:4, tip:'Mirip "ha" tapi punya dua garis atap.' },
+      { c:'ま', r:'ma', s:3, tip:'Seperti tiang kapal ("mast") dengan dua layar.' },
+      { c:'み', r:'mi', s:2, tip:'Seperti angka 21 ("mi-lik usia 21").' },
+      { c:'む', r:'mu', s:3, tip:'Seperti wajah sapi bersuara "muuu".' },
+      { c:'め', r:'me', s:2, tip:'Seperti mata ("me" = mata dalam bahasa Jepang).' },
+      { c:'も', r:'mo', s:3, tip:'Seperti kail pancing dengan dua umpan ("more").' },
+      { c:'や', r:'ya', s:3, tip:'Seperti kepala yak bertanduk.' },
+      { c:'', r:'', s:0, tip:'' },
+      { c:'ゆ', r:'yu', s:2, tip:'Seperti ikan unik berenang.' },
+      { c:'', r:'', s:0, tip:'' },
+      { c:'よ', r:'yo', s:2, tip:'Seperti mainan yo-yo tergantung.' },
+      { c:'ら', r:'ra', s:2, tip:'Seperti kelinci ("rabbit") duduk.' },
+      { c:'り', r:'ri', s:2, tip:'Dua garis vertikal seperti aliran sungai ("river").' },
+      { c:'る', r:'ru', s:1, tip:'Seperti angka 3 dengan simpul di ujung ("ru-te").' },
+      { c:'れ', r:'re', s:2, tip:'Seperti orang bersandar ("rest").' },
+      { c:'ろ', r:'ro', s:1, tip:'Seperti angka 3 tanpa simpul (mirip "ru").' },
+      { c:'わ', r:'wa', s:2, tip:'Seperti angsa putih ("white swan").' },
+      { c:'', r:'', s:0, tip:'' },
+      { c:'を', r:'wo', s:3, tip:'Partikel objek, dibaca "o".' },
+      { c:'', r:'', s:0, tip:'' },
+      { c:'ん', r:'n', s:1, tip:'Sangat mirip huruf "n" tulisan sambung.' }
+    ];
+
+    const HIRAGANA_DAKUTEN = [
+      { c:'が', r:'ga', s:5, tip:'か (ka) + tenten (゛) = ga.' },
+      { c:'ぎ', r:'gi', s:6, tip:'き (ki) + tenten (゛) = gi.' },
+      { c:'ぐ', r:'gu', s:3, tip:'く (ku) + tenten (゛) = gu.' },
+      { c:'げ', r:'ge', s:5, tip:'け (ke) + tenten (゛) = ge.' },
+      { c:'ご', r:'go', s:4, tip:'こ (ko) + tenten (゛) = go.' },
+      { c:'ざ', r:'za', s:5, tip:'さ (sa) + tenten (゛) = za.' },
+      { c:'じ', r:'ji', s:3, tip:'し (shi) + tenten (゛) = ji.' },
+      { c:'ず', r:'zu', s:4, tip:'す (su) + tenten (゛) = zu.' },
+      { c:'ぜ', r:'ze', s:5, tip:'せ (se) + tenten (゛) = ze.' },
+      { c:'ぞ', r:'zo', s:3, tip:'そ (so) + tenten (゛) = zo.' },
+      { c:'だ', r:'da', s:6, tip:'た (ta) + tenten (゛) = da.' },
+      { c:'ぢ', r:'ji', s:4, tip:'ち (chi) + tenten (゛) = ji (jarang dipakai).' },
+      { c:'づ', r:'zu', s:3, tip:'つ (tsu) + tenten (゛) = zu.' },
+      { c:'で', r:'de', s:3, tip:'て (te) + tenten (゛) = de.' },
+      { c:'ど', r:'do', s:4, tip:'と (to) + tenten (゛) = do.' },
+      { c:'ば', r:'ba', s:5, tip:'は (ha) + tenten (゛) = ba.' },
+      { c:'び', r:'bi', s:3, tip:'ひ (hi) + tenten (゛) = bi.' },
+      { c:'ぶ', r:'bu', s:6, tip:'ふ (fu) + tenten (゛) = bu.' },
+      { c:'べ', r:'be', s:3, tip:'へ (he) + tenten (゛) = be.' },
+      { c:'ぼ', r:'bo', s:6, tip:'ほ (ho) + tenten (゛) = bo.' },
+      { c:'ぱ', r:'pa', s:4, tip:'は (ha) + maru (゜) = pa.' },
+      { c:'ぴ', r:'pi', s:2, tip:'ひ (hi) + maru (゜) = pi.' },
+      { c:'ぷ', r:'pu', s:5, tip:'ふ (fu) + maru (゜) = pu.' },
+      { c:'ぺ', r:'pe', s:2, tip:'へ (he) + maru (゜) = pe.' },
+      { c:'ぽ', r:'po', s:5, tip:'ほ (ho) + maru (゜) = po.' }
+    ];
+
+    const KATAKANA_BASIC = [
+      { c:'ア', r:'a', s:2, tip:'Seperti kapak ("axe") menghadap ke kiri.' },
+      { c:'イ', r:'i', s:2, tip:'Seperti elang bertengger ("eagle").' },
+      { c:'ウ', r:'u', s:3, tip:'Versi tegas/bersudut dari hiragana う.' },
+      { c:'エ', r:'e', s:3, tip:'Seperti pintu lift ("elevator").' },
+      { c:'オ', r:'o', s:3, tip:'Seperti penyanyi opera merentangkan tangan.' },
+      { c:'カ', r:'ka', s:2, tip:'Versi tajam dari hiragana か tanpa titik.' },
+      { c:'キ', r:'ki', s:3, tip:'Seperti bagian atas kunci ("key").' },
+      { c:'ク', r:'ku', s:2, tip:'Seperti ekor burung merak.' },
+      { c:'ケ', r:'ke', s:3, tip:'Mirip huruf K besar.' },
+      { c:'コ', r:'ko', s:2, tip:'Seperti sudut kotak ("corner").' },
+      { c:'サ', r:'sa', s:3, tip:'Seperti pelana kuda ("saddle").' },
+      { c:'シ', r:'shi', s:3, tip:'Wajah tersenyum melihat ke atas (bandingkan ツ).' },
+      { c:'ス', r:'su', s:2, tip:'Seperti gantungan baju ("suit").' },
+      { c:'セ', r:'se', s:2, tip:'Versi sudut dari hiragana せ.' },
+      { c:'ソ', r:'so', s:2, tip:'Dua goresan dari atas ke bawah (bandingkan ン).' },
+      { c:'タ', r:'ta', s:3, tip:'Seperti tablet batu kuno.' },
+      { c:'チ', r:'chi', s:3, tip:'Seperti pemandu sorak ("cheerleader").' },
+      { c:'ツ', r:'tsu', s:3, tip:'Tiga goresan turun ke bawah (bandingkan シ).' },
+      { c:'テ', r:'te', s:3, tip:'Seperti tiang telepon ("telephone").' },
+      { c:'ト', r:'to', s:2, tip:'Seperti tiang totem.' },
+      { c:'ナ', r:'na', s:2, tip:'Seperti pisau ("knife") bersilang.' },
+      { c:'ニ', r:'ni', s:2, tip:'Seperti kanji angka dua (二 = ni).' },
+      { c:'ヌ', r:'nu', s:2, tip:'Seperti sumpit menyilang.' },
+      { c:'ネ', r:'ne', s:4, tip:'Seperti sarang burung ("nest") di dahan.' },
+      { c:'ノ', r:'no', s:1, tip:'Satu garis miring seperti tanda "no".' },
+      { c:'ハ', r:'ha', s:2, tip:'Seperti atap rumah atau angka delapan (八).' },
+      { c:'ヒ', r:'hi', s:2, tip:'Seperti tumit sepatu ("heel").' },
+      { c:'フ', r:'fu', s:1, tip:'Seperti sudut atas bendera.' },
+      { c:'ヘ', r:'he', s:1, tip:'Sama persis dengan hiragana へ.' },
+      { c:'ホ', r:'ho', s:4, tip:'Seperti salib suci ("holy").' },
+      { c:'マ', r:'ma', s:2, tip:'Seperti sudut peta ("map").' },
+      { c:'ミ', r:'mi', s:3, tip:'Tiga garis miring seperti misil ("missile").' },
+      { c:'ム', r:'mu', s:2, tip:'Seperti moncong sapi.' },
+      { c:'メ', r:'me', s:2, tip:'Seperti tanda silang "X".' },
+      { c:'モ', r:'mo', s:3, tip:'Versi kaku dari hiragana も.' },
+      { c:'ヤ', r:'ya', s:2, tip:'Versi sudut dari hiragana や.' },
+      { c:'', r:'', s:0, tip:'' },
+      { c:'ユ', r:'yu', s:2, tip:'Seperti huruf U yang diputar ke kanan.' },
+      { c:'', r:'', s:0, tip:'' },
+      { c:'ヨ', r:'yo', s:3, tip:'Seperti huruf E terbalik.' },
+      { c:'ラ', r:'ra', s:2, tip:'Seperti kursi goyang ("rocking chair").' },
+      { c:'リ', r:'ri', s:2, tip:'Mirip dengan hiragana り.' },
+      { c:'ル', r:'ru', s:2, tip:'Seperti akar pohon ("root").' },
+      { c:'レ', r:'re', s:1, tip:'Seperti huruf L yang lancip.' },
+      { c:'ロ', r:'ro', s:3, tip:'Kotak tertutup seperti jalan bundaran ("road").' },
+      { c:'ワ', r:'wa', s:2, tip:'Seperti gelas air ("water").' },
+      { c:'', r:'', s:0, tip:'' },
+      { c:'ヲ', r:'wo', s:3, tip:'Sangat jarang dipakai, bunyinya "o".' },
+      { c:'', r:'', s:0, tip:'' },
+      { c:'ン', r:'n', s:2, tip:'Goresan dari bawah ke atas (bandingkan ソ).' }
+    ];
+
+    const KATAKANA_DAKUTEN = [
+      { c:'ガ', r:'ga', s:4, tip:'カ (ka) + tenten = ga.' },
+      { c:'ギ', r:'gi', s:5, tip:'キ (ki) + tenten = gi.' },
+      { c:'グ', r:'gu', s:4, tip:'ク (ku) + tenten = gu.' },
+      { c:'ゲ', r:'ge', s:5, tip:'ケ (ke) + tenten = ge.' },
+      { c:'ゴ', r:'go', s:4, tip:'コ (ko) + tenten = go.' },
+      { c:'ザ', r:'za', s:5, tip:'サ (sa) + tenten = za.' },
+      { c:'ジ', r:'ji', s:5, tip:'シ (shi) + tenten = ji.' },
+      { c:'ズ', r:'zu', s:4, tip:'ス (su) + tenten = zu.' },
+      { c:'ゼ', r:'ze', s:4, tip:'セ (se) + tenten = ze.' },
+      { c:'ゾ', r:'zo', s:4, tip:'ソ (so) + tenten = zo.' },
+      { c:'ダ', r:'da', s:5, tip:'タ (ta) + tenten = da.' },
+      { c:'ヂ', r:'ji', s:5, tip:'チ (chi) + tenten = ji.' },
+      { c:'ヅ', r:'zu', s:5, tip:'ツ (tsu) + tenten = zu.' },
+      { c:'デ', r:'de', s:5, tip:'テ (te) + tenten = de.' },
+      { c:'ド', r:'do', s:4, tip:'ト (to) + tenten = do.' },
+      { c:'バ', r:'ba', s:4, tip:'ハ (ha) + tenten = ba.' },
+      { c:'ビ', r:'bi', s:4, tip:'ヒ (hi) + tenten = bi.' },
+      { c:'ブ', r:'bu', s:3, tip:'フ (fu) + tenten = bu.' },
+      { c:'ベ', r:'be', s:3, tip:'ヘ (he) + tenten = be.' },
+      { c:'ボ', r:'bo', s:6, tip:'ホ (ho) + tenten = bo.' },
+      { c:'パ', r:'pa', s:3, tip:'ハ (ha) + maru = pa.' },
+      { c:'ピ', r:'pi', s:3, tip:'ヒ (hi) + maru = pi.' },
+      { c:'プ', r:'pu', s:2, tip:'フ (fu) + maru = pu.' },
+      { c:'ペ', r:'pe', s:2, tip:'ヘ (he) + maru = pe.' },
+      { c:'ポ', r:'po', s:5, tip:'ホ (ho) + maru = po.' }
+    ];
+
+    // --- KANJI N5 DATA (48 Kanji Inti) ---
+    const KANJI_DATA = [
+      // Angka
+      { id:'k1', char:'一', cat:'Angka', on:'イチ', kun:'ひと(つ)', mean:'Satu', strokes:1, ex:[{w:'一つ', r:'ひとつ', m:'satu buah'}, {w:'一月', r:'いちがつ', m:'Januari'}] },
+      { id:'k2', char:'二', cat:'Angka', on:'ニ', kun:'ふた(つ)', mean:'Dua', strokes:2, ex:[{w:'二つ', r:'ふたつ', m:'dua buah'}, {w:'二月', r:'にがつ', m:'Februari'}] },
+      { id:'k3', char:'三', cat:'Angka', on:'サン', kun:'みっ(つ)', mean:'Tiga', strokes:3, ex:[{w:'三つ', r:'みっつ', m:'tiga buah'}, {w:'三日', r:'みっか', m:'tanggal 3'}] },
+      { id:'k4', char:'四', cat:'Angka', on:'シ', kun:'よん・よっ(つ)', mean:'Empat', strokes:5, ex:[{w:'四時', r:'よじ', m:'jam 4'}, {w:'四日', r:'よっか', m:'tanggal 4'}] },
+      { id:'k5', char:'五', cat:'Angka', on:'ゴ', kun:'いつ(つ)', mean:'Lima', strokes:4, ex:[{w:'五つ', r:'いつつ', m:'lima buah'}, {w:'五月', r:'ごがつ', m:'Mei'}] },
+      { id:'k6', char:'六', cat:'Angka', on:'ロク', kun:'むっ(つ)', mean:'Enam', strokes:4, ex:[{w:'六時', r:'ろくじ', m:'jam 6'}, {w:'六日', r:'むいか', m:'tanggal 6'}] },
+      { id:'k7', char:'七', cat:'Angka', on:'シチ', kun:'なな(つ)', mean:'Tujuh', strokes:2, ex:[{w:'七時', r:'しちじ', m:'jam 7'}, {w:'七日', r:'なのか', m:'tanggal 7'}] },
+      { id:'k8', char:'八', cat:'Angka', on:'ハチ', kun:'やっ(つ)', mean:'Delapan', strokes:2, ex:[{w:'八百屋', r:'やおや', m:'toko sayur'}, {w:'八日', r:'ようか', m:'tanggal 8'}] },
+      { id:'k9', char:'九', cat:'Angka', on:'キュウ・ク', kun:'ここの(つ)', mean:'Sembilan', strokes:2, ex:[{w:'九時', r:'くじ', m:'jam 9'}, {w:'九月', r:'くがつ', m:'September'}] },
+      { id:'k10', char:'十', cat:'Angka', on:'ジュウ', kun:'とお', mean:'Sepuluh', strokes:2, ex:[{w:'十日', r:'とおか', m:'tanggal 10'}, {w:'十分', r:'じゅっぷん', m:'10 menit'}] },
+      { id:'k11', char:'百', cat:'Angka', on:'ヒャク', kun:'-', mean:'Ratus', strokes:6, ex:[{w:'三百', r:'さんびゃく', m:'300'}, {w:'百円', r:'ひゃくえん', m:'100 yen'}] },
+      { id:'k12', char:'千', cat:'Angka', on:'セン', kun:'ち', mean:'Ribu', strokes:3, ex:[{w:'千円', r:'せんえん', m:'1.000 yen'}, {w:'三千', r:'さんぜん', m:'3.000'}] },
+      { id:'k13', char:'万', cat:'Angka', on:'マン', kun:'-', mean:'Sepuluh Ribu', strokes:3, ex:[{w:'一万円', r:'いちまんえん', m:'10.000 yen'}, {w:'万歳', r:'ばんざい', m:'hidup!/hore'}] },
+      { id:'k14', char:'円', cat:'Angka', on:'エン', kun:'まる(い)', mean:'Yen / Lingkaran', strokes:4, ex:[{w:'百円', r:'ひゃくえん', m:'100 yen'}, {w:'円い', r:'まるい', m:'bulat'}] },
+
+      // Waktu
+      { id:'k15', char:'日', cat:'Waktu', on:'ニチ・ジツ', kun:'ひ・か', mean:'Hari / Matahari', strokes:4, ex:[{w:'日本', r:'にほん', m:'Jepang'}, {w:'毎日', r:'まいにち', m:'setiap hari'}] },
+      { id:'k16', char:'月', cat:'Waktu', on:'ゲツ・ガツ', kun:'つき', mean:'Bulan', strokes:4, ex:[{w:'月曜日', r:'げつようび', m:'hari Senin'}, {w:'今月', r:'こんげつ', m:'bulan ini'}] },
+      { id:'k17', char:'年', cat:'Waktu', on:'ネン', kun:'とし', mean:'Tahun', strokes:6, ex:[{w:'今年', r:'ことし', m:'tahun ini'}, {w:'来年', r:'らいねん', m:'tahun depan'}] },
+      { id:'k18', char:'時', cat:'Waktu', on:'ジ', kun:'とき', mean:'Jam / Waktu', strokes:10, ex:[{w:'時間', r:'じかん', m:'waktu'}, {w:'時計', r:'とけい', m:'jam tangan/dinding'}] },
+      { id:'k19', char:'分', cat:'Waktu', on:'フン・ブン', kun:'わ(かる)', mean:'Menit / Mengerti', strokes:4, ex:[{w:'五分', r:'ごふん', m:'5 menit'}, {w:'分かる', r:'わかる', m:'mengerti'}] },
+      { id:'k20', char:'今', cat:'Waktu', on:'コン', kun:'いま', mean:'Sekarang', strokes:4, ex:[{w:'今日', r:'きょう', m:'hari ini'}, {w:'今朝', r:'けさ', m:'tadi pagi'}] },
+      { id:'k21', char:'前', cat:'Waktu', on:'ゼン', kun:'まえ', mean:'Depan / Sebelum', strokes:9, ex:[{w:'午前', r:'ごぜん', m:'pagi (AM)'}, {w:'名前', r:'なまえ', m:'nama'}] },
+      { id:'k22', char:'後', cat:'Waktu', on:'ゴ・コウ', kun:'あと・うし(ろ)', mean:'Belakang / Setelah', strokes:9, ex:[{w:'午後', r:'ごご', m:'siang/sore (PM)'}, {w:'後ろ', r:'うしろ', m:'belakang'}] },
+      { id:'k23', char:'週', cat:'Waktu', on:'シュウ', kun:'-', mean:'Minggu (Pekan)', strokes:11, ex:[{w:'今週', r:'こんしゅう', m:'minggu ini'}, {w:'来週', r:'らいしゅう', m:'minggu depan'}] },
+
+      // Alam
+      { id:'k24', char:'火', cat:'Alam', on:'カ', kun:'ひ', mean:'Api', strokes:4, ex:[{w:'火曜日', r:'かようび', m:'hari Selasa'}, {w:'花火', r:'はなび', m:'kembang api'}] },
+      { id:'k25', char:'水', cat:'Alam', on:'スイ', kun:'みず', mean:'Air', strokes:4, ex:[{w:'水曜日', r:'すいようび', m:'hari Rabu'}, {w:'お水', r:'おみず', m:'air minum'}] },
+      { id:'k26', char:'木', cat:'Alam', on:'モク', kun:'き', mean:'Pohon / Kayu', strokes:4, ex:[{w:'木曜日', r:'もくようび', m:'hari Kamis'}, {w:'大きな木', r:'おおきなき', m:'pohon besar'}] },
+      { id:'k27', char:'金', cat:'Alam', on:'キン', kun:'かね', mean:'Emas / Uang', strokes:8, ex:[{w:'金曜日', r:'きんようび', m:'hari Jumat'}, {w:'お金', r:'おかね', m:'uang'}] },
+      { id:'k28', char:'土', cat:'Alam', on:'ド', kun:'つち', mean:'Tanah', strokes:3, ex:[{w:'土曜日', r:'どようび', m:'hari Sabtu'}, {w:'お土産', r:'おみやげ', m:'oleh-oleh'}] },
+      { id:'k29', char:'山', cat:'Alam', on:'サン', kun:'やま', mean:'Gunung', strokes:3, ex:[{w:'富士山', r:'ふじさん', m:'Gunung Fuji'}, {w:'山登り', r:'やまのぼり', m:'mendaki gunung'}] },
+      { id:'k30', char:'川', cat:'Alam', on:'セン', kun:'かわ', mean:'Sungai', strokes:3, ex:[{w:'川', r:'かわ', m:'sungai'}, {w:'小川', r:'おがわ', m:'sungai kecil'}] },
+      { id:'k31', char:'雨', cat:'Alam', on:'ウ', kun:'あめ', mean:'Hujan', strokes:8, ex:[{w:'雨', r:'あめ', m:'hujan'}, {w:'大雨', r:'おおあめ', m:'hujan deras'}] },
+      { id:'k32', char:'天', cat:'Alam', on:'テン', kun:'あま', mean:'Langit / Surga', strokes:4, ex:[{w:'天気', r:'てんき', m:'cuaca'}, {w:'天ぷら', r:'てんぷら', m:'tempura'}] },
+
+      // Orang & Tubuh
+      { id:'k33', char:'人', cat:'Orang & Tubuh', on:'ジン・ニン', kun:'ひと', mean:'Orang', strokes:2, ex:[{w:'日本人', r:'にほんじん', m:'orang Jepang'}, {w:'一人', r:'ひとり', m:'sendirian'}] },
+      { id:'k34', char:'男', cat:'Orang & Tubuh', on:'ダン', kun:'おとこ', mean:'Laki-laki', strokes:7, ex:[{w:'男の子', r:'おとこのこ', m:'anak laki-laki'}, {w:'男性', r:'だんせい', m:'pria'}] },
+      { id:'k35', char:'女', cat:'Orang & Tubuh', on:'ジョ', kun:'おんな', mean:'Perempuan', strokes:3, ex:[{w:'女の子', r:'おんなのこ', m:'anak perempuan'}, {w:'女性', r:'じょせい', m:'wanita'}] },
+      { id:'k36', char:'子', cat:'Orang & Tubuh', on:'シ', kun:'こ', mean:'Anak', strokes:3, ex:[{w:'子ども', r:'こども', m:'anak-anak'}, {w:'帽子', r:'ぼうし', m:'topi'}] },
+      { id:'k37', char:'父', cat:'Orang & Tubuh', on:'フ', kun:'ちち', mean:'Ayah', strokes:4, ex:[{w:'お父さん', r:'おとうさん', m:'ayah (sopan)'}, {w:'父', r:'ちち', m:'ayah saya'}] },
+      { id:'k38', char:'母', cat:'Orang & Tubuh', on:'ボ', kun:'はは', mean:'Ibu', strokes:5, ex:[{w:'お母さん', r:'おかあさん', m:'ibu (sopan)'}, {w:'母', r:'はは', m:'ibu saya'}] },
+      { id:'k39', char:'友', cat:'Orang & Tubuh', on:'ユウ', kun:'とも', mean:'Teman', strokes:4, ex:[{w:'友達', r:'ともだち', m:'teman'}, {w:'友人', r:'ゆうじん', m:'sahabat'}] },
+      { id:'k40', char:'手', cat:'Orang & Tubuh', on:'シュ', kun:'て', mean:'Tangan', strokes:4, ex:[{w:'手紙', r:'てがみ', m:'surat'}, {w:'上手', r:'じょうず', m:'pandai/mahir'}] },
+
+      // Kata Kerja & Dasar
+      { id:'k41', char:'行', cat:'Kata Kerja Dasar', on:'コウ', kun:'い(く)', mean:'Pergi', strokes:6, ex:[{w:'行く', r:'いく', m:'pergi'}, {w:'銀行', r:'ぎんこう', m:'bank'}] },
+      { id:'k42', char:'来', cat:'Kata Kerja Dasar', on:'ライ', kun:'く(る)', mean:'Datang', strokes:7, ex:[{w:'来る', r:'くる', m:'datang'}, {w:'来年', r:'らいねん', m:'tahun depan'}] },
+      { id:'k43', char:'食', cat:'Kata Kerja Dasar', on:'ショク', kun:'た(べる)', mean:'Makan', strokes:9, ex:[{w:'食べる', r:'たべる', m:'makan'}, {w:'食堂', r:'しょくどう', m:'kantin'}] },
+      { id:'k44', char:'飲', cat:'Kata Kerja Dasar', on:'イン', kun:'の(む)', mean:'Minum', strokes:12, ex:[{w:'飲む', r:'のみます', m:'minum'}, {w:'飲み物', r:'のみもの', m:'minuman'}] },
+      { id:'k45', char:'見', cat:'Kata Kerja Dasar', on:'ケン', kun:'み(る)', mean:'Melihat', strokes:7, ex:[{w:'見る', r:'みる', m:'melihat'}, {w:'見学', r:'けんがく', m:'studi banding'}] },
+      { id:'k46', char:'聞', cat:'Kata Kerja Dasar', on:'ブン', kun:'き(く)', mean:'Mendengar / Bertanya', strokes:14, ex:[{w:'聞く', r:'きく', m:'mendengar'}, {w:'新聞', r:'しんぶん', m:'koran'}] },
+      { id:'k47', char:'読', cat:'Kata Kerja Dasar', on:'ドク', kun:'よ(む)', mean:'Membaca', strokes:14, ex:[{w:'読む', r:'よむ', m:'membaca'}, {w:'読書', r:'どくしょ', m:'kegiatan membaca'}] },
+      { id:'k48', char:'書', cat:'Kata Kerja Dasar', on:'ショ', kun:'か(く)', mean:'Menulis', strokes:10, ex:[{w:'書く', r:'かく', m:'menulis'}, {w:'辞書', r:'じしょ', m:'kamus'}] }
+    ];
+
+    // --- KOSAKATA (GOI) N5 DATA (66 Kosakata Inti) ---
+    const VOCAB_DATA = [
+      // Salam & Dasar
+      { id:'v1', jp:'おはようございます', furi:'おはようございます', roma:'ohayou gozaimasu', mean:'Selamat pagi (sopan)', cat:'Salam & Dasar', ex:'先生、おはようございます。', exMean:'Selamat pagi, Guru.' },
+      { id:'v2', jp:'こんにちは', furi:'こんにちは', roma:'konnichiwa', mean:'Selamat siang / Halo', cat:'Salam & Dasar', ex:'田中さん、こんにちは。', exMean:'Halo, Tanaka-san.' },
+      { id:'v3', jp:'こんばんは', furi:'こんばんは', roma:'konbanwa', mean:'Selamat malam', cat:'Salam & Dasar', ex:'みなさん、こんばんは。', exMean:'Selamat malam semuanya.' },
+      { id:'v4', jp:'ありがとうございます', furi:'ありがとうございます', roma:'arigatou gozaimasu', mean:'Terima kasih banyak', cat:'Salam & Dasar', ex:'手伝ってくれて、ありがとうございます。', exMean:'Terima kasih sudah membantu.' },
+      { id:'v5', jp:'すみません', furi:'すみません', roma:'sumimasen', mean:'Permisi / Maaf', cat:'Salam & Dasar', ex:'すみません、駅はどこですか。', exMean:'Permisi, stasiun di mana ya?' },
+      { id:'v6', jp:'はい / いいえ', furi:'はい / いいえ', roma:'hai / iie', mean:'Ya / Tidak', cat:'Salam & Dasar', ex:'はい、分かりました。', exMean:'Ya, saya mengerti.' },
+      { id:'v7', jp:'私', furi:'わたし', roma:'watashi', mean:'Saya', cat:'Salam & Dasar', ex:'私はインドネシア人です。', exMean:'Saya orang Indonesia.' },
+      { id:'v8', jp:'名前', furi:'なまえ', roma:'namae', mean:'Nama', cat:'Salam & Dasar', ex:'お名前は何ですか。', exMean:'Siapa nama Anda?' },
+      { id:'v9', jp:'日本語', furi:'にほんご', roma:'nihongo', mean:'Bahasa Jepang', cat:'Salam & Dasar', ex:'毎日日本語を勉強します。', exMean:'Setiap hari saya belajar bahasa Jepang.' },
+      { id:'v10', jp:'学生', furi:'がくせい', roma:'gakusei', mean:'Pelajar / Mahasiswa', cat:'Salam & Dasar', ex:'私は大学の学生です。', exMean:'Saya mahasiswa universitas.' },
+      { id:'v11', jp:'先生', furi:'せんせい', roma:'sensei', mean:'Guru / Dokter', cat:'Salam & Dasar', ex:'山田先生はとても親切です。', exMean:'Guru Yamada sangat ramah.' },
+
+      // Waktu & Hari
+      { id:'v12', jp:'今日', furi:'きょう', roma:'kyou', mean:'Hari ini', cat:'Waktu & Hari', ex:'今日はいい天気ですね。', exMean:'Hari ini cuacanya bagus ya.' },
+      { id:'v13', jp:'明日', furi:'あした', roma:'ashita', mean:'Besok', cat:'Waktu & Hari', ex:'明日、テストがあります。', exMean:'Besok ada ujian.' },
+      { id:'v14', jp:'昨日', furi:'きのう', roma:'kinou', mean:'Kemarin', cat:'Waktu & Hari', ex:'昨日、映画を見ました。', exMean:'Kemarin saya menonton film.' },
+      { id:'v15', jp:'毎日', furi:'まいにち', roma:'mainichi', mean:'Setiap hari', cat:'Waktu & Hari', ex:'毎日六時に起きます。', exMean:'Setiap hari bangun jam 6.' },
+      { id:'v16', jp:'今', furi:'いま', roma:'ima', mean:'Sekarang', cat:'Waktu & Hari', ex:'今、何時ですか。', exMean:'Sekarang jam berapa?' },
+      { id:'v17', jp:'朝', furi:'あさ', roma:'asa', mean:'Pagi', cat:'Waktu & Hari', ex:'朝ごはんを食べましたか。', exMean:'Sudah makan sarapan?' },
+      { id:'v18', jp:'昼', furi:'ひる', roma:'hiru', mean:'Siang', cat:'Waktu & Hari', ex:'昼休みに本を読みます。', exMean:'Membaca buku saat istirahat siang.' },
+      { id:'v19', jp:'夜', furi:'よる', roma:'yoru', mean:'Malam', cat:'Waktu & Hari', ex:'夜十一時に寝ます。', exMean:'Tidur jam 11 malam.' },
+      { id:'v20', jp:'今週', furi:'こんしゅう', roma:'konshuu', mean:'Minggu ini', cat:'Waktu & Hari', ex:'今週はとても忙しいです。', exMean:'Minggu ini sangat sibuk.' },
+      { id:'v21', jp:'来週', furi:'らいしゅう', roma:'raishuu', mean:'Minggu depan', cat:'Waktu & Hari', ex:'来週、東京へ行きます。', exMean:'Minggu depan pergi ke Tokyo.' },
+      { id:'v22', jp:'先週', furi:'せんしゅう', roma:'senshuu', mean:'Minggu lalu', cat:'Waktu & Hari', ex:'先週、友達に会いました。', exMean:'Minggu lalu bertemu teman.' },
+
+      // Kata Kerja
+      { id:'v23', jp:'行きます', furi:'いきます', roma:'ikimasu', mean:'Pergi', cat:'Kata Kerja', ex:'学校へ行きます。', exMean:'Pergi ke sekolah.' },
+      { id:'v24', jp:'来ます', furi:'きます', roma:'kimasu', mean:'Datang', cat:'Kata Kerja', ex:'友達が家に来ます。', exMean:'Teman datang ke rumah.' },
+      { id:'v25', jp:'帰ります', furi:'かえります', roma:'kaerimasu', mean:'Pulang', cat:'Kata Kerja', ex:'五時にうちへ帰ります。', exMean:'Pulang ke rumah jam 5.' },
+      { id:'v26', jp:'食べます', furi:'たべます', roma:'tabemasu', mean:'Makan', cat:'Kata Kerja', ex:'すしを食べます。', exMean:'Makan sushi.' },
+      { id:'v27', jp:'飲みます', furi:'のみます', roma:'nomimasu', mean:'Minum', cat:'Kata Kerja', ex:'コーヒーを飲みます。', exMean:'Minum kopi.' },
+      { id:'v28', jp:'見ます', furi:'みます', roma:'mimasu', mean:'Melihat / Menonton', cat:'Kata Kerja', ex:'テレビを見ます。', exMean:'Menonton TV.' },
+      { id:'v29', jp:'聞きます', furi:'ききます', roma:'kikimasu', mean:'Mendengar / Bertanya', cat:'Kata Kerja', ex:'音楽を聞きます。', exMean:'Mendengarkan musik.' },
+      { id:'v30', jp:'読みます', furi:'よみます', roma:'yomimasu', mean:'Membaca', cat:'Kata Kerja', ex:'新聞を読みます。', exMean:'Membaca koran.' },
+      { id:'v31', jp:'書きます', furi:'かきます', roma:'kakimasu', mean:'Menulis', cat:'Kata Kerja', ex:'手紙を書きます。', exMean:'Menulis surat.' },
+      { id:'v32', jp:'買います', furi:'かいます', roma:'kaimasu', mean:'Membeli', cat:'Kata Kerja', ex:'スーパーでパンを買います。', exMean:'Membeli roti di supermarket.' },
+      { id:'v33', jp:'話します', furi:'はなします', roma:'hanashimasu', mean:'Berbicara', cat:'Kata Kerja', ex:'日本語で話しましょう。', exMean:'Ayo berbicara dalam bahasa Jepang.' },
+      { id:'v34', jp:'勉強します', furi:'べんきょうします', roma:'benkyou shimasu', mean:'Belajar', cat:'Kata Kerja', ex:'図書館で勉強します。', exMean:'Belajar di perpustakaan.' },
+      { id:'v35', jp:'起きます', furi:'おきます', roma:'okimasu', mean:'Bangun tidur', cat:'Kata Kerja', ex:'毎朝六時に起きます。', exMean:'Setiap pagi bangun jam 6.' },
+      { id:'v36', jp:'寝ます', furi:'ねます', roma:'nemasu', mean:'Tidur', cat:'Kata Kerja', ex:'早く寝たいです。', exMean:'Saya ingin tidur cepat.' },
+
+      // Kata Sifat
+      { id:'v37', jp:'大きい', furi:'おおきい', roma:'ookii', mean:'Besar (Sifat-i)', cat:'Kata Sifat', ex:'このかばんは大きいです。', exMean:'Tas ini besar.' },
+      { id:'v38', jp:'小さい', furi:'ちいさい', roma:'chiisai', mean:'Kecil (Sifat-i)', cat:'Kata Sifat', ex:'小さい犬がいます。', exMean:'Ada anjing kecil.' },
+      { id:'v39', jp:'新しい', furi:'あたらしい', roma:'atarashii', mean:'Baru (Sifat-i)', cat:'Kata Sifat', ex:'新しいスマホを買いました。', exMean:'Membeli smartphone baru.' },
+      { id:'v40', jp:'古い', furi:'ふるい', roma:'furui', mean:'Lama / Tua (benda) (Sifat-i)', cat:'Kata Sifat', ex:'これは古い本です。', exMean:'Ini adalah buku lama.' },
+      { id:'v41', jp:'高い', furi:'たかい', roma:'takai', mean:'Mahal / Tinggi (Sifat-i)', cat:'Kata Sifat', ex:'この時計は高いです。', exMean:'Jam ini mahal.' },
+      { id:'v42', jp:'安い', furi:'やすい', roma:'yasui', mean:'Murah (Sifat-i)', cat:'Kata Sifat', ex:'この店は安いです。', exMean:'Toko ini murah.' },
+      { id:'v43', jp:'おいしい', furi:'おいしい', roma:'oishii', mean:'Enak / Lezat (Sifat-i)', cat:'Kata Sifat', ex:'ラーメンはおいしいです。', exMean:'Ramen itu enak.' },
+      { id:'v44', jp:'難しい', furi:'むずかしい', roma:'muzukashii', mean:'Sulit (Sifat-i)', cat:'Kata Sifat', ex:'漢字は少し難しいです。', exMean:'Kanji sedikit sulit.' },
+      { id:'v45', jp:'きれい(な)', furi:'きれい', roma:'kirei (na)', mean:'Cantik / Bersih (Sifat-na)', cat:'Kata Sifat', ex:'部屋がきれいです。', exMean:'Kamarnya bersih.' },
+      { id:'v46', jp:'静か(な)', furi:'しずか', roma:'shizuka (na)', mean:'Tenang / Sepi (Sifat-na)', cat:'Kata Sifat', ex:'ここは静かな公園です。', exMean:'Ini taman yang tenang.' },
+      { id:'v47', jp:'元気(な)', furi:'げんき', roma:'genki (na)', mean:'Sehat / Bersemangat (Sifat-na)', cat:'Kata Sifat', ex:'お元気ですか。', exMean:'Apa kabar?' },
+      { id:'v48', jp:'好き(な)', furi:'すき', roma:'suki (na)', mean:'Suka (Sifat-na)', cat:'Kata Sifat', ex:'アニメが好きです。', exMean:'Saya suka anime.' },
+
+      // Makanan & Tempat
+      { id:'v49', jp:'ご飯', furi:'ごはん', roma:'gohan', mean:'Nasi / Makanan', cat:'Makanan & Tempat', ex:'晩ご飯を作りましょう。', exMean:'Ayo buat makan malam.' },
+      { id:'v50', jp:'水', furi:'みず', roma:'mizu', mean:'Air', cat:'Makanan & Tempat', ex:'冷たい水をください。', exMean:'Tolong air dingin.' },
+      { id:'v51', jp:'お茶', furi:'おちゃ', roma:'ocha', mean:'Teh hijau', cat:'Makanan & Tempat', ex:'お茶を飲みませんか。', exMean:'Maukah minum teh?' },
+      { id:'v52', jp:'肉', furi:'にく', roma:'niku', mean:'Daging', cat:'Makanan & Tempat', ex:'鶏肉が好きです。', exMean:'Saya suka daging ayam.' },
+      { id:'v53', jp:'魚', furi:'さかな', roma:'sakana', mean:'Ikan', cat:'Makanan & Tempat', ex:'新鮮な魚を食べました。', exMean:'Makan ikan segar.' },
+      { id:'v54', jp:'駅', furi:'えき', roma:'eki', mean:'Stasiun', cat:'Makanan & Tempat', ex:'駅まで歩きます。', exMean:'Berjalan kaki sampai stasiun.' },
+      { id:'v55', jp:'学校', furi:'がっこう', roma:'gakkou', mean:'Sekolah', cat:'Makanan & Tempat', ex:'学校は八時に始まります。', exMean:'Sekolah mulai jam 8.' },
+      { id:'v56', jp:'病院', furi:'びょういん', roma:'byouin', mean:'Rumah sakit', cat:'Makanan & Tempat', ex:'病院へ行きました。', exMean:'Pergi ke rumah sakit.' },
+      { id:'v57', jp:'銀行', furi:'ぎんこう', roma:'ginkou', mean:'Bank', cat:'Makanan & Tempat', ex:'銀行は三時までです。', exMean:'Bank buka sampai jam 3.' },
+      { id:'v58', jp:'図書館', furi:'としょかん', roma:'toshokan', mean:'Perpustakaan', cat:'Makanan & Tempat', ex:'図書館で本を借ります。', exMean:'Meminjam buku di perpustakaan.' },
+
+      // Keluarga
+      { id:'v59', jp:'家族', furi:'かぞく', roma:'kazoku', mean:'Keluarga', cat:'Keluarga', ex:'家族は四人です。', exMean:'Keluarga saya berempat.' },
+      { id:'v60', jp:'父 / お父さん', furi:'ちち / おとうさん', roma:'chichi / otousan', mean:'Ayah (sendiri / orang lain)', cat:'Keluarga', ex:'父は会社員です。', exMean:'Ayah saya karyawan perusahaan.' },
+      { id:'v61', jp:'母 / お母さん', furi:'はは / おかあさん', roma:'haha / okaasan', mean:'Ibu (sendiri / orang lain)', cat:'Keluarga', ex:'母の料理はおいしいです。', exMean:'Masakan ibu saya enak.' },
+      { id:'v62', jp:'兄 / お兄さん', furi:'あに / おにいさん', roma:'ani / oniisan', mean:'Kakak laki-laki', cat:'Keluarga', ex:'兄は東京に住んでいます。', exMean:'Kakak laki-laki saya tinggal di Tokyo.' },
+      { id:'v63', jp:'姉 / お姉さん', furi:'あね / おねえさん', roma:'ane / oneesan', mean:'Kakak perempuan', cat:'Keluarga', ex:'姉は看護師です。', exMean:'Kakak perempuan saya perawat.' },
+      { id:'v64', jp:'弟', furi:'おとうと', roma:'otouto', mean:'Adik laki-laki', cat:'Keluarga', ex:'弟はサッカーが好きです。', exMean:'Adik laki-laki suka sepak bola.' },
+      { id:'v65', jp:'妹', furi:'いもうと', roma:'imouto', mean:'Adik perempuan', cat:'Keluarga', ex:'妹は高校生です。', exMean:'Adik perempuan saya anak SMA.' },
+      { id:'v66', jp:'友達', furi:'ともだち', roma:'tomodachi', mean:'Teman', cat:'Keluarga', ex:'友達と遊びます。', exMean:'Bermain bersama teman.' }
+    ];
+
+    // --- TATA BAHASA (BUNPOU) N5 DATA (20 Pola Inti) ---
+    const GRAMMAR_DATA = [
+      {
+        id:'g1', title:'A は B です', level:'Dasar',
+        formula:'[Kata Benda 1] は [Kata Benda 2] です',
+        desc:'Digunakan untuk menyatakan topik kalimat ("A adalah B"). Partikel は ditulis "ha" namun dibaca "wa".',
+        examples:[
+          { jp:'私は学生です。', furi:'わたし は がくせい です。', roma:'Watashi wa gakusei desu.', id:'Saya adalah pelajar.' },
+          { jp:'これは私の本です。', furi:'これ は わたし の ほん です。', roma:'Kore wa watashi no hon desu.', id:'Ini adalah buku saya.' }
+        ]
+      },
+      {
+        id:'g2', title:'Partikel を (Objek)', level:'Partikel',
+        formula:'[Kata Benda] を [Kata Kerja Transitif]',
+        desc:'Menunjukkan objek langsung dari suatu tindakan/kata kerja. Ditulis を dan dibaca "o".',
+        examples:[
+          { jp:'りんごを食べます。', furi:'りんご を たべます。', roma:'Ringo o tabemasu.', id:'Saya makan apel.' },
+          { jp:'日本語を勉強します。', furi:'にほんご を べんきょうします。', roma:'Nihongo o benkyou shimasu.', id:'Saya belajar bahasa Jepang.' }
+        ]
+      },
+      {
+        id:'g3', title:'Partikel に / で / へ', level:'Partikel',
+        formula:'に (waktu spesifik/tujuan/keberadaan) | で (tempat aktivitas/alat) | へ (arah)',
+        desc:'に menandai waktu tepat (jam/hari) atau titik tujuan; で menandai tempat terjadinya aksi atau alat transportasi; へ (dibaca "e") menandai arah pergerakan.',
+        examples:[
+          { jp:'七時に学校へ行きます。', furi:'しちじ に がっこう へ いきます。', roma:'Shichiji ni gakkou e ikimasu.', id:'Jam 7 pergi ke sekolah.' },
+          { jp:'図書館で本を読みます。', furi:'としょかん で ほん を よみます。', roma:'Toshokan de hon o yomimasu.', id:'Membaca buku di perpustakaan.' },
+          { jp:'電車で行きます。', furi:'でんしゃ で いきます。', roma:'Densha de ikimasu.', id:'Pergi naik kereta.' }
+        ]
+      },
+      {
+        id:'g4', title:'Partikel が (Subjek / Suka / Bisa)', level:'Partikel',
+        formula:'[Kata Benda] が あります/います/好きです/分かります',
+        desc:'Menandai subjek kalimat secara spesifik, serta digunakan dengan kata sifat/kerja perasaan & kemampuan seperti 好き (suka), 上手 (pandai), 分かる (mengerti), あります/います (ada).',
+        examples:[
+          { jp:'私は猫が好きです。', furi:'わたし は ねこ が すき です。', roma:'Watashi wa neko ga suki desu.', id:'Saya suka kucing.' },
+          { jp:'机の上に本があります。', furi:'つくえ の うえ に ほん が あります。', roma:'Tsukue no ue ni hon ga arimasu.', id:'Di atas meja ada buku.' }
+        ]
+      },
+      {
+        id:'g5', title:'Bentuk ます / ません / ました / ませんでした', level:'Konjugasi',
+        formula:'V-ます (positif) | V-ません (negatif) | V-ました (lampau) | V-ませんでした (lampau negatif)',
+        desc:'Bentuk sopan (Teineigo) dari kata kerja untuk menyatakan kebiasaan, masa depan, atau kejadian lampau.',
+        examples:[
+          { jp:'昨日、勉強しました。', furi:'きのう、べんきょうしました。', roma:'Kinou, benkyou shimashita.', id:'Kemarin saya belajar.' },
+          { jp:'今朝、朝ごはんを食べませんでした。', furi:'けさ、あさごはん を たべませんでした。', roma:'Kesa, asagohan o tabemasen deshita.', id:'Tadi pagi saya tidak sarapan.' }
+        ]
+      },
+      {
+        id:'g6', title:'Bentuk て (Te-form) & ～てください', level:'Konjugasi',
+        formula:'[Kata Kerja bentuk-て] + ください',
+        desc:'Digunakan untuk meminta seseorang melakukan sesuatu secara sopan ("Tolong ..."). Bentuk-て juga dipakai untuk menyambung beberapa aksi berurutan.',
+        examples:[
+          { jp:'ここに名前を書いてください。', furi:'ここ に なまえ を かいて ください。', roma:'Koko ni namae o kaite kudasai.', id:'Tolong tulis nama di sini.' },
+          { jp:'ちょっと待ってください。', furi:'ちょっと まって ください。', roma:'Chotto matte kudasai.', id:'Tolong tunggu sebentar.' }
+        ]
+      },
+      {
+        id:'g7', title:'～ています (Sedang / Keadaan)', level:'Pola Kalimat',
+        formula:'[Kata Kerja bentuk-て] + います',
+        desc:'Menyatakan aksi yang sedang berlangsung sekarang ("sedang ...") atau keadaan yang menetap (seperti tempat tinggal, pekerjaan, status menikah).',
+        examples:[
+          { jp:'今、音楽を聞いています。', furi:'いま、おんがく を きいています。', roma:'Ima, ongaku o kiite imasu.', id:'Sekarang saya sedang mendengarkan musik.' },
+          { jp:'私はジャカルタに住んでいます。', furi:'わたし は ジャカルタ に すんでいます。', roma:'Watashi wa Jakaruta ni sunde imasu.', id:'Saya tinggal di Jakarta.' }
+        ]
+      },
+      {
+        id:'g8', title:'～てもいいですか (Bolehkah?)', level:'Pola Kalimat',
+        formula:'[Kata Kerja bentuk-て] + もいいですか',
+        desc:'Digunakan untuk meminta izin dengan sopan ("Bolehkah saya ...?").',
+        examples:[
+          { jp:'写真を撮ってもいいですか。', furi:'しゃしん を とっても いいですか。', roma:'Shashin o tottemo ii desu ka.', id:'Bolehkah saya mengambil foto?' },
+          { jp:'ここに座ってもいいですか。', furi:'ここ に すわっても いいですか。', roma:'Koko ni suwattemo ii desu ka.', id:'Bolehkah saya duduk di sini?' }
+        ]
+      },
+      {
+        id:'g9', title:'～てはいけません (Dilarang)', level:'Pola Kalimat',
+        formula:'[Kata Kerja bentuk-て] + はいけません',
+        desc:'Menyatakan larangan atau aturan ("Tidak boleh / Dilarang ...").',
+        examples:[
+          { jp:'ここでたばこを吸ってはいけません。', furi:'ここ で たばこ を すって は いけません。', roma:'Koko de tabako o sutte wa ikemasen.', id:'Dilarang merokok di sini.' },
+          { jp:'美術館で写真を撮ってはいけません。', furi:'びじゅつかん で しゃしん を とって は いけません。', roma:'Bijutsukan de shashin o totte wa ikemasen.', id:'Tidak boleh memotret di museum.' }
+        ]
+      },
+      {
+        id:'g10', title:'Bentuk ない (Nai-form) & ～ないでください', level:'Konjugasi',
+        formula:'[Kata Kerja bentuk-ない] + でください',
+        desc:'Digunakan untuk meminta seseorang agar TIDAK melakukan sesuatu ("Tolong jangan ...").',
+        examples:[
+          { jp:'忘れないでください。', furi:'わすれないで ください。', roma:'Wasurenaide kudasai.', id:'Tolong jangan lupa.' },
+          { jp:'心配しないでください。', furi:'しんぱいしないで ください。', roma:'Shinpai shinaide kudasai.', id:'Tolong jangan khawatir.' }
+        ]
+      },
+      {
+        id:'g11', title:'～なければなりません (Harus)', level:'Pola Kalimat',
+        formula:'[Kata Kerja bentuk-ない (hilangkan い)] + ければなりません',
+        desc:'Menyatakan kewajiban ("Harus ...").',
+        examples:[
+          { jp:'毎日薬を飲まなければなりません。', furi:'まいにち くすり を のまなければなりません。', roma:'Mainichi kusuri o nomanakereba narimasen.', id:'Setiap hari harus minum obat.' },
+          { jp:'明日、早く起きなければなりません。', furi:'あした、はやく おきなければなりません。', roma:'Ashita, hayaku okinakereba narimasen.', id:'Besok saya harus bangun pagi.' }
+        ]
+      },
+      {
+        id:'g12', title:'～たいです (Ingin)', level:'Pola Kalimat',
+        formula:'[Kata Kerja bentuk-ます (hilangkan ます)] + たいです',
+        desc:'Menyatakan keinginan pembicara untuk melakukan suatu tindakan ("Saya ingin ...").',
+        examples:[
+          { jp:'日本へ行きたいです。', furi:'にほん へ いきたいです。', roma:'Nihon e ikitai desu.', id:'Saya ingin pergi ke Jepang.' },
+          { jp:'ラーメンを食べたいです。', furi:'ラーメン を たべたいです。', roma:'Raamen o tabetai desu.', id:'Saya ingin makan ramen.' }
+        ]
+      },
+      {
+        id:'g13', title:'～から (Karena)', level:'Penghubung',
+        formula:'[Alasan] から、[Hasil/Kesimpulan]',
+        desc:'Menyatakan sebab akibat ("Karena ..., maka ...").',
+        examples:[
+          { jp:'雨が降っていますから、傘を持って行きます。', furi:'あめ が ふっていますから、かさ を もっていきます。', roma:'Ame ga futte imasu kara, kasa o motte ikimasu.', id:'Karena sedang hujan, saya membawa payung.' },
+          { jp:'時間がないから、急ぎましょう。', furi:'じかん が ないから、いそぎましょう。', roma:'Jikan ga nai kara, isogimashou.', id:'Karena tidak ada waktu, ayo cepat.' }
+        ]
+      },
+      {
+        id:'g14', title:'～ことができます (Bisa / Mampu)', level:'Pola Kalimat',
+        formula:'[Kata Kerja bentuk Kamus] + ことができます',
+        desc:'Menyatakan kemampuan atau kemungkinan ("Bisa / Dapat ...").',
+        examples:[
+          { jp:'私はピアノを弾くことができます。', furi:'わたし は ピアノ を ひく ことができます。', roma:'Watashi wa piano o hiku koto ga dekimasu.', id:'Saya bisa bermain piano.' },
+          { jp:'ここでカードを使うことができますか。', furi:'ここ で カード を つかう ことができますか。', roma:'Koko de kaado o tsukau koto ga dekimasu ka.', id:'Apakah di sini bisa menggunakan kartu?' }
+        ]
+      },
+      {
+        id:'g15', title:'～たことがあります (Pernah)', level:'Pola Kalimat',
+        formula:'[Kata Kerja bentuk-た] + ことがあります',
+        desc:'Menyatakan pengalaman di masa lalu ("Pernah ...").',
+        examples:[
+          { jp:'富士山に登ったことがあります。', furi:'ふじさん に のぼった ことがあります。', roma:'Fujisan ni nobotta koto ga arimasu.', id:'Saya pernah mendaki Gunung Fuji.' },
+          { jp:'納豆を食べたことがありません。', furi:'なっとう を たべた ことがありません。', roma:'Nattou o tabeta koto ga arimasen.', id:'Saya belum pernah makan natto.' }
+        ]
+      },
+      {
+        id:'g16', title:'～たほうがいいです (Sebaiknya)', level:'Pola Kalimat',
+        formula:'[Kata Kerja bentuk-た / bentuk-ない] + ほうがいいです',
+        desc:'Digunakan untuk memberikan saran atau rekomendasi ("Sebaiknya ... / Sebaiknya jangan ...").',
+        examples:[
+          { jp:'早く病院へ行ったほうがいいです。', furi:'はやく びょういん へ いった ほうがいいです。', roma:'Hayaku byouin e itta hou ga ii desu.', id:'Sebaiknya cepat pergi ke rumah sakit.' },
+          { jp:'お酒を飲まないほうがいいです。', furi:'おさけ を のまない ほうがいいです。', roma:'Osake o nomanai hou ga ii desu.', id:'Sebaiknya jangan minum alkohol.' }
+        ]
+      },
+      {
+        id:'g17', title:'～まえに / ～あとで (Sebelum / Setelah)', level:'Penghubung',
+        formula:'[V-kamus / KB の] + まえに | [V-た / KB の] + あとで',
+        desc:'Menyatakan urutan waktu: まえに berarti "sebelum", sedangkan あとで berarti "setelah".',
+        examples:[
+          { jp:'寝るまえに、歯を磨きます。', furi:'ねる まえに、は を みがきます。', roma:'Neru mae ni, ha o migakimasu.', id:'Sebelum tidur, saya menggosok gigi.' },
+          { jp:'仕事が終わったあとで、飲みに行きます。', furi:'しごと が おわった あとで、のみにいきます。', roma:'Shigoto ga owatta ato de, nomi ni ikimasu.', id:'Setelah pekerjaan selesai, pergi minum.' }
+        ]
+      },
+      {
+        id:'g18', title:'～たり～たりします (Melakukan ini dan itu)', level:'Pola Kalimat',
+        formula:'[V1-たり] [V2-たり] します',
+        desc:'Menyebutkan beberapa contoh aktivitas di antara banyak kegiatan lainnya tanpa urutan tertentu.',
+        examples:[
+          { jp:'日曜日は掃除したり、洗濯したりします。', furi:'にちようび は そうじしたり、せんたくしたり します。', roma:'Nichiyoubi wa souji shitari, sentaku shitari shimasu.', id:'Hari Minggu saya bersih-bersih, mencuci baju, dan lain-lain.' }
+        ]
+      },
+      {
+        id:'g19', title:'A より B のほうが (Perbandingan)', level:'Perbandingan',
+        formula:'[A] より [B] のほうが [Kata Sifat] です',
+        desc:'Membandingkan dua hal: "Dibandingkan A, B lebih ...".',
+        examples:[
+          { jp:'バスより電車のほうが速いです。', furi:'バス より でんしゃ のほうが はやいです。', roma:'Basu yori densha no hou ga hayai desu.', id:'Dibandingkan bus, kereta lebih cepat.' }
+        ]
+      },
+      {
+        id:'g20', title:'～つもりです (Berencana)', level:'Pola Kalimat',
+        formula:'[Kata Kerja bentuk Kamus / ない] + つもりです',
+        desc:'Menyatakan niat atau rencana yang sudah dipikirkan pembicara ("Berencana untuk ...").',
+        examples:[
+          { jp:'来年、日本へ留学するつもりです。', furi:'らいねん、にほん へ りゅうがくする つもりです。', roma:'Rainen, Nihon e ryuugaku suru tsumori desu.', id:'Tahun depan saya berencana studi ke Jepang.' }
+        ]
+      }
+    ];
+
+    // --- QUIZ / SIMULASI JLPT N5 DATA (30 Soal) ---
+    const QUIZ_DATA = [
+      // Moji-Goi (15 Soal)
+      { type:'mojigoi', q:'Cara baca Kanji yang digarisbawahi: 毎日「学校」へ行きます。', opts:['がっこう','がくこう','かっこう','がこ'], ans:0, exp:'学校 dibaca がっこう (gakkou) yang berarti sekolah.' },
+      { type:'mojigoi', q:'Cara baca Kanji: 今日は「天気」がいいですね。', opts:['でんき','てんき','げんき','けんき'], ans:1, exp:'天気 dibaca てんき (tenki) yang berarti cuaca. でんき (電気) = listrik.' },
+      { type:'mojigoi', q:'Cara baca Kanji: 「千円」を貸してください。', opts:['ひゃくえん','まんえん','せんえん','じゅうえん'], ans:2, exp:'千 = sen (ribu), 円 = en (yen). Jadi 千円 = せんえん (1.000 yen).' },
+      { type:'mojigoi', q:'Cara baca Kanji: 私は「水曜日」にテストがあります。', opts:['かようび','もくようび','きんようび','すいようび'], ans:3, exp:'水曜日 dibaca すいようび (suiyoubi) = hari Rabu.' },
+      { type:'mojigoi', q:'Cara baca Kanji: 「友達」と映画を見ました。', opts:['ともだち','とだち','ゆうだち','どもだち'], ans:0, exp:'友達 dibaca ともだち (tomodachi) yang berarti teman.' },
+      { type:'mojigoi', q:'Pilih Kanji yang tepat untuk「たべます」:', opts:['飲みます','食べます','見ます','聞きます'], ans:1, exp:'食べます (tabemasu) = makan. 飲みます = minum.' },
+      { type:'mojigoi', q:'Pilih Kanji yang tepat untuk「よみます」:', opts:['書きます','話します','読みます','買います'], ans:2, exp:'読みます (yomimasu) = membaca.' },
+      { type:'mojigoi', q:'Arti dari kata「図書館 (としょかん)」adalah...', opts:['Rumah sakit','Stasiun','Bank','Perpustakaan'], ans:3, exp:'図書館 (toshokan) berarti perpustakaan.' },
+      { type:'mojigoi', q:'Lawan kata dari「新しい (あたらしい)」adalah...', opts:['古い (ふるい)','安い (やすい)','高い (たかい)','小さい (ちいさい)'], ans:0, exp:'新しい (baru) berlawanan dengan 古い (lama/tua untuk benda).' },
+      { type:'mojigoi', q:'Lawan kata dari「高い (たかい / mahal)」adalah...', opts:['重い','安い','近い','長い'], ans:1, exp:'安い (yasui) berarti murah, lawan kata dari 高い (mahal).' },
+      { type:'mojigoi', q:'Lengkapi kalimat: 毎朝、六時に（　　）。', opts:['寝ます','帰ります','起きます','飲みます'], ans:2, exp:'毎朝 (setiap pagi) jam 6 → 起きます (bangun tidur).' },
+      { type:'mojigoi', q:'Lengkapi kalimat: 雨が降っていますから、（　　）を持って行きます。', opts:['くつ','ぼうし','かばん','かさ'], ans:3, exp:'かさ (傘) berarti payung, cocok saat hujan (雨).' },
+      { type:'mojigoi', q:'Cara baca Kanji: 「午前」九時に会いましょう。', opts:['ごぜん','ごご','ごまえ','ごあと'], ans:0, exp:'午前 dibaca ごぜん (gozen) = pagi/AM. 午後 (gogo) = PM.' },
+      { type:'mojigoi', q:'Cara baca Kanji: 「手紙」を書きました。', opts:['てかみ','てがみ','しゅがみ','てじ'], ans:1, exp:'手紙 dibaca てがみ (tegami) yang berarti surat.' },
+      { type:'mojigoi', q:'Arti dari「静か (しずか)」adalah...', opts:['Ramai','Kotor','Tenang / Sepi','Sibuk'], ans:2, exp:'静か (shizuka) adalah kata sifat-na yang berarti tenang/sepi.' },
+
+      // Bunpou (15 Soal)
+      { type:'bunpou', q:'私は毎日バス（　　）会社へ行きます。', opts:['に','で','を','が'], ans:1, exp:'Partikel で digunakan untuk menyatakan alat transportasi (naik bus).' },
+      { type:'bunpou', q:'図書館（　　）日本語を勉強しました。', opts:['へ','に','で','を'], ans:2, exp:'Partikel で menandai tempat terjadinya suatu aktivitas (belajar di perpustakaan).' },
+      { type:'bunpou', q:'明日、七時（　　）起きます。', opts:['に','で','を','は'], ans:0, exp:'Partikel に digunakan untuk menandai waktu yang spesifik (jam 7).' },
+      { type:'bunpou', q:'私はコーヒー（　　）好きです。', opts:['を','に','で','が'], ans:3, exp:'Kata sifat 好き (suka) selalu menggunakan partikel が.' },
+      { type:'bunpou', q:'すみません、ここに座って（　　）いいですか。', opts:['は','も','が','を'], ans:1, exp:'Pola ～てもいいですか digunakan untuk meminta izin ("Bolehkah...?").' },
+      { type:'bunpou', q:'ここで写真を（　　）はいけません。', opts:['撮る','撮って','撮った','撮らない'], ans:1, exp:'Pola larangan adalah [Bentuk-て] + はいけません → 撮ってはいけません.' },
+      { type:'bunpou', q:'寝る（　　）、歯を磨きます。', opts:['あとで','まえに','ながら','から'], ans:1, exp:'Pola [V-kamus] + まえに berarti "sebelum melakukan..." (sebelum tidur, gosok gigi).' },
+      { type:'bunpou', q:'私はすしを食べたこと（　　）あります。', opts:['を','に','が','は'], ans:2, exp:'Pola pengalaman adalah ～たことがあります (pernah...).' },
+      { type:'bunpou', q:'熱がありますから、早く寝た（　　）いいです。', opts:['ほうが','ことが','つもりが','まえに'], ans:0, exp:'Pola saran: [V-た] + ほうがいいです (sebaiknya cepat tidur).' },
+      { type:'bunpou', q:'バス（　　）電車のほうが速いです。', opts:['から','まで','より','ほど'], ans:2, exp:'Pola perbandingan: A より B のほうが (dibandingkan A, B lebih...).' },
+      { type:'bunpou', q:'日曜日、映画を見（　　）買い物し（　　）します。', opts:['て / て','たり / たり','ながら / ながら','から / から'], ans:1, exp:'Pola ～たり～たりします menyebutkan contoh beberapa aktivitas.' },
+      { type:'bunpou', q:'日本語を話すこと（　　）できます。', opts:['を','に','で','が'], ans:3, exp:'Pola kemampuan: [V-kamus] + ことができます.' },
+      { type:'bunpou', q:'頭が痛いです（　　）、今日は休みます。', opts:['から','けど','より','まで'], ans:0, exp:'から menyatakan alasan/sebab ("Karena sakit kepala, hari ini libur").' },
+      { type:'bunpou', q:'ここに名前を（　　）ください。', opts:['書く','書いて','書いた','書かない'], ans:1, exp:'Pola permintaan sopan: [Bentuk-て] + ください → 書いてください.' },
+      { type:'bunpou', q:'私は日本へ（　　）たいです。', opts:['行く','行って','行き','行った'], ans:2, exp:'Pola keinginan ～たい menempel pada bentuk-ます tanpa ます (行きます → 行きたい).' }
+    ];
+
+    // =========================================================================
+    // 2. STATE & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'n5go_jlpt_progress_v1';
+
+    const DEFAULT_STATE = {
+      darkMode: false,
+      showReading: true,
+      streak: 1,
+      lastStudyDate: new Date().toISOString().slice(0, 10),
+      masteredKana: [],     // array of kana chars
+      masteredKanji: [],    // array of kanji ids
+      masteredVocab: [],    // array of vocab ids
+      masteredGrammar: [],  // array of grammar ids
+      quizHistory: []       // [{ date, mode, score, total, passed }]
+    };
+
+    let state = loadState();
+    let currentTab = 'dashboard';
+
+    // Transient UI states
+    let kanaMode = 'hiragana'; // 'hiragana' | 'katakana'
+    let kanaDakuten = false;
+    let kanaSubView = 'chart'; // 'chart' | 'drill'
+    let selectedKana = HIRAGANA_BASIC[0];
+    let kanaDrill = { score: 0, total: 0, current: null, options: [], answered: false, chosen: null };
+
+    let kanjiSearch = '';
+    let kanjiCat = 'Semua';
+    let kanjiFilter = 'Semua'; // 'Semua' | 'Belum Hafal' | 'Sudah Hafal'
+
+    let vocabView = 'list'; // 'list' | 'flashcard'
+    let vocabSearch = '';
+    let vocabCat = 'Semua';
+    let flashcardIndex = 0;
+    let flashcardFlipped = false;
+    let flashcardDeck = [];
+
+    let quizState = {
+      active: false,
+      finished: false,
+      mode: 'campuran',
+      questions: [],
+      currentIndex: 0,
+      answers: [],
+      timerSec: 0,
+      timerInterval: null
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...DEFAULT_STATE };
+        const parsed = JSON.parse(raw);
+        const merged = { ...DEFAULT_STATE, ...parsed };
+
+        // Update daily streak
+        const today = new Date().toISOString().slice(0, 10);
+        if (merged.lastStudyDate !== today) {
+          const prev = new Date(merged.lastStudyDate);
+          const curr = new Date(today);
+          const diffDays = Math.round((curr - prev) / (1000 * 60 * 60 * 24));
+          if (diffDays === 1) {
+            merged.streak += 1;
+          } else if (diffDays > 1) {
+            merged.streak = 1;
+          }
+          merged.lastStudyDate = today;
+        }
+        return merged;
+      } catch (e) {
+        return { ...DEFAULT_STATE };
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    // =========================================================================
+    // 3. UTILITIES (AUDIO TTS, TOAST, DARK MODE, READING TOGGLE)
+    // =========================================================================
+    function speakJP(text) {
+      if (!text) return;
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'ja-JP';
+          utter.rate = 0.92;
+          const voices = window.speechSynthesis.getVoices();
+          const jpVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ja'));
+          if (jpVoice) utter.voice = jpVoice;
+          window.speechSynthesis.speak(utter);
+        } else {
+          showToast('Browser tidak mendukung audio TTS');
+        }
+      } catch (e) {
+        showToast('Gagal memutar audio');
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('translate-y-20', 'opacity-0');
+      }, 2200);
+    }
+
+    function applyTheme() {
+      if (state.darkMode) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    function toggleDarkMode() {
+      state.darkMode = !state.darkMode;
+      applyTheme();
+      saveState();
+    }
+
+    function updateReadingButton() {
+      const btn = document.getElementById('btn-toggle-reading');
+      const label = document.getElementById('reading-label');
+      if (state.showReading) {
+        btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-vermilion-600/30 bg-vermilion-50 text-vermilion-700 dark:bg-vermilion-600/20 dark:text-vermilion-300 transition-all';
+        label.textContent = 'Furigana: ON';
+      } else {
+        btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all';
+        label.textContent = 'Furigana: OFF';
+      }
+    }
+
+    function toggleReadingGuide() {
+      state.showReading = !state.showReading;
+      saveState();
+      updateReadingButton();
+      renderCurrentTab();
+    }
+
+    function openResetModal() {
+      const m = document.getElementById('reset-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const m = document.getElementById('reset-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function confirmResetProgress() {
+      state = { ...DEFAULT_STATE, darkMode: state.darkMode, showReading: state.showReading };
+      saveState();
+      closeResetModal();
+      showToast('Semua progres berhasil direset');
+      renderNavigation();
+      renderCurrentTab();
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION
+    // =========================================================================
+    const NAV_ITEMS = [
+      { id:'dashboard', label:'Beranda', short:'Beranda', icon:'<path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>' },
+      { id:'kana', label:'Kana (あ/ア)', short:'Kana', icon:'<path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/>' },
+      { id:'kanji', label:'Kanji N5', short:'Kanji', icon:'<path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>' },
+      { id:'vocab', label:'Kosakata & Kartu', short:'Kosakata', icon:'<path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>' },
+      { id:'grammar', label:'Tata Bahasa', short:'Bunpou', icon:'<path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>' },
+      { id:'quiz', label:'Simulasi Ujian', short:'Simulasi', icon:'<path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>' }
+    ];
+
+    function switchTab(tabId) {
+      if (quizState.active && quizState.timerInterval) {
+        clearInterval(quizState.timerInterval);
+        quizState.active = false;
+      }
+      currentTab = tabId;
+      renderNavigation();
+      renderCurrentTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderNavigation() {
+      const desktopNav = document.getElementById('desktop-nav');
+      const mobileNav = document.getElementById('mobile-nav');
+      document.getElementById('sidebar-streak').textContent = `${state.streak} Hari`;
+
+      const activeItem = NAV_ITEMS.find(i => i.id === currentTab);
+      if (activeItem) document.getElementById('header-title').textContent = activeItem.label;
+
+      desktopNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = item.id === currentTab;
+        return `
+          <button onclick="switchTab('${item.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+            active
+              ? 'bg-vermilion-600 text-white shadow-sm'
+              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+          }">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${item.icon}</svg>
+            <span>${item.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      mobileNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = item.id === currentTab;
+        return `
+          <button onclick="switchTab('${item.id}')" class="flex flex-col items-center justify-center flex-1 py-1.5 rounded-lg transition-colors ${
+            active ? 'text-vermilion-600 dark:text-vermilion-400' : 'text-slate-500 dark:text-slate-400'
+          }">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="${active ? '2.4' : '1.8'}" viewBox="0 0 24 24">${item.icon}</svg>
+            <span class="text-[10px] font-semibold mt-0.5">${item.short}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderCurrentTab() {
+      const container = document.getElementById('app-content');
+      if (currentTab === 'dashboard') renderDashboard(container);
+      else if (currentTab === 'kana') renderKana(container);
+      else if (currentTab === 'kanji') renderKanji(container);
+      else if (currentTab === 'vocab') renderVocab(container);
+      else if (currentTab === 'grammar') renderGrammar(container);
+      else if (currentTab === 'quiz') renderQuiz(container);
+    }
+
+    // =========================================================================
+    // 5. MODULE 1: DASHBOARD (BERANDA)
+    // =========================================================================
+    function getProgressStats() {
+      const totalKana = 92; // 46 hiragana + 46 katakana basic
+      const kanaPct = Math.min(100, Math.round((state.masteredKana.length / totalKana) * 100));
+      const kanjiPct = Math.round((state.masteredKanji.length / KANJI_DATA.length) * 100);
+      const vocabPct = Math.round((state.masteredVocab.length / VOCAB_DATA.length) * 100);
+      const grammarPct = Math.round((state.masteredGrammar.length / GRAMMAR_DATA.length) * 100);
+      const bestQuiz = state.quizHistory.length
+        ? Math.max(...state.quizHistory.map(q => Math.round((q.score / q.total) * 100)))
+        : 0;
+      const overall = Math.round((kanaPct + kanjiPct + vocabPct + grammarPct + bestQuiz) / 5);
+      return { kanaPct, kanjiPct, vocabPct, grammarPct, bestQuiz, overall };
+    }
+
+    function renderDashboard(el) {
+      const stats = getProgressStats();
+
+      el.innerHTML = `
+        <div class="space-y-6">
+          <!-- Hero Readiness Banner -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div class="space-y-2 max-w-xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-vermilion-50 dark:bg-vermilion-600/20 text-vermilion-700 dark:text-vermilion-300 text-xs font-bold">
+                  <span class="font-jp">日本語能力試験 N5</span>
+                  <span>•</span>
+                  <span>🔥 Streak ${state.streak} Hari</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Siap Lulus New JLPT N5!</h2>
+                <p class="text-sm text-slate-600 dark:text-slate-400">Pelajari Kana, Kanji inti, Kosakata, Tata Bahasa, dan latih kemampuanmu dengan simulasi ujian standar JLPT.</p>
+              </div>
+              <div class="w-full lg:w-72 bg-slate-50 dark:bg-slate-800/70 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-700/80">
+                <div class="flex items-end justify-between mb-2">
+                  <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Kesiapan N5 Keseluruhan</span>
+                  <span class="text-2xl font-extrabold text-vermilion-600 dark:text-vermilion-400">${stats.overall}%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                  <div class="h-full bg-vermilion-600 rounded-full transition-all duration-500" style="width:${stats.overall}%"></div>
+                </div>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">Target kelulusan resmi: 80 / 180 poin.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            ${[
+              { title:'Kana', val:`${state.masteredKana.length}/92`, pct:stats.kanaPct, tab:'kana', color:'bg-vermilion-600' },
+              { title:'Kanji N5', val:`${state.masteredKanji.length}/${KANJI_DATA.length}`, pct:stats.kanjiPct, tab:'kanji', color:'bg-indigo-600' },
+              { title:'Kosakata', val:`${state.masteredVocab.length}/${VOCAB_DATA.length}`, pct:stats.vocabPct, tab:'vocab', color:'bg-emerald-600' },
+              { title:'Tata Bahasa', val:`${state.masteredGrammar.length}/${GRAMMAR_DATA.length}`, pct:stats.grammarPct, tab:'grammar', color:'bg-amber-500' },
+              { title:'Skor Simulasi', val:`${stats.bestQuiz}%`, pct:stats.bestQuiz, tab:'quiz', color:'bg-rose-600' }
+            ].map(card => `
+              <button onclick="switchTab('${card.tab}')" class="text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-vermilion-600/50 dark:hover:border-vermilion-500/50 rounded-2xl p-4 transition-all shadow-sm hover:shadow">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${card.title}</span>
+                  <span class="text-xs font-bold">${card.pct}%</span>
+                </div>
+                <p class="text-lg font-extrabold mb-3">${card.val}</p>
+                <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full ${card.color} rounded-full" style="width:${card.pct}%"></div>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Lanjut Belajar Action Cards -->
+          <div>
+            <h3 class="text-base font-bold mb-3">Lanjut Belajar</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div onclick="switchTab('kanji')" class="cursor-pointer group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 hover:border-indigo-500 transition-all">
+                <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-jp font-bold text-xl mb-3">漢</div>
+                <h4 class="font-bold group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">Hafalkan Kanji N5</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Pelajari 48 kanji dasar lengkap dengan Onyomi, Kunyomi, dan audio pelafalan.</p>
+              </div>
+              <div onclick="vocabView='flashcard'; switchTab('vocab')" class="cursor-pointer group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 hover:border-vermilion-500 transition-all">
+                <div class="w-10 h-10 rounded-xl bg-vermilion-50 dark:bg-vermilion-600/20 text-vermilion-600 flex items-center justify-center font-jp font-bold text-xl mb-3">語</div>
+                <h4 class="font-bold group-hover:text-vermilion-600 transition-colors">Flashcard Kosakata</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Latih daya ingat kosakata N5 dengan kartu balik 3D interaktif.</p>
+              </div>
+              <div onclick="switchTab('quiz')" class="cursor-pointer group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 hover:border-emerald-500 transition-all">
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-jp font-bold text-xl mb-3">試</div>
+                <h4 class="font-bold group-hover:text-emerald-600 transition-colors">Simulasi Ujian N5</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Uji kesiapanmu dengan soal Moji-Goi, Bunpou, atau Mini Mock Test berwaktu.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- New JLPT N5 Exam Structure Info -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
+            <h3 class="text-base font-bold mb-4 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-vermilion-600"></span>
+              Struktur Ujian Resmi New JLPT N5
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+                <p class="text-xs font-bold text-vermilion-600 dark:text-vermilion-400 uppercase tracking-wider">Sesi 1 • 20 Menit</p>
+                <p class="font-bold mt-1">Moji-Goi (文字・語彙)</p>
+                <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Pengetahuan huruf Hiragana, Katakana, Kanji dasar (~100 karakter), dan kosakata (~800 kata).</p>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+                <p class="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">Sesi 2 • 40 Menit</p>
+                <p class="font-bold mt-1">Bunpou & Dokkai (文法・読解)</p>
+                <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Tata bahasa dasar, susunan kalimat, dan pemahaman bacaan pendek. (Gabungan Sesi 1 & 2: min 38/120).</p>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+                <p class="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Sesi 3 • 30 Menit</p>
+                <p class="font-bold mt-1">Choukai (聴解)</p>
+                <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Pemahaman mendengarkan percakapan sehari-hari yang lambat dan jelas (min 19/60). Total lulus: <strong>80/180</strong>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. MODULE 2: KANA (HIRAGANA & KATAKANA + DRILL)
+    // =========================================================================
+    function getActiveKanaList() {
+      if (kanaMode === 'hiragana') return kanaDakuten ? HIRAGANA_DAKUTEN : HIRAGANA_BASIC;
+      return kanaDakuten ? KATAKANA_DAKUTEN : KATAKANA_BASIC;
+    }
+
+    function selectKanaChar(char) {
+      const list = getActiveKanaList();
+      const found = list.find(x => x.c === char);
+      if (!found) return;
+      selectedKana = found;
+      speakJP(found.c);
+      renderCurrentTab();
+    }
+
+    function toggleMasterKana(char) {
+      const idx = state.masteredKana.indexOf(char);
+      if (idx > -1) state.masteredKana.splice(idx, 1);
+      else state.masteredKana.push(char);
+      saveState();
+      renderCurrentTab();
+    }
+
+    function startKanaDrill() {
+      kanaSubView = 'drill';
+      kanaDrill.score = 0;
+      kanaDrill.total = 0;
+      nextKanaDrillQuestion();
+    }
+
+    function nextKanaDrillQuestion() {
+      const pool = getActiveKanaList().filter(x => x.c !== '');
+      const target = pool[Math.floor(Math.random() * pool.length)];
+      const opts = [target];
+      while (opts.length < 4) {
+        const rand = pool[Math.floor(Math.random() * pool.length)];
+        if (!opts.some(o => o.r === rand.r)) opts.push(rand);
+      }
+      opts.sort(() => Math.random() - 0.5);
+      kanaDrill.current = target;
+      kanaDrill.options = opts;
+      kanaDrill.answered = false;
+      kanaDrill.chosen = null;
+      renderCurrentTab();
+    }
+
+    function answerKanaDrill(romaji) {
+      if (kanaDrill.answered) return;
+      kanaDrill.answered = true;
+      kanaDrill.chosen = romaji;
+      kanaDrill.total += 1;
+      if (romaji === kanaDrill.current.r) {
+        kanaDrill.score += 1;
+        speakJP(kanaDrill.current.c);
+      }
+      renderCurrentTab();
+    }
+
+    function renderKana(el) {
+      const list = getActiveKanaList();
+      const isMastered = selectedKana && state.masteredKana.includes(selectedKana.c);
+
+      el.innerHTML = `
+        <div class="space-y-5">
+          <!-- Controls Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+            <div class="flex items-center gap-2">
+              <button onclick="kanaMode='hiragana'; selectedKana=getActiveKanaList()[0]; renderCurrentTab()" class="px-4 py-2 rounded-xl text-sm font-bold transition-all ${kanaMode==='hiragana' ? 'bg-vermilion-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">Hiragana (あ)</button>
+              <button onclick="kanaMode='katakana'; selectedKana=getActiveKanaList()[0]; renderCurrentTab()" class="px-4 py-2 rounded-xl text-sm font-bold transition-all ${kanaMode==='katakana' ? 'bg-vermilion-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">Katakana (ア)</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="kanaDakuten=!kanaDakuten; selectedKana=getActiveKanaList()[0]; renderCurrentTab()" class="px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all ${kanaDakuten ? 'border-indigo-600 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300' : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">
+                ${kanaDakuten ? 'Mode: Dakuten (が/ぱ)' : 'Mode: Dasar (あ-ん)'}
+              </button>
+              <button onclick="${kanaSubView==='chart' ? 'startKanaDrill()' : "kanaSubView='chart'; renderCurrentTab()"}" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 transition-opacity">
+                ${kanaSubView==='chart' ? '⚡ Latihan Cepat' : '← Kembali ke Tabel'}
+              </button>
+            </div>
+          </div>
+
+          ${kanaSubView === 'chart' ? `
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <!-- Gojuon Grid -->
+              <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6">
+                <div class="grid grid-cols-5 gap-2 sm:gap-3">
+                  ${list.map(item => {
+                    if (!item.c) return `<div></div>`;
+                    const active = selectedKana && selectedKana.c === item.c;
+                    const done = state.masteredKana.includes(item.c);
+                    return `
+                      <button onclick="selectKanaChar('${item.c}')" class="relative flex flex-col items-center justify-center py-3 rounded-xl border transition-all ${
+                        active
+                          ? 'border-vermilion-600 bg-vermilion-50 dark:bg-vermilion-600/20 ring-2 ring-vermilion-600/20'
+                          : done
+                            ? 'border-emerald-500/40 bg-emerald-50/50 dark:bg-emerald-950/30 hover:border-emerald-500'
+                            : 'border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600'
+                      }">
+                        ${done ? '<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500"></span>' : ''}
+                        <span class="font-jp text-2xl sm:text-3xl font-bold leading-none">${item.c}</span>
+                        ${state.showReading ? `<span class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1.5">${item.r}</span>` : ''}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <!-- Selected Kana Inspector -->
+              <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 h-fit sticky top-20">
+                <div class="text-center">
+                  <div class="w-28 h-28 mx-auto rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center font-jp text-6xl font-bold text-vermilion-600 dark:text-vermilion-400">
+                    ${selectedKana.c}
+                  </div>
+                  <div class="mt-4 flex items-center justify-center gap-3">
+                    <span class="text-2xl font-extrabold uppercase tracking-wide">${selectedKana.r}</span>
+                    <button onclick="speakJP('${selectedKana.c}')" class="p-2 rounded-full bg-vermilion-50 dark:bg-vermilion-600/20 text-vermilion-600 hover:bg-vermilion-100 transition-colors" title="Putar Audio">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                    </button>
+                  </div>
+                  <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">Jumlah Goresan: ${selectedKana.s} coretan</p>
+                </div>
+
+                <div class="mt-5 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+                  <p class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Tips Mengingat</p>
+                  <p class="text-sm text-slate-700 dark:text-slate-300">${selectedKana.tip}</p>
+                </div>
+
+                <button onclick="toggleMasterKana('${selectedKana.c}')" class="mt-5 w-full py-2.5 rounded-xl text-sm font-bold transition-all ${
+                  isMastered
+                    ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                    : 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90'
+                }">
+                  ${isMastered ? '✓ Sudah Hafal' : 'Tandai Sudah Hafal'}
+                </button>
+              </div>
+            </div>
+          ` : `
+            <!-- Quick Kana Recognition Drill -->
+            <div class="max-w-md mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 text-center shadow-sm">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400 mb-6">
+                <span>Latihan ${kanaMode === 'hiragana' ? 'Hiragana' : 'Katakana'}</span>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">Skor: ${kanaDrill.score}/${kanaDrill.total}</span>
+              </div>
+
+              <div class="w-32 h-32 mx-auto rounded-3xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center font-jp text-7xl font-bold mb-6">
+                ${kanaDrill.current.c}
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                ${kanaDrill.options.map(opt => {
+                  let cls = 'border-slate-200 dark:border-slate-700 hover:border-vermilion-500';
+                  if (kanaDrill.answered) {
+                    if (opt.r === kanaDrill.current.r) cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300';
+                    else if (opt.r === kanaDrill.chosen) cls = 'border-vermilion-600 bg-vermilion-50 dark:bg-vermilion-950/50 text-vermilion-700 dark:text-vermilion-300';
+                  }
+                  return `
+                    <button onclick="answerKanaDrill('${opt.r}')" ${kanaDrill.answered ? 'disabled' : ''} class="py-3.5 rounded-xl border-2 text-lg font-extrabold uppercase transition-all ${cls}">
+                      ${opt.r}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              ${kanaDrill.answered ? `
+                <button onclick="nextKanaDrillQuestion()" class="mt-6 w-full py-3 rounded-xl bg-vermilion-600 hover:bg-vermilion-700 text-white font-bold text-sm transition-colors">
+                  Soal Berikutnya →
+                </button>
+              ` : ''}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. MODULE 3: KANJI N5
+    // =========================================================================
+    function openKanjiModal(id) {
+      const k = KANJI_DATA.find(x => x.id === id);
+      if (!k) return;
+      const done = state.masteredKanji.includes(k.id);
+
+      document.getElementById('kanji-modal-body').innerHTML = `
+        <div class="flex items-start justify-between mb-4">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300">${k.cat} • ${k.strokes} Goresan</span>
+          <button onclick="closeKanjiModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-6 mb-6">
+          <div class="w-24 h-24 shrink-0 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center font-jp text-6xl font-bold text-vermilion-600 dark:text-vermilion-400">
+            ${k.char}
+          </div>
+          <div class="space-y-1.5">
+            <h3 class="text-2xl font-extrabold">${k.mean}</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400"><strong class="text-slate-900 dark:text-slate-200">Onyomi:</strong> <span class="font-jp">${k.on}</span></p>
+            <p class="text-xs text-slate-600 dark:text-slate-400"><strong class="text-slate-900 dark:text-slate-200">Kunyomi:</strong> <span class="font-jp">${k.kun}</span></p>
+          </div>
+        </div>
+
+        <div class="space-y-2 mb-6">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Contoh Kosakata</p>
+          ${k.ex.map(e => `
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+              <div>
+                <p class="font-jp font-bold text-base">${e.w} <span class="text-xs font-normal text-slate-500 dark:text-slate-400 ml-1">(${e.r})</span></p>
+                <p class="text-xs text-slate-600 dark:text-slate-300">${e.m}</p>
+              </div>
+              <button onclick="speakJP('${e.r}')" class="p-2 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-vermilion-600 dark:text-vermilion-400 hover:scale-105 transition-transform" title="Putar Audio">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+              </button>
+            </div>
+          `).join('')}
+        </div>
+
+        <button onclick="toggleMasterKanji('${k.id}')" class="w-full py-3 rounded-xl font-bold text-sm transition-all ${
+          done ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-vermilion-600 hover:bg-vermilion-700 text-white'
+        }">
+          ${done ? '✓ Sudah Hafal (Klik untuk batal)' : 'Tandai Sudah Hafal'}
+        </button>
+      `;
+
+      const modal = document.getElementById('kanji-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeKanjiModal() {
+      const modal = document.getElementById('kanji-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function toggleMasterKanji(id) {
+      const idx = state.masteredKanji.indexOf(id);
+      if (idx > -1) state.masteredKanji.splice(idx, 1);
+      else state.masteredKanji.push(id);
+      saveState();
+      openKanjiModal(id);
+      renderCurrentTab();
+    }
+
+    function renderKanji(el) {
+      const categories = ['Semua', ...new Set(KANJI_DATA.map(k => k.cat))];
+      const filtered = KANJI_DATA.filter(k => {
+        const matchCat = kanjiCat === 'Semua' || k.cat === kanjiCat;
+        const isDone = state.masteredKanji.includes(k.id);
+        const matchStatus = kanjiFilter === 'Semua' || (kanjiFilter === 'Sudah Hafal' && isDone) || (kanjiFilter === 'Belum Hafal' && !isDone);
+        const q = kanjiSearch.toLowerCase();
+        const matchSearch = !q || k.char.includes(q) || k.mean.toLowerCase().includes(q) || k.on.toLowerCase().includes(q) || k.kun.toLowerCase().includes(q);
+        return matchCat && matchStatus && matchSearch;
+      });
+
+      el.innerHTML = `
+        <div class="space-y-5">
+          <!-- Search & Filter Bar -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3">
+            <div class="flex flex-col sm:flex-row gap-3">
+              <input type="text" value="${kanjiSearch}" oninput="kanjiSearch=this.value; renderCurrentTab()" placeholder="Cari Kanji, arti (mis: air, makan)..."
+                class="flex-1 px-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-vermilion-600/40" />
+              <div class="flex gap-1.5">
+                ${['Semua', 'Belum Hafal', 'Sudah Hafal'].map(st => `
+                  <button onclick="kanjiFilter='${st}'; renderCurrentTab()" class="px-3 py-2 rounded-xl text-xs font-bold transition-all ${kanjiFilter===st ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${st}</button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${categories.map(c => `
+                <button onclick="kanjiCat='${c}'; renderCurrentTab()" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${kanjiCat===c ? 'bg-vermilion-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'}">${c}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Kanji Grid -->
+          ${filtered.length === 0 ? `
+            <div class="text-center py-12 text-slate-500 dark:text-slate-400 text-sm">Tidak ada Kanji yang cocok dengan filter.</div>
+          ` : `
+            <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3">
+              ${filtered.map(k => {
+                const done = state.masteredKanji.includes(k.id);
+                return `
+                  <button onclick="openKanjiModal('${k.id}')" class="relative group bg-white dark:bg-slate-900 border ${done ? 'border-emerald-500/50 bg-emerald-50/30 dark:bg-emerald-950/20' : 'border-slate-200 dark:border-slate-800'} hover:border-vermilion-600 rounded-2xl p-4 flex flex-col items-center text-center transition-all shadow-sm hover:shadow">
+                    ${done ? '<span class="absolute top-2.5 right-2.5 w-2.5 h-2.5 rounded-full bg-emerald-500" title="Sudah Hafal"></span>' : ''}
+                    <span class="font-jp text-4xl font-bold group-hover:text-vermilion-600 transition-colors">${k.char}</span>
+                    <span class="text-xs font-bold mt-2 line-clamp-1">${k.mean}</span>
+                    ${state.showReading ? `<span class="font-jp text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">${k.on}</span>` : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. MODULE 4: KOSAKATA (GOI) & 3D FLASHCARD
+    // =========================================================================
+    function toggleMasterVocab(id) {
+      const idx = state.masteredVocab.indexOf(id);
+      if (idx > -1) state.masteredVocab.splice(idx, 1);
+      else state.masteredVocab.push(id);
+      saveState();
+      renderCurrentTab();
+    }
+
+    function getFilteredVocab() {
+      const q = vocabSearch.toLowerCase();
+      return VOCAB_DATA.filter(v => {
+        const matchCat = vocabCat === 'Semua' || v.cat === vocabCat;
+        const matchQ = !q || v.jp.includes(q) || v.furi.includes(q) || v.roma.toLowerCase().includes(q) || v.mean.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+    }
+
+    function handleFlashcardAction(mastered) {
+      const deck = getFilteredVocab();
+      if (!deck.length) return;
+      const card = deck[flashcardIndex % deck.length];
+      if (mastered && !state.masteredVocab.includes(card.id)) {
+        state.masteredVocab.push(card.id);
+        saveState();
+        showToast('Ditandai Sudah Hafal!');
+      } else if (!mastered) {
+        const idx = state.masteredVocab.indexOf(card.id);
+        if (idx > -1) {
+          state.masteredVocab.splice(idx, 1);
+          saveState();
+        }
+      }
+      flashcardFlipped = false;
+      flashcardIndex = (flashcardIndex + 1) % deck.length;
+      renderCurrentTab();
+    }
+
+    function renderVocab(el) {
+      const categories = ['Semua', ...new Set(VOCAB_DATA.map(v => v.cat))];
+      const filtered = getFilteredVocab();
+
+      el.innerHTML = `
+        <div class="space-y-5">
+          <!-- Mode Switcher & Filter -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex gap-2">
+                <button onclick="vocabView='list'; renderCurrentTab()" class="px-4 py-2 rounded-xl text-xs font-bold transition-all ${vocabView==='list' ? 'bg-vermilion-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">Daftar Kosakata (${filtered.length})</button>
+                <button onclick="vocabView='flashcard'; flashcardIndex=0; flashcardFlipped=false; renderCurrentTab()" class="px-4 py-2 rounded-xl text-xs font-bold transition-all ${vocabView==='flashcard' ? 'bg-vermilion-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">🃏 Mode Flashcard 3D</button>
+              </div>
+              <input type="text" value="${vocabSearch}" oninput="vocabSearch=this.value; flashcardIndex=0; renderCurrentTab()" placeholder="Cari kosakata..."
+                class="sm:w-64 px-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-vermilion-600/40" />
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${categories.map(c => `
+                <button onclick="vocabCat='${c}'; flashcardIndex=0; flashcardFlipped=false; renderCurrentTab()" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${vocabCat===c ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'}">${c}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          ${filtered.length === 0 ? `
+            <div class="text-center py-12 text-slate-500 text-sm">Kosakata tidak ditemukan.</div>
+          ` : vocabView === 'list' ? `
+            <!-- List View -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${filtered.map(v => {
+                const done = state.masteredVocab.includes(v.id);
+                return `
+                  <div class="bg-white dark:bg-slate-900 border ${done ? 'border-emerald-500/40' : 'border-slate-200 dark:border-slate-800'} rounded-2xl p-4 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="font-jp font-bold text-lg">${v.jp}</span>
+                        ${state.showReading ? `<span class="text-xs text-slate-500 dark:text-slate-400 font-jp">${v.furi} • ${v.roma}</span>` : ''}
+                      </div>
+                      <p class="text-sm font-semibold text-slate-700 dark:text-slate-200 mt-0.5">${v.mean}</p>
+                      <p class="text-xs text-slate-500 dark:text-slate-400 font-jp mt-1 truncate">${v.ex}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button onclick="speakJP('${v.furi}')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:text-vermilion-600 transition-colors" title="Audio">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                      </button>
+                      <button onclick="toggleMasterVocab('${v.id}')" class="p-2 rounded-xl transition-colors ${done ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-emerald-600'}" title="Tandai Hafal">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : (() => {
+            const card = filtered[flashcardIndex % filtered.length];
+            return `
+              <!-- 3D Flip Flashcard Mode -->
+              <div class="max-w-lg mx-auto space-y-5 py-2">
+                <div class="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400">
+                  <span>Kartu ${(flashcardIndex % filtered.length) + 1} dari ${filtered.length}</span>
+                  <span>${card.cat}</span>
+                </div>
+
+                <div class="perspective-1000 h-72 cursor-pointer" onclick="flashcardFlipped=!flashcardFlipped; renderCurrentTab()">
+                  <div class="relative w-full h-full transition-transform duration-500 transform-style-3d ${flashcardFlipped ? 'rotate-y-180' : ''}">
+                    <!-- Front -->
+                    <div class="absolute inset-0 backface-hidden bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-3xl p-8 flex flex-col items-center justify-center text-center shadow-sm">
+                      <span class="text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-4">Klik kartu untuk membalik</span>
+                      <p class="font-jp text-4xl sm:text-5xl font-bold">${card.jp}</p>
+                      ${state.showReading ? `<p class="font-jp text-sm text-slate-500 dark:text-slate-400 mt-3">${card.furi} (${card.roma})</p>` : ''}
+                      <button onclick="event.stopPropagation(); speakJP('${card.furi}')" class="mt-5 px-4 py-2 rounded-full bg-vermilion-50 dark:bg-vermilion-600/20 text-vermilion-600 dark:text-vermilion-400 text-xs font-bold flex items-center gap-1.5 hover:bg-vermilion-100 transition-colors">
+                        🔊 Putar Pelafalan
+                      </button>
+                    </div>
+
+                    <!-- Back -->
+                    <div class="absolute inset-0 backface-hidden rotate-y-180 bg-slate-900 dark:bg-slate-800 text-white rounded-3xl p-8 flex flex-col items-center justify-center text-center shadow-lg">
+                      <span class="text-[11px] font-bold uppercase tracking-widest text-vermilion-400 mb-2">Arti Bahasa Indonesia</span>
+                      <p class="text-2xl sm:text-3xl font-extrabold mb-5">${card.mean}</p>
+                      <div class="w-full p-3.5 rounded-2xl bg-white/10 text-left">
+                        <p class="font-jp text-sm font-medium">${card.ex}</p>
+                        <p class="text-xs text-slate-300 mt-1">${card.exMean}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <button onclick="handleFlashcardAction(false)" class="py-3.5 rounded-2xl border-2 border-slate-200 dark:border-slate-700 font-bold text-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    ↺ Ulangi Lagi
+                  </button>
+                  <button onclick="handleFlashcardAction(true)" class="py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-colors">
+                    ✓ Sudah Hafal
+                  </button>
+                </div>
+              </div>
+            `;
+          })()}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. MODULE 5: TATA BAHASA (BUNPOU)
+    // =========================================================================
+    function toggleMasterGrammar(id) {
+      const idx = state.masteredGrammar.indexOf(id);
+      if (idx > -1) state.masteredGrammar.splice(idx, 1);
+      else state.masteredGrammar.push(id);
+      saveState();
+      renderCurrentTab();
+    }
+
+    function renderGrammar(el) {
+      el.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <p class="text-sm text-slate-600 dark:text-slate-400">20 pola tata bahasa wajib untuk lulus New JLPT N5.</p>
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400">
+              ${state.masteredGrammar.length} / ${GRAMMAR_DATA.length} Dipahami
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4">
+            ${GRAMMAR_DATA.map((g, idx) => {
+              const done = state.masteredGrammar.includes(g.id);
+              return `
+                <div class="bg-white dark:bg-slate-900 border ${done ? 'border-emerald-500/50' : 'border-slate-200 dark:border-slate-800'} rounded-2xl p-5 sm:p-6 shadow-sm">
+                  <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+                    <div>
+                      <span class="text-[11px] font-bold uppercase tracking-wider text-vermilion-600 dark:text-vermilion-400">#${idx+1} • ${g.level}</span>
+                      <h3 class="font-jp text-xl font-extrabold mt-0.5">${g.title}</h3>
+                    </div>
+                    <button onclick="toggleMasterGrammar('${g.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                      done ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                    }">
+                      ${done ? '✓ Sudah Paham' : 'Tandai Paham'}
+                    </button>
+                  </div>
+
+                  <div class="px-3.5 py-2.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/60 dark:border-indigo-800/50 text-xs font-semibold text-indigo-900 dark:text-indigo-200 mb-3 font-jp">
+                    Rumus: ${g.formula}
+                  </div>
+
+                  <p class="text-sm text-slate-600 dark:text-slate-300 mb-4 leading-relaxed">${g.desc}</p>
+
+                  <div class="space-y-2">
+                    ${g.examples.map(ex => `
+                      <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60">
+                        <div>
+                          <p class="font-jp font-bold text-sm sm:text-base">${ex.jp}</p>
+                          ${state.showReading ? `<p class="text-xs text-slate-500 dark:text-slate-400 font-jp mt-0.5">${ex.furi} • ${ex.roma}</p>` : ''}
+                          <p class="text-xs text-slate-700 dark:text-slate-300 mt-1">${ex.id}</p>
+                        </div>
+                        <button onclick="speakJP('${ex.jp}')" class="p-2 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-vermilion-600 dark:text-vermilion-400 shrink-0 hover:scale-105 transition-transform" title="Putar Kalimat">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                        </button>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. MODULE 6: SIMULASI & LATIHAN (QUIZ / MOCK TEST)
+    // =========================================================================
+    function startQuiz(mode) {
+      let pool = [];
+      if (mode === 'mojigoi') pool = QUIZ_DATA.filter(q => q.type === 'mojigoi');
+      else if (mode === 'bunpou') pool = QUIZ_DATA.filter(q => q.type === 'bunpou');
+      else pool = [...QUIZ_DATA];
+
+      pool = pool.sort(() => Math.random() - 0.5).slice(0, mode === 'campuran' ? 20 : 12);
+
+      quizState = {
+        active: true,
+        finished: false,
+        mode,
+        questions: pool,
+        currentIndex: 0,
+        answers: new Array(pool.length).fill(null),
+        timerSec: mode === 'campuran' ? 600 : 360,
+        timerInterval: null
+      };
+
+      quizState.timerInterval = setInterval(() => {
+        quizState.timerSec -= 1;
+        const timerEl = document.getElementById('quiz-timer');
+        if (timerEl) timerEl.textContent = formatTime(quizState.timerSec);
+        if (quizState.timerSec <= 0) {
+          finishQuiz();
+        }
+      }, 1000);
+
+      renderCurrentTab();
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function selectQuizAnswer(optIdx) {
+      quizState.answers[quizState.currentIndex] = optIdx;
+      renderCurrentTab();
+    }
+
+    function finishQuiz() {
+      clearInterval(quizState.timerInterval);
+      quizState.active = false;
+      quizState.finished = true;
+
+      let score = 0;
+      quizState.questions.forEach((q, i) => {
+        if (quizState.answers[i] === q.ans) score++;
+      });
+      const pct = Math.round((score / quizState.questions.length) * 100);
+      const jlptScore = Math.round((score / quizState.questions.length) * 180);
+      const passed = jlptScore >= 80;
+
+      state.quizHistory.unshift({
+        date: new Date().toLocaleDateString('id-ID', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }),
+        mode: quizState.mode === 'mojigoi' ? 'Moji-Goi' : quizState.mode === 'bunpou' ? 'Bunpou' : 'Mini Mock Test',
+        score,
+        total: quizState.questions.length,
+        jlptScore,
+        passed
+      });
+      if (state.quizHistory.length > 10) state.quizHistory.pop();
+      saveState();
+      renderCurrentTab();
+    }
+
+    function renderQuiz(el) {
+      // 1. Active Quiz View
+      if (quizState.active) {
+        const q = quizState.questions[quizState.currentIndex];
+        const chosen = quizState.answers[quizState.currentIndex];
+        const isLast = quizState.currentIndex === quizState.questions.length - 1;
+
+        el.innerHTML = `
+          <div class="max-w-2xl mx-auto space-y-5">
+            <div class="flex items-center justify-between bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-5 py-3.5">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Soal ${quizState.currentIndex + 1} / ${quizState.questions.length}</span>
+              <span id="quiz-timer" class="font-mono text-sm font-extrabold text-vermilion-600 dark:text-vermilion-400">⏱ ${formatTime(quizState.timerSec)}</span>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm">
+              <span class="inline-block px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-bold uppercase text-slate-600 dark:text-slate-300 mb-3">
+                ${q.type === 'mojigoi' ? 'Moji-Goi (Huruf & Kosakata)' : 'Bunpou (Tata Bahasa)'}
+              </span>
+              <h3 class="font-jp text-lg sm:text-xl font-bold leading-relaxed mb-6">${q.q}</h3>
+
+              <div class="space-y-2.5">
+                ${q.opts.map((opt, idx) => `
+                  <button onclick="selectQuizAnswer(${idx})" class="w-full text-left px-4 py-3.5 rounded-xl border-2 font-jp font-semibold text-sm sm:text-base transition-all flex items-center gap-3 ${
+                    chosen === idx
+                      ? 'border-vermilion-600 bg-vermilion-50 dark:bg-vermilion-600/20 text-vermilion-700 dark:text-vermilion-300'
+                      : 'border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500'
+                  }">
+                    <span class="w-6 h-6 rounded-full border flex items-center justify-center text-xs font-sans font-bold ${chosen === idx ? 'border-vermilion-600 bg-vermilion-600 text-white' : 'border-slate-300 dark:border-slate-600'}">${idx + 1}</span>
+                    <span>${opt}</span>
+                  </button>
+                `).join('')}
+              </div>
+
+              <div class="flex items-center justify-between mt-8 pt-5 border-t border-slate-200 dark:border-slate-800">
+                <button onclick="if(quizState.currentIndex>0){quizState.currentIndex--; renderCurrentTab();}" ${quizState.currentIndex === 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl text-sm font-bold border border-slate-200 dark:border-slate-700 disabled:opacity-40">
+                  ← Sebelumnya
+                </button>
+                ${isLast ? `
+                  <button onclick="finishQuiz()" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-vermilion-600 hover:bg-vermilion-700 text-white">
+                    Selesai & Lihat Nilai
+                  </button>
+                ` : `
+                  <button onclick="quizState.currentIndex++; renderCurrentTab();" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900">
+                    Selanjutnya →
+                  </button>
+                `}
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // 2. Finished Quiz Summary View
+      if (quizState.finished) {
+        let score = 0;
+        quizState.questions.forEach((q, i) => { if (quizState.answers[i] === q.ans) score++; });
+        const pct = Math.round((score / quizState.questions.length) * 100);
+        const jlptScore = Math.round((score / quizState.questions.length) * 180);
+        const passed = jlptScore >= 80;
+
+        el.innerHTML = `
+          <div class="max-w-3xl mx-auto space-y-6">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 text-center shadow-sm">
+              <div class="inline-flex px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider mb-3 ${passed ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-vermilion-100 text-vermilion-700 dark:bg-vermilion-950 dark:text-vermilion-300'}">
+                ${passed ? '🎉 LULUS STANDAR JLPT N5' : '💪 BELUM LULUS — TERUS BERLATIH'}
+              </div>
+              <h3 class="text-4xl font-extrabold">${jlptScore} <span class="text-lg text-slate-400 font-semibold">/ 180</span></h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Benar ${score} dari ${quizState.questions.length} soal (${pct}%). Standar kelulusan N5: 80/180.</p>
+              <button onclick="quizState.finished=false; renderCurrentTab()" class="mt-5 px-6 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-sm">
+                Kembali ke Menu Simulasi
+              </button>
+            </div>
+
+            <!-- Pembahasan -->
+            <div class="space-y-3">
+              <h4 class="font-bold text-base">Pembahasan Jawaban</h4>
+              ${quizState.questions.map((q, i) => {
+                const userAns = quizState.answers[i];
+                const isRight = userAns === q.ans;
+                return `
+                  <div class="bg-white dark:bg-slate-900 border ${isRight ? 'border-emerald-500/40' : 'border-vermilion-500/40'} rounded-2xl p-4 sm:p-5">
+                    <div class="flex items-start justify-between gap-2">
+                      <p class="font-jp font-bold text-sm sm:text-base">${i+1}. ${q.q}</p>
+                      <span class="text-xs font-bold shrink-0 ${isRight ? 'text-emerald-600' : 'text-vermilion-600'}">${isRight ? '✓ Benar' : '✗ Salah'}</span>
+                    </div>
+                    <p class="text-xs mt-2 text-slate-600 dark:text-slate-300">
+                      Jawabanmu: <strong class="font-jp">${userAns !== null ? q.opts[userAns] : 'Tidak dijawab'}</strong> •
+                      Kunci: <strong class="font-jp text-emerald-600 dark:text-emerald-400">${q.opts[q.ans]}</strong>
+                    </p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 bg-slate-50 dark:bg-slate-800/70 p-2.5 rounded-lg">${q.exp}</p>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // 3. Quiz Menu & History View
+      el.innerHTML = `
+        <div class="space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
+              <div>
+                <span class="text-xs font-bold text-vermilion-600">12 Soal • 6 Menit</span>
+                <h3 class="text-lg font-extrabold mt-1">Latihan Moji-Goi</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Fokus pada cara baca Kanji, pemilihan huruf, dan kosakata dasar N5.</p>
+              </div>
+              <button onclick="startQuiz('mojigoi')" class="mt-5 w-full py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-sm hover:opacity-90">Mulai Moji-Goi</button>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
+              <div>
+                <span class="text-xs font-bold text-indigo-600">12 Soal • 6 Menit</span>
+                <h3 class="text-lg font-extrabold mt-1">Latihan Bunpou</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Uji penguasaan partikel, konjugasi kata kerja, dan pola kalimat N5.</p>
+              </div>
+              <button onclick="startQuiz('bunpou')" class="mt-5 w-full py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-sm hover:opacity-90">Mulai Bunpou</button>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 border-2 border-vermilion-600/40 rounded-2xl p-6 flex flex-col justify-between shadow-sm">
+              <div>
+                <span class="text-xs font-bold text-vermilion-600">20 Soal • 10 Menit</span>
+                <h3 class="text-lg font-extrabold mt-1">Mini JLPT N5 Mock Test</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Simulasi campuran Moji-Goi & Bunpou dengan skor skala resmi 0–180.</p>
+              </div>
+              <button onclick="startQuiz('campuran')" class="mt-5 w-full py-2.5 rounded-xl bg-vermilion-600 hover:bg-vermilion-700 text-white font-bold text-sm">Mulai Mock Test</button>
+            </div>
+          </div>
+
+          <!-- Quiz History -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
+            <h3 class="text-base font-bold mb-4">Riwayat Simulasi Terakhir</h3>
+            ${state.quizHistory.length === 0 ? `
+              <p class="text-sm text-slate-500 dark:text-slate-400">Belum ada riwayat simulasi. Coba mulai salah satu latihan di atas!</p>
+            ` : `
+              <div class="space-y-2.5">
+                ${state.quizHistory.map(h => `
+                  <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 text-sm">
+                    <div>
+                      <p class="font-bold">${h.mode}</p>
+                      <p class="text-xs text-slate-500 dark:text-slate-400">${h.date}</p>
+                    </div>
+                    <div class="text-right">
+                      <p class="font-extrabold ${h.passed ? 'text-emerald-600 dark:text-emerald-400' : 'text-vermilion-600 dark:text-vermilion-400'}">${h.jlptScore}/180 (${h.score}/${h.total})</p>
+                      <span class="text-[11px] font-bold uppercase ${h.passed ? 'text-emerald-600' : 'text-vermilion-600'}">${h.passed ? 'Lulus' : 'Belum Lulus'}</span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 11. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      updateReadingButton();
+      renderNavigation();
+      renderCurrentTab();
+
+      // Close modal on backdrop click
+      document.getElementById('kanji-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'kanji-modal') closeKanjiModal();
+      });
+      document.getElementById('reset-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'reset-modal') closeResetModal();
+      });
+    });
+  </script>
+</body>
+</html>

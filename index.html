@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#DC2626" />
+  <title>Portal Belajar Bahasa Mandiri — N5Go!, N4Go!, HSK3.0 Go! &amp; EngGo! (100% Offline)</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .portal-wrap {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .portal-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 64px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .portal-main {
+      flex: 1;
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 32px 18px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .portal-hero {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .portal-hero h1 {
+      font-size: clamp(26px, 4.5vw, 38px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin: 0;
+      line-height: 1.15;
+    }
+    .portal-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    @media (min-width: 768px) {
+      .portal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .course-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 26px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .course-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      box-shadow: var(--shadow-lg);
+    }
+    .course-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 28px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .course-icon.jp { background: linear-gradient(135deg, #dc2626, #991b1b); }
+    .course-icon.n4 { background: linear-gradient(135deg, #4f46e5, #3730a3); }
+    .course-icon.zh { background: linear-gradient(135deg, #e11d48, #b45309); }
+    .course-icon.en { background: linear-gradient(135deg, #2563eb, #1d4ed8); font-size: 24px; }
+    .stat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .mini-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .mini-metric {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .mini-metric-val { font-size: 16px; font-weight: 800; }
+    .mini-metric-lbl { font-size: 11px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
+    .portal-footer {
+      text-align: center;
+      padding: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="portal-wrap">
+    <header class="portal-header">
+      <div class="row">
+        <div class="brand-mark sm">学</div>
+        <div>
+          <div class="brand-title">Portal Belajar Mandiri</div>
+          <div class="text-xxs muted" style="font-weight:600">Jepang N5 &amp; N4, Mandarin HSK 3.0 &amp; Inggris CEFR • 100% Offline</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <span class="badge badge-success">✓ Offline Ready</span>
+        <button id="portal-theme-btn" class="btn-icon" onclick="togglePortalTheme()" title="Ganti Tema Gelap/Terang">
+          <span id="portal-theme-icon" style="font-size:15px">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="portal-main">
+      <section class="portal-hero">
+        <span class="badge badge-accent">Belajar Mandiri • Tanpa Internet • Progres Tersimpan Lokal</span>
+        <h1>Pilih Bahasa yang Ingin Kamu Pelajari Hari Ini</h1>
+        <p class="text-sm muted" style="margin:0">
+          Empat aplikasi belajar bahasa mandiri lengkap dengan Flashcard 3D SRS, kanvas menulis, latihan membaca, mendengarkan (TTS offline), dan simulasi ujian resmi.
+        </p>
+      </section>
+
+      <section class="portal-grid">
+        <!-- Card 1: N5Go! (Bahasa Jepang JLPT N5) -->
+        <a href="jlpt-n5.html" class="course-card">
+          <div class="row-between">
+            <div class="row" style="gap:14px">
+              <div class="course-icon jp font-jp">五</div>
+              <div>
+                <div class="text-xs text-accent" style="font-weight:800; text-transform:uppercase">Bahasa Jepang • 日本語</div>
+                <h2 class="h2" style="margin-top:2px">N5Go! — New JLPT N5</h2>
+              </div>
+            </div>
+            <span id="n5-streak-badge" class="badge">🔥 1 Hari</span>
+          </div>
+
+          <p class="text-sm muted" style="margin:0">
+            Kurikulum lengkap persiapan lulus New JLPT N5: Kana (+ Youon &amp; Kanvas Menulis), 103 Kanji, 1.042 Kosakata SRS, 80 Pola Bunpou, Dokkai, Choukai, dan 64 Soal Simulasi.
+          </p>
+
+          <div class="mini-metrics">
+            <div class="mini-metric">
+              <div id="n5-kanji-val" class="mini-metric-val">0/103</div>
+              <div class="mini-metric-lbl">Kanji</div>
+            </div>
+            <div class="mini-metric">
+              <div id="n5-vocab-val" class="mini-metric-val">0/1042</div>
+              <div class="mini-metric-lbl">Kosakata</div>
+            </div>
+            <div class="mini-metric">
+              <div id="n5-grammar-val" class="mini-metric-val">0/80</div>
+              <div class="mini-metric-lbl">Tata Bahasa</div>
+            </div>
+          </div>
+
+          <div class="stack-sm">
+            <div class="row-between text-xs">
+              <span class="muted" style="font-weight:700">Progres Hafalan N5</span>
+              <strong id="n5-pct-label" class="text-accent">0%</strong>
+            </div>
+            <div class="progress-track">
+              <div id="n5-pct-bar" class="progress-fill" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div class="btn btn-primary btn-block" style="margin-top:auto">
+            Buka N5Go! (Bahasa Jepang) →
+          </div>
+        </a>
+
+        <!-- Card 2: N4Go! (Bahasa Jepang JLPT N4) -->
+        <a href="n4/index.html" class="course-card">
+          <div class="row-between">
+            <div class="row" style="gap:14px">
+              <div class="course-icon n4 font-jp">四</div>
+              <div>
+                <div class="text-xs" style="font-weight:800; text-transform:uppercase; color:#4f46e5">Bahasa Jepang • 日本語 N4</div>
+                <h2 class="h2" style="margin-top:2px">N4Go! — JLPT N4</h2>
+              </div>
+            </div>
+            <span id="n4-streak-badge" class="badge">🔥 1 Hari</span>
+          </div>
+
+          <p class="text-sm muted" style="margin:0">
+            Lanjutan JLPT N4: 212 Kanji baru (+ Kanvas), 934 Kosakata baru SRS, 125 Pola Bunpou + Konjugasi &amp; Keigo, 8 Dokkai, 10 Choukai, &amp; 64 Soal Simulasi N4 (90/180).
+          </p>
+
+          <div class="mini-metrics">
+            <div class="mini-metric">
+              <div id="n4-kanji-val" class="mini-metric-val">0/212</div>
+              <div class="mini-metric-lbl">Kanji Baru</div>
+            </div>
+            <div class="mini-metric">
+              <div id="n4-vocab-val" class="mini-metric-val">0/934</div>
+              <div class="mini-metric-lbl">Kosakata</div>
+            </div>
+            <div class="mini-metric">
+              <div id="n4-grammar-val" class="mini-metric-val">0/125</div>
+              <div class="mini-metric-lbl">Bunpou</div>
+            </div>
+          </div>
+
+          <div class="stack-sm">
+            <div class="row-between text-xs">
+              <span class="muted" style="font-weight:700">Progres Hafalan N4</span>
+              <strong id="n4-pct-label" style="color:#4f46e5">0%</strong>
+            </div>
+            <div class="progress-track">
+              <div id="n4-pct-bar" class="progress-fill" style="width:0%; background:#4f46e5"></div>
+            </div>
+          </div>
+
+          <div class="btn btn-block" style="margin-top:auto; background:#4f46e5; color:#fff">
+            Buka N4Go! (JLPT N4) →
+          </div>
+        </a>
+
+        <!-- Card 2: HSK3.0 Go! (Bahasa Mandarin HSK 3.0 Band 1) -->
+        <a href="hsk30/index.html" class="course-card">
+          <div class="row-between">
+            <div class="row" style="gap:14px">
+              <div class="course-icon zh" style="font-family:'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">汉</div>
+              <div>
+                <div class="text-xs text-accent" style="font-weight:800; text-transform:uppercase">Bahasa Mandarin • 中文</div>
+                <h2 class="h2" style="margin-top:2px">HSK3.0 Go! — Band 1</h2>
+              </div>
+            </div>
+            <span id="hsk-streak-badge" class="badge">🔥 1 Hari</span>
+          </div>
+
+          <p class="text-sm muted" style="margin:0">
+            Kurikulum lengkap New HSK 3.0 Band 1 (一级): Pinyin berwarna 5 nada, 356 Hanzi (+ Kanvas Tian Zi Ge 田字格), 653 Kosakata SRS, 50 Pola Yufa, Yuedu, Tingli, dan 62 Soal Simulasi.
+          </p>
+
+          <div class="mini-metrics">
+            <div class="mini-metric">
+              <div id="hsk-hanzi-val" class="mini-metric-val">0/356</div>
+              <div class="mini-metric-lbl">Hanzi</div>
+            </div>
+            <div class="mini-metric">
+              <div id="hsk-vocab-val" class="mini-metric-val">0/653</div>
+              <div class="mini-metric-lbl">Kosakata</div>
+            </div>
+            <div class="mini-metric">
+              <div id="hsk-grammar-val" class="mini-metric-val">0/50</div>
+              <div class="mini-metric-lbl">Tata Bahasa</div>
+            </div>
+          </div>
+
+          <div class="stack-sm">
+            <div class="row-between text-xs">
+              <span class="muted" style="font-weight:700">Progres Hafalan Band 1</span>
+              <strong id="hsk-pct-label" class="text-accent">0%</strong>
+            </div>
+            <div class="progress-track">
+              <div id="hsk-pct-bar" class="progress-fill indigo" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div class="btn btn-dark btn-block" style="margin-top:auto">
+            Buka HSK3.0 Go! (Bahasa Mandarin) →
+          </div>
+        </a>
+
+        <!-- Card 3: EngGo! (Bahasa Inggris CEFR A1-A2) -->
+        <a href="enggo/index.html" class="course-card">
+          <div class="row-between">
+            <div class="row" style="gap:14px">
+              <div class="course-icon en">En</div>
+              <div>
+                <div class="text-xs" style="font-weight:800; text-transform:uppercase; color:#2563eb">Bahasa Inggris • English</div>
+                <h2 class="h2" style="margin-top:2px">EngGo! — CEFR A1–A2</h2>
+              </div>
+            </div>
+            <span id="en-streak-badge" class="badge">🔥 1 Hari</span>
+          </div>
+
+          <p class="text-sm muted" style="margin:0">
+            Fondasi lengkap Bahasa Inggris CEFR A1–A2: 26 IPA + 28 Minimal Pairs, 571 Kosakata Oxford 3000 SRS, 40 Grammar + 45 Irregular Verbs, 10 Speaking (US/UK), 8 Reading, &amp; 64 Soal CEFR.
+          </p>
+
+          <div class="mini-metrics">
+            <div class="mini-metric">
+              <div id="en-vocab-val" class="mini-metric-val">0/571</div>
+              <div class="mini-metric-lbl">Kosakata</div>
+            </div>
+            <div class="mini-metric">
+              <div id="en-grammar-val" class="mini-metric-val">0/40</div>
+              <div class="mini-metric-lbl">Grammar</div>
+            </div>
+            <div class="mini-metric">
+              <div id="en-dialog-val" class="mini-metric-val">0/10</div>
+              <div class="mini-metric-lbl">Speaking</div>
+            </div>
+          </div>
+
+          <div class="stack-sm">
+            <div class="row-between text-xs">
+              <span class="muted" style="font-weight:700">Progres Hafalan A1–A2</span>
+              <strong id="en-pct-label" style="color:#2563eb">0%</strong>
+            </div>
+            <div class="progress-track">
+              <div id="en-pct-bar" class="progress-fill" style="width:0%; background:#2563eb"></div>
+            </div>
+          </div>
+
+          <div class="btn btn-block" style="margin-top:auto; background:#2563eb; color:#fff">
+            Buka EngGo! (Bahasa Inggris) →
+          </div>
+        </a>
+      </section>
+
+      <!-- Tips Offline -->
+      <section class="card card-soft">
+        <div class="grid grid-3">
+          <div class="stack-sm">
+            <strong class="text-sm">💾 Progres Terpisah &amp; Aman</strong>
+            <p class="text-xs muted" style="margin:0">Progres Jepang, Mandarin, dan Inggris tersimpan terpisah di browser lokal, masing-masing dilengkapi fitur Backup/Restore file <code>.json</code>.</p>
+          </div>
+          <div class="stack-sm">
+            <strong class="text-sm">🔊 Audio TTS Offline</strong>
+            <p class="text-xs muted" style="margin:0">Menggunakan mesin suara perangkat untuk Jepang (<code>ja-JP</code>), Mandarin (<code>zh-CN</code>), dan Inggris (<code>en-US</code> / <code>en-GB</code>).</p>
+          </div>
+          <div class="stack-sm">
+            <strong class="text-sm">📱 Klik Ganda atau PWA</strong>
+            <p class="text-xs muted" style="margin:0">Langsung jalan tanpa server saat dibuka dari file lokal, atau bisa di-install ke layar utama lewat browser jika dijalankan via server lokal.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="portal-footer">
+      Portal Belajar Mandiri Offline — N5Go! (JLPT N5) • N4Go! (JLPT N4) • HSK3.0 Go! (Band 1) • EngGo! (CEFR A1–A2)
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      const THEME_KEY = 'portal_belajar_dark_mode';
+
+      function applyPortalTheme(isDark) {
+        document.documentElement.classList.toggle('dark', isDark);
+        const icon = document.getElementById('portal-theme-icon');
+        if (icon) icon.textContent = isDark ? '☀️' : '🌙';
+      }
+
+      window.togglePortalTheme = function () {
+        const next = !document.documentElement.classList.contains('dark');
+        applyPortalTheme(next);
+        try { localStorage.setItem(THEME_KEY, next ? '1' : '0'); } catch (e) {}
+      };
+
+      function readProgress(v2Key, v1Key) {
+        try {
+          const raw2 = localStorage.getItem(v2Key);
+          if (raw2) return JSON.parse(raw2);
+          const raw1 = localStorage.getItem(v1Key);
+          if (raw1) return JSON.parse(raw1);
+        } catch (e) {}
+        return null;
+      }
+
+      function initPortal() {
+        let isDark = false;
+        try { isDark = localStorage.getItem(THEME_KEY) === '1'; } catch (e) {}
+        applyPortalTheme(isDark);
+
+        // N5Go! live progress
+        const n5 = readProgress('n5go_jlpt_progress_v2', 'n5go_jlpt_progress_v1');
+        if (n5) {
+          const k = Array.isArray(n5.masteredKanji) ? n5.masteredKanji.length : 0;
+          const v = Array.isArray(n5.masteredVocab) ? n5.masteredVocab.length : 0;
+          const g = Array.isArray(n5.masteredGrammar) ? n5.masteredGrammar.length : 0;
+          const pct = Math.min(100, Math.round(((k / 103) + (v / 1042) + (g / 80)) / 3 * 100));
+          document.getElementById('n5-kanji-val').textContent = `${k}/103`;
+          document.getElementById('n5-vocab-val').textContent = `${v}/1042`;
+          document.getElementById('n5-grammar-val').textContent = `${g}/80`;
+          document.getElementById('n5-pct-label').textContent = `${pct}%`;
+          document.getElementById('n5-pct-bar').style.width = `${pct}%`;
+          document.getElementById('n5-streak-badge').textContent = `🔥 ${n5.streak || 1} Hari`;
+        }
+
+        // N4Go! live progress
+        const n4 = readProgress('n4go_jlpt_progress_v1', 'n4go_jlpt_progress_v1');
+        if (n4) {
+          const k = Array.isArray(n4.masteredKanji) ? n4.masteredKanji.length : 0;
+          const v = Array.isArray(n4.masteredVocab) ? n4.masteredVocab.length : 0;
+          const g = Array.isArray(n4.masteredGrammar) ? n4.masteredGrammar.length : 0;
+          const pct = Math.min(100, Math.round(((k / 212) + (v / 934) + (g / 125)) / 3 * 100));
+          document.getElementById('n4-kanji-val').textContent = `${k}/212`;
+          document.getElementById('n4-vocab-val').textContent = `${v}/934`;
+          document.getElementById('n4-grammar-val').textContent = `${g}/125`;
+          document.getElementById('n4-pct-label').textContent = `${pct}%`;
+          document.getElementById('n4-pct-bar').style.width = `${pct}%`;
+          document.getElementById('n4-streak-badge').textContent = `🔥 ${n4.streak || 1} Hari`;
+        }
+
+        // HSK3.0 Go! live progress
+        const hsk = readProgress('hsk30go_progress_v2', 'hsk30go_progress_v1');
+        if (hsk) {
+          const h = Array.isArray(hsk.masteredHanzi) ? hsk.masteredHanzi.length : 0;
+          const v = Array.isArray(hsk.masteredVocab) ? hsk.masteredVocab.length : 0;
+          const g = Array.isArray(hsk.masteredGrammar) ? hsk.masteredGrammar.length : 0;
+          const pct = Math.min(100, Math.round(((h / 356) + (v / 653) + (g / 50)) / 3 * 100));
+          document.getElementById('hsk-hanzi-val').textContent = `${h}/356`;
+          document.getElementById('hsk-vocab-val').textContent = `${v}/653`;
+          document.getElementById('hsk-grammar-val').textContent = `${g}/50`;
+          document.getElementById('hsk-pct-label').textContent = `${pct}%`;
+          document.getElementById('hsk-pct-bar').style.width = `${pct}%`;
+          document.getElementById('hsk-streak-badge').textContent = `🔥 ${hsk.streak || 1} Hari`;
+        }
+
+        // EngGo! live progress
+        const en = readProgress('enggo_cefr_progress_v2', 'enggo_cefr_progress_v1');
+        if (en) {
+          const v = Array.isArray(en.masteredVocab) ? en.masteredVocab.length : 0;
+          const g = Array.isArray(en.masteredGrammar) ? en.masteredGrammar.length : 0;
+          const dArr = Array.isArray(en.masteredDialog) ? en.masteredDialog : (Array.isArray(en.masteredDialogs) ? en.masteredDialogs : []);
+          const d = dArr.length;
+          const pct = Math.min(100, Math.round(((v / 571) + (g / 40) + (d / 10)) / 3 * 100));
+          document.getElementById('en-vocab-val').textContent = `${v}/571`;
+          document.getElementById('en-grammar-val').textContent = `${g}/40`;
+          document.getElementById('en-dialog-val').textContent = `${d}/10`;
+          document.getElementById('en-pct-label').textContent = `${pct}%`;
+          document.getElementById('en-pct-bar').style.width = `${pct}%`;
+          document.getElementById('en-streak-badge').textContent = `🔥 ${en.streak || 1} Hari`;
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', initPortal);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+(function (root) {
+  'use strict';
+  root.N4Data = root.N4Data || {};
+
+  // 125 Authentic JLPT N4 Grammar Patterns (New beyond N5's 80 -> 205 cumulative N5+N4)
+  // Tuple: [pattern, reading, meaning, cat, formula, desc, example, exampleId]
+  const ROWS = [
+    // Konjugasi & Bentuk Kata Kerja N4 (22)
+    ['可能形 (～られる / ～える)','かのうけい','Bisa / mampu melakukan ...','Konjugasi','V-potensial','Menyatakan kemampuan atau kemungkinan melakukan suatu tindakan.','日本語が少し話せます。','Saya bisa berbicara bahasa Jepang sedikit.'],
+    ['受身形 (～られる / ～あれる)','うけみけい','Bentuk Pasif (di-...)','Konjugasi','Aは Bに V-pasif','Menyatakan subjek dikenai tindakan oleh pelaku (B).','弟にケーキを食べられました。','Kue saya dimakan oleh adik.'],
+    ['使役形 (～させる / ～あせる)','しえきけい','Bentuk Kausatif (menyuruh / membiarkan)','Konjugasi','Aは Bに/を V-kausatif','Menyuruh, membuat, atau mengizinkan orang lain melakukan sesuatu.','先生は学生に作文を書かせました。','Guru menyuruh siswa menulis karangan.'],
+    ['使役受身形 (～させられる)','しえきうけみけい','Dipaksa melakukan ...','Konjugasi','Aは Bに V-kausatif-pasif','Menyatakan subjek terpaksa melakukan sesuatu atas suruhan orang lain.','母に野菜を食べさせられました。','Saya disuruh/dipaksa ibu makan sayur.'],
+    ['意向形 (～よう / ～おう)','いこうけい','Bentuk Volitional (ayo / berniat)','Konjugasi','V-volitional','Ajakan kasual ("ayo") atau niat diri sendiri.','今週末、映画を見に行こう。','Akhir pekan ini ayo pergi nonton film.'],
+    ['命令形 (～ろ / ～え)','めいれいけい','Bentuk Perintah Langsung','Konjugasi','V-perintah','Perintah tegas (rambu lalu lintas, situasi darurat, olahraga).','早く走れ！','Lari cepat!'],
+    ['禁止形 (V-るな)','きんしけい','Bentuk Larangan Keras (Jangan!)','Konjugasi','V-kamus + な','Larangan langsung pada rambu atau peringatan keras.','ここに入るな。','Dilarang masuk ke sini!'],
+    ['～てみる','てみる','Mencoba melakukan ...','Bentuk て','V-て + みる','Mencoba melakukan sesuatu untuk melihat hasilnya.','この着物を着てみてもいいですか。','Bolehkah saya mencoba memakai kimono ini?'],
+    ['～てしまう','てしまう','Terlanjur / selesai sepenuhnya','Bentuk て','V-て + しまう','Menyatakan penyesalan (tidak sengaja) atau aksi tuntas seluruhnya.','電車に傘を忘れてしまいました。','Saya terlanjur meninggalkan payung di kereta.'],
+    ['～ておく','ておく','Melakukan ... terlebih dahulu (persiapan)','Bentuk て','V-て + おく','Melakukan sesuatu sebelumnya sebagai persiapan masa depan.','旅行の前にホテルを予約しておきます。','Saya memesan hotel dulu sebelum wisata.'],
+    ['～てある','てある','Sudah dalam keadaan ter-... (disengaja)','Bentuk て','V-transitif-て + ある','Keadaan hasil tindakan yang sengaja dilakukan seseorang.','テーブルの上に料理が並べてあります。','Makanan sudah ditata di atas meja.'],
+    ['～てくる','てくる','Datang / mulai muncul / dari dulu hingga kini','Bentuk て','V-て + くる','Perubahan yang mulai terjadi atau mendekat ke pembicara.','だんだん寒くなってきましたね。','Lama-kelamaan mulai terasa dingin ya.'],
+    ['～ていく','ていく','Pergi / terus berlanjut ke masa depan','Bentuk て','V-て + いく','Perubahan atau aksi yang terus berlanjut dari sekarang ke depan.','これからも日本語を勉強していきます。','Mulai sekarang pun saya akan terus belajar bahasa Jepang.'],
+    ['～てあげる','てあげる','Melakukan ... untuk orang lain','Memberi & Menerima','V-て + あげる','Memberikan bantuan/tindakan kepada orang lain.','友達に日本語を教えてあげました。','Saya mengajari teman bahasa Jepang.'],
+    ['～てくれる','てくれる','Orang lain melakukan ... untuk saya','Memberi & Menerima','V-て + くれる','Seseorang berbaik hati melakukan sesuatu untuk pembicara.','母がお弁当を作ってくれました。','Ibu membuatkan bekal untuk saya.'],
+    ['～てもらう','てもらう','Meminta / mendapat bantuan melakukan ...','Memberi & Menerima','V-て + もらう','Menerima kebaikan/bantuan tindakan dari seseorang.','先生に作文を直してもらいました。','Saya dibantu guru memperbaiki karangan.'],
+    ['～ていただけますか','ていただけますか','Bolehkah saya meminta Anda ...? (sopan)','Memberi & Menerima','V-て + いただけますか','Permintaan sangat sopan kepada atasan atau orang asing.','もう一度説明していただけますか。','Bisakah Anda menjelaskan sekali lagi?'],
+    ['～てくださる','てくださる','Beliau melakukan ... untuk saya (sopan)','Memberi & Menerima','V-て + くださる','Bentuk hormat dari ～てくれる.','部長が相談に乗ってくださいました。','Kepala departemen berkenan mendengarkan konsultasi saya.'],
+    ['～て差し上げる','てさしあげる','Melakukan ... untuk beliau (merendah)','Memberi & Menerima','V-て + さしあげる','Bentuk merendah dari ～てあげる.','荷物をお持ちして差し上げます。','Biar saya bawakan barang Anda.'],
+    ['～てほしい','てほしい','Ingin orang lain melakukan ...','Keinginan & Niat','Orangに + V-て + ほしい','Menyatakan harapan agar orang lain melakukan sesuatu.','もっとゆっくり話してほしいです。','Saya ingin kamu berbicara lebih pelan.'],
+    ['～ないでください','ないでください','Tolong jangan ...','Bentuk て','V-ない + でください','Permintaan sopan agar tidak melakukan sesuatu.','ここで写真を撮らないでください。','Tolong jangan mengambil foto di sini.'],
+    ['～ずに / ～ないで','ずに / ないで','Tanpa melakukan ...','Bentuk て','V-ない(tanpa い) + ずに','Melakukan aksi utama tanpa melakukan aksi sebelumnya.','朝ご飯を食べずに会社へ行きました。','Saya pergi ke kantor tanpa sarapan.'],
+
+    // Pengandaian & Syarat (12)
+    ['～ば','ば','Jika / kalau ... (syarat umum)','Pengandaian','V-ば / Adj-ければ','Syarat logis atau kondisi agar hasil terjadi.','春になれば、桜が咲きます。','Jika musim semi tiba, sakura mekar.'],
+    ['～たら','たら','Kalau / setelah ...','Pengandaian','V-た + ら','Pengandaian serbaguna atau urutan setelah kejadian selesai.','駅に着いたら、電話してください。','Kalau sudah sampai stasiun, tolong telepon.'],
+    ['～なら','なら','Jika memang (topik) ...','Pengandaian','Bentuk biasa + なら','Memberi saran atau respon berdasarkan topik lawan bicara.','日本へ行くなら、京都がおすすめです。','Kalau mau ke Jepang, Kyoto sangat direkomendasikan.'],
+    ['～と','と','Setiap kali / otomatis jika ...','Pengandaian','V-kamus + と','Hubungan sebab-akibat alami, mesin, atau petunjuk arah.','このボタンを押すと、お釣りが出ます。','Jika menekan tombol ini, kembalian keluar.'],
+    ['～ても','ても','Meskipun / walaupun ...','Pengandaian','V-て + も / Adj-くても','Hasil tetap sama meskipun kondisi terjadi.','雨が降っても、試合は行います。','Meskipun hujan turun, pertandingan tetap diadakan.'],
+    ['もし～たら','もし～たら','Seandainya ...','Pengandaian','もし + V-たら','Menekankan situasi pengandaian hipotetis.','もし時間があったら、遊びに来てください。','Kalau ada waktu, silakan mampir bermain.'],
+    ['いくら～ても','いくら～ても','Seberapa pun ... tetap saja','Pengandaian','いくら + V-ても','Menekankan tidak ada perubahan meski dilakukan berulang kali.','いくら説明しても、分かりませんでした。','Seberapa pun dijelaskan, tetap tidak mengerti.'],
+    ['～ばいい','ばいい','Sebaiknya ... / cukup jika ...','Pengandaian','V-ば + いい','Memberikan saran atau menanyakan apa yang sebaiknya dilakukan.','どうすればいいですか。','Sebaiknya saya harus bagaimana?'],
+    ['～たらどうですか','たらどうですか','Bagaimana kalau ...?','Pengandaian','V-たら + どうですか','Mengusulkan saran secara ramah kepada lawan bicara.','少し休んだらどうですか。','Bagaimana kalau istirahat sebentar?'],
+    ['～ないと / ～なければ','ないと / なければ','Kalau tidak ... (harus)','Pengandaian','V-ない + と','Bentuk ringkas dari kewajiban ("harus segera ...").','もう行かないと遅れます。','Kalau tidak berangkat sekarang, akan terlambat.'],
+    ['～なくてもいい','なくてもいい','Tidak perlu / tidak harus ...','Pengandaian','V-なく + てもいい','Menyatakan suatu hal tidak wajib dilakukan.','明日は早く起きなくてもいいです。','Besok tidak perlu bangun pagi.'],
+    ['～てはいけない','てはいけない','Tidak boleh ...','Pengandaian','V-て + はいけない','Menyatakan larangan atau aturan.','図書館で食べてはいけません。','Tidak boleh makan di perpustakaan.'],
+
+    // Dugaan, Keterangan Sumber & Penampilan (14)
+    ['～そうだ (Penampilan)','そうだ','Kelihatannya / tampak ...','Dugaan & Sumber','V-ますstem / Adj-stem + そうだ','Dugaan berdasarkan penglihatan langsung saat ini.','今にも雨が降りそうです。','Kelihatannya sebentar lagi akan turun hujan.'],
+    ['～そうだ (Kabar)','そうだ','Katanya / kabarnya ...','Dugaan & Sumber','Bentuk biasa + そうだ','Menyampaikan informasi yang didengar dari orang lain/berita.','天気予報によると、明日は寒いそうです。','Menurut prakiraan cuaca, katanya besok dingin.'],
+    ['～ようだ','ようだ','Sepertinya / seperti ...','Dugaan & Sumber','Bentuk biasa + ようだ (Nのようだ)','Dugaan berdasarkan indra atau perumpamaan.','風邪を引いたようです。','Sepertinya saya masuk angin.'],
+    ['～みたいだ','みたいだ','Kayaknya / mirip ... (kasual)','Dugaan & Sumber','Bentuk biasa / N + みたいだ','Versi percakapan sehari-hari dari ～ようだ.','あの二人は兄弟みたいです。','Mereka berdua kelihatannya seperti kakak-adik.'],
+    ['～らしい','らしい','Kabarnya / khas seperti ...','Dugaan & Sumber','Bentuk biasa / N + らしい','Dugaan dari informasi eksternal atau ciri khas ideal.','田中さんは来月引っ越すらしいです。','Kabarnya Tanaka akan pindah rumah bulan depan.'],
+    ['～かもしれない','かもしれない','Mungkin saja ...','Dugaan & Sumber','Bentuk biasa + かもしれない','Menyatakan kemungkinan sekitar 50%.','電車が遅れるかもしれません。','Kereta mungkin saja terlambat.'],
+    ['～にちがいない','にちがいない','Pasti / tidak salah lagi ...','Dugaan & Sumber','Bentuk biasa + にちがいない','Keyakinan kuat pembicara berdasarkan bukti.','彼はこのニュースを知っているにちがいない。','Dia pasti mengetahui berita ini.'],
+    ['～はずだ','はずだ','Seharusnya / mestinya ...','Dugaan & Sumber','Bentuk biasa + はずだ','Ekspektasi logis berdasarkan jadwal atau pengetahuan.','荷物はもう届いているはずです。','Paketnya seharusnya sudah sampai.'],
+    ['～はずがない','はずがない','Tidak mungkin ...','Dugaan & Sumber','Bentuk biasa + はずがない','Menolak kemungkinan secara logis.','そんな簡単な漢字を忘れるはずがない。','Tidak mungkin lupa Kanji semudah itu.'],
+    ['～と思う','とおもう','Saya pikir / menurut saya ...','Dugaan & Sumber','Bentuk biasa + と思う','Menyatakan opini atau perkiraan pribadi.','この映画はとても面白いと思います。','Menurut saya film ini sangat menarik.'],
+    ['～と言っていた','といっていた','Dia berkata bahwa ...','Dugaan & Sumber','Bentuk biasa + と言っていた','Mengutip ucapan seseorang secara tidak langsung.','先生はテストが簡単だと言っていました。','Guru berkata bahwa tesnya mudah.'],
+    ['～でしょうか','でしょうか','Apakah kira-kira ...? (sopan)','Dugaan & Sumber','Bentuk biasa + でしょうか','Pertanyaan halus atau dugaan sopan.','明日は晴れるでしょうか。','Apakah besok kira-kira akan cerah?'],
+    ['～かな / ～かしら','かな / かしら','Kira-kira ... ya?','Dugaan & Sumber','Bentuk biasa + かな','Bertanya pada diri sendiri (monolog ringan).','駅まで間に合うかな。','Kira-kira sempat ke stasiun tidak ya?'],
+    ['～によると','によると','Menurut (sumber berita/orang) ...','Dugaan & Sumber','N + によると','Menyebutkan sumber informasi (sering diikuti ～そうだ).','新聞によると、物価が上がるそうです。','Menurut koran, katanya harga barang akan naik.'],
+
+    // Tujuan, Perubahan & Keputusan (16)
+    ['～ために','ために','Demi / untuk (tujuan) / karena','Tujuan & Usaha','V-kamus / Nの + ために','Menyatakan tujuan yang disengaja atau sebab.','留学するために、お金を貯めています。','Saya menabung demi kuliah di luar negeri.'],
+    ['～ように (Tujuan)','ように','Supaya / agar (bisa) ...','Tujuan & Usaha','V-potensial / V-ない + ように','Tujuan berupa kondisi/kemampuan (bukan kontrol langsung).','忘れないように、メモを書きます。','Saya menulis catatan supaya tidak lupa.'],
+    ['～ようになる','ようになる','Menjadi bisa / mulai terbiasa ...','Tujuan & Usaha','V-kamus / V-potensial + ようになる','Perubahan kemampuan atau kebiasaan seiring waktu.','やっと自転車に乗れるようになりました。','Akhirnya saya menjadi bisa naik sepeda.'],
+    ['～ようにする','ようにする','Berusaha agar selalu ...','Tujuan & Usaha','V-kamus / V-ない + ようにする','Upaya sadar menjaga kebiasaan baik.','毎日野菜を食べるようにしています。','Saya berusaha makan sayur setiap hari.'],
+    ['～ことにする','ことにする','Memutuskan untuk ...','Tujuan & Usaha','V-kamus / V-ない + ことにする','Keputusan pribadi pembicara.','来年からジムに通うことにしました。','Saya memutuskan mulai tahun depan rutin ke gym.'],
+    ['～ことになる','ことになる','Diputuskan / jadinya ...','Tujuan & Usaha','V-kamus / V-ない + ことになる','Keputusan dari pihak luar (kantor, sekolah, keadaan).','来月、大阪へ出張することになりました。','Diputuskan bahwa bulan depan saya dinas ke Osaka.'],
+    ['～つもりだ','つもりだ','Berencana / berniat ...','Tujuan & Usaha','V-kamus / V-ない + つもりだ','Niat atau rencana yang sudah dipikirkan.','大学を卒業したら、日本で働くつもりです。','Setelah lulus kuliah, saya berniat bekerja di Jepang.'],
+    ['～予定だ','よていだ','Dijadwalkan untuk ...','Tujuan & Usaha','V-kamus / Nの + 予定だ','Jadwal resmi atau rencana yang sudah ditetapkan.','会議は三時に始まる予定です。','Rapat dijadwalkan mulai pukul 3.'],
+    ['～ようと思う','ようとおもう','Saya berniat / berencana ...','Tujuan & Usaha','V-volitional + と思う','Niat pribadi yang terasa lebih halus dari つもりだ.','週末は部屋を片付けようと思っています。','Akhir pekan ini saya berniat membereskan kamar.'],
+    ['～ようとする','ようとする','Berusaha / hendak ...','Tujuan & Usaha','V-volitional + とする','Mencoba melakukan aksi tepat pada saat itu.','家を出ようとしたとき、雨が降り出した。','Saat hendak keluar rumah, hujan mulai turun.'],
+    ['～のに (Fungsi)','のに','Digunakan untuk ...','Tujuan & Usaha','V-kamus + のに','Menyatakan kegunaan suatu benda atau syarat.','この辞書は漢字を調べるのに便利です。','Kamus ini praktis untuk mencari Kanji.'],
+    ['～始める','はじめる','Mulai melakukan ...','Aspek & Waktu','V-ますstem + 始める','Menyatakan dimulainya suatu aksi.','さっきから雪が降り始めました。','Sejak tadi salju mulai turun.'],
+    ['～終わる','おわる','Selesai melakukan ...','Aspek & Waktu','V-ますstem + 終わる','Menyatakan tuntasnya suatu aksi.','この本を読み終わったら、貸してください。','Kalau sudah selesai membaca buku ini, pinjamkan ya.'],
+    ['～続ける','つづける','Terus melakukan ...','Aspek & Waktu','V-ますstem + 続ける','Aksi dilakukan secara berkesinambungan.','三時間ずっと歩き続けました。','Saya terus berjalan kaki selama 3 jam.'],
+    ['～出す','だす','Tiba-tiba mulai ...','Aspek & Waktu','V-ますstem + 出す','Aksi dimulai secara mendadak.','赤ちゃんが急に泣き出しました。','Bayi itu tiba-tiba mulai menangis.'],
+    ['～すぎる','すぎる','Terlalu ...','Tingkatan & Sifat','V-ますstem / Adj-stem + すぎる','Menyatakan sesuatu melebihi batas wajar.','昨晩、食べすぎてお腹が痛いです。','Tadi malam saya terlalu banyak makan sehingga sakit perut.'],
+
+    // Waktu, Urutan & Kejadian (16)
+    ['～ところだ (Baru akan / sedang / baru saja)','ところだ','Baru akan / sedang / baru selesai ...','Aspek & Waktu','V-kamus / V-ている / V-た + ところだ','Menekankan titik waktu tepat terjadinya aksi.','今、昼ご飯を食べ終わったところです。','Saya baru saja selesai makan siang.'],
+    ['～ばかりだ','ばかりだ','Baru saja ... (menurut perasaan)','Aspek & Waktu','V-た + ばかりだ','Menyatakan kejadian terasa masih sangat baru.','日本へ来たばかりなので、まだ慣れません。','Karena baru saja datang ke Jepang, saya belum terbiasa.'],
+    ['～間に','あいだに','Sementara / selama ... (terjadi aksi lain)','Aspek & Waktu','V-ている / Nの + 間に','Suatu kejadian terjadi di tengah rentang waktu lain.','子供が寝ている間に、掃除をしました。','Sementara anak tidur, saya bersih-bersih.'],
+    ['～間','あいだ','Sepanjang waktu ...','Aspek & Waktu','V-ている / Nの + 間','Aksi berlangsung terus-menerus selama periode tertentu.','夏休みの間、ずっとアルバイトをしていました。','Sepanjang libur musim panas, saya terus kerja paruh waktu.'],
+    ['～ながら','ながら','Sambil ...','Aspek & Waktu','V-ますstem + ながら','Dua aksi dilakukan bersamaan oleh subjek yang sama.','音楽を聴きながら、宿題をします。','Saya mengerjakan PR sambil mendengarkan musik.'],
+    ['～まま','まま','Tetap dalam keadaan ...','Aspek & Waktu','V-た / Adj / Nの + まま','Keadaan tidak berubah saat aksi berikutnya dilakukan.','電気をつけたまま寝てしまいました。','Saya ketiduran dengan lampu tetap menyala.'],
+    ['～てから','てから','Setelah ... baru ...','Aspek & Waktu','V-て + から','Menegaskan urutan: aksi A selesai dulu, baru aksi B.','手を洗ってから、ご飯を食べましょう。','Mari makan setelah mencuci tangan.'],
+    ['～前に','まえに','Sebelum ...','Aspek & Waktu','V-kamus / Nの + 前に','Menyatakan aksi dilakukan sebelum waktu/aksi lain.','寝る前に、歯を磨きます。','Saya menyikat gigi sebelum tidur.'],
+    ['～後で','あとで','Sesudah / nanti setelah ...','Aspek & Waktu','V-た / Nの + 後で','Menyatakan urutan setelah kejadian selesai.','仕事が終わった後で、飲みに行きましょう。','Setelah kerja selesai, ayo pergi minum.'],
+    ['～うちに','うちに','Selagi masih ... (sebelum berubah)','Aspek & Waktu','V-ている / Adj / Nの + うちに','Memanfaatkan kondisi sebelum terlambat.','若いうちに、色々な国を旅行したいです。','Selagi masih muda, saya ingin berwisata ke berbagai negara.'],
+    ['～までに','までに','Paling lambat sebelum ...','Aspek & Waktu','Waktu / V-kamus + までに','Menyatakan batas akhir (deadline) suatu tindakan.','金曜日までにレポートを出してください。','Tolong kumpulkan laporan paling lambat hari Jumat.'],
+    ['～まで','まで','Sampai / hingga (terus berlangsung)','Aspek & Waktu','Waktu / V-kamus + まで','Batas akhir kegiatan yang berlangsung terus.','雨が止むまで、ここで待ちましょう。','Mari menunggu di sini sampai hujan reda.'],
+    ['～たびに','たびに','Setiap kali ... selalu ...','Aspek & Waktu','V-kamus / Nの + たびに','Pengulangan yang selalu terjadi setiap kondisi muncul.','この曲を聴くたびに、故郷を思い出します。','Setiap kali mendengar lagu ini, saya teringat kampung halaman.'],
+    ['～とき','とき','Ketika / saat ...','Aspek & Waktu','Bentuk biasa + とき','Menyatakan titik waktu terjadinya suatu hal.','日本へ行くとき、お土産を買います。','Saat hendak pergi ke Jepang, saya membeli oleh-oleh.'],
+    ['～ばかり (Hanya melulu)','ばかり','Hanya / melulu ... saja','Tingkatan & Sifat','N / V-て + ばかりいる','Menyatakan sesuatu dilakukan terus-menerus (sering bernada keluhan).','弟はゲームをしてばかりいます。','Adik saya melulu main game saja.'],
+    ['～てばかりいる','てばかりいる','Selalu saja melakukan ...','Tingkatan & Sifat','V-て + ばかりいる','Menekankan kebiasaan yang berulang-ulang.','最近、甘いものを食べてばかりいます。','Akhir-akhir ini saya terus-terusan makan makanan manis.'],
+
+    // Sebab, Pertentangan & Perbandingan (18)
+    ['～のに (Padahal)','のに','Padahal / meskipun ... (kecewa/heran)','Sebab & Kontras','Bentuk biasa + のに (Na/N + なのに)','Kontras antara harapan dan kenyataan disertai rasa heran/kecewa.','一生懸命勉強したのに、試験に落ちました。','Padahal sudah belajar keras, saya gagal ujian.'],
+    ['～ので','ので','Karena ... (objektif & sopan)','Sebab & Kontras','Bentuk biasa + ので (Na/N + なので)','Menjelaskan alasan secara halus dan sopan.','具合が悪いので、今日は早退します。','Karena kurang enak badan, hari ini saya pulang lebih awal.'],
+    ['～おかげで','おかげで','Berkat ... (hasil positif)','Sebab & Kontras','Bentuk biasa + おかげで (Nの + おかげで)','Menyatakan rasa syukur atas penyebab hasil yang baik.','先生のおかげで、N4に合格しました。','Berkat guru, saya lulus N4.'],
+    ['～せいで','せいで','Gara-gara ... (hasil negatif)','Sebab & Kontras','Bentuk biasa + せいで (Nの + せいで)','Menyalahkan penyebab atas hasil yang buruk.','台風のせいで、飛行機が欠航しました。','Gara-gara topan, pesawat dibatalkan.'],
+    ['～し、～し','し、～し','Sudah ... lagi pula ...','Sebab & Kontras','Bentuk biasa + し','Menyebutkan beberapa alasan atau sifat sekaligus.','この店は安いし、美味しいし、最高です。','Toko ini murah, enak pula, benar-benar terbaik.'],
+    ['～けど / ～けれど','けど','Tetapi / namun (pembuka kalimat)','Sebab & Kontras','Bentuk biasa + けど','Menghubungkan dua klausa kontras atau pembuka sopan.','日本語は難しいけど、楽しいです。','Bahasa Jepang sulit, tetapi menyenangkan.'],
+    ['～のに比べて','にくらべて','Dibandingkan dengan ...','Perbandingan','N + に比べて','Membandingkan dua hal secara langsung.','去年に比べて、今年は暑いです。','Dibandingkan tahun lalu, tahun ini lebih panas.'],
+    ['～ほど～ない','ほど～ない','Tidak se-... (perbandingan)','Perbandingan','N + ほど + Negatif','Menyatakan sesuatu tidak mencapai tingkat pembandingnya.','大阪は東京ほど広くないです。','Osaka tidak seluas Tokyo.'],
+    ['～と同じくらい','とおなじくらい','Sama ...-nya dengan ...','Perbandingan','N + と同じくらい','Menyatakan tingkat kesetaraan dua hal.','兄は父と同じくらい背が高いです。','Kakak laki-laki saya sama tingginya dengan ayah.'],
+    ['～より～のほうが','より～のほうが','Lebih ... daripada ...','Perbandingan','Aより Bのほうが Adj','Membandingkan dua pilihan secara jelas.','バスより電車のほうが早いです。','Kereta lebih cepat daripada bus.'],
+    ['～の中で一番','のなかでいちばん','Yang paling ... di antara ...','Perbandingan','Kategori + の中で一番','Menyatakan bentuk superlatif.','季節の中で秋が一番好きです。','Di antara semua musim, saya paling suka musim gugur.'],
+    ['～やすい','やすい','Mudah untuk di-...','Tingkatan & Sifat','V-ますstem + やすい','Menyatakan sesuatu mudah dilakukan atau cenderung terjadi.','このペンはとても書きやすいです。','Pulpen ini sangat mudah dipakai menulis.'],
+    ['～にくい','にくい','Sulit untuk di-...','Tingkatan & Sifat','V-ますstem + にくい','Menyatakan sesuatu susah dilakukan.','この靴は少し歩きにくいです。','Sepatu ini agak sulit dipakai berjalan.'],
+    ['～がる','がる','Tampak ingin / merasa (orang ke-3)','Tingkatan & Sifat','Adj-stem + がる','Menggambarkan perasaan/keinginan orang ketiga.','妹は新しいスマホを欲しがっています。','Adik perempuan saya tampak ingin smartphone baru.'],
+    ['～さ (Nominalisasi Sifat)','さ','Mengubah kata sifat menjadi kata benda','Tingkatan & Sifat','Adj-stem + さ','Menyatakan derajat/ukuran (tinggi → ketinggian).','富士山の高さを知っていますか。','Tahukah kamu ketinggian Gunung Fuji?'],
+    ['～くする / ～にする','くする / にする','Membuat jadi ...','Tingkatan & Sifat','Adj-い→くする / Adj-な→にする','Tindakan sengaja mengubah sifat suatu objek.','テレビの音を小さくしてください。','Tolong kecilkan volume TV.'],
+    ['～くなる / ～になる','くなる / になる','Menjadi ...','Tingkatan & Sifat','Adj-い→くなる / Adj-な→になる','Perubahan kondisi secara alami.','練習して、上手になりました。','Setelah berlatih, saya menjadi mahir.'],
+    ['～かどうか','かどうか','Apakah ... atau tidak','Kalimat Majemuk','Bentuk biasa + かどうか','Menyisipkan pertanyaan ya/tidak ke dalam kalimat.','明日雨が降るかどうか分かりません。','Saya tidak tahu apakah besok hujan atau tidak.'],
+
+    // Kalimat Majemuk, Partikel & Keigo N4 (27)
+    ['～か (Pertanyaan Tertanam)','か','Menyisipkan pertanyaan Wh- dalam kalimat','Kalimat Majemuk','Kata tanya + Bentuk biasa + か','Menanyakan/menyatakan informasi spesifik di dalam klausa.','駅がどこにあるか教えてください。','Tolong beri tahu di mana letak stasiun.'],
+    ['～のは～だ','のは～だ','Yang ... adalah ...','Kalimat Majemuk','Bentuk biasa + のは','Menekankan bagian belakang kalimat sebagai fokus.','私が一番好きなのはラーメンです。','Yang paling saya suka adalah ramen.'],
+    ['～のが～ (Suka/Pandai)','のが','Suka / mahir / lambat dalam hal ...','Kalimat Majemuk','V-kamus + のが + Adj','Mengubah kata kerja menjadi kata benda sebelum が.','彼女は歌を歌うのが上手です。','Dia pandai bernyanyi.'],
+    ['～のを忘れる','のをわすれる','Lupa melakukan ...','Kalimat Majemuk','V-kamus + のを忘れる','Lupa melakukan suatu tindakan yang seharusnya dilakukan.','鍵をかけるのを忘れました。','Saya lupa mengunci pintu.'],
+    ['～こと (Nominalisasi)','こと','Hal / melakukan ...','Kalimat Majemuk','V-kamus + こと','Mengubah kata kerja menjadi frasa kata benda.','私の趣味は写真を撮ることです。','Hobi saya adalah memotret.'],
+    ['～ことがある (Kadang-kadang)','ことがある','Terkadang ...','Kalimat Majemuk','V-kamus / V-ない + ことがある','Menyatakan suatu hal sesekali terjadi.','たまに朝ご飯を食べないことがあります。','Sesekali saya tidak sarapan.'],
+    ['～ことができる','ことができる','Dapat / bisa melakukan ...','Kalimat Majemuk','V-kamus + ことができる','Bentuk formal dari kemampuan (setara potensial).','ここでクレジットカードを使うことができます。','Di sini bisa menggunakan kartu kredit.'],
+    ['～という','という','Yang bernama / disebut ...','Kalimat Majemuk','N1 + という + N2','Memperkenalkan nama atau definisi suatu benda/tempat.','バリという島に行ったことがありますか。','Pernahkah pergi ke pulau bernama Bali?'],
+    ['～とか～とか','とか～とか','Seperti ... dan ... (contoh kasual)','Partikel N4','N / V-kamus + とか','Menyebutkan beberapa contoh secara santai.','休日は掃除するとか、本を読むとかします。','Hari libur saya bersih-bersih, baca buku, dan sebagainya.'],
+    ['～たり～たりする','たり～たりする','Melakukan ... dan ... (aktivitas)','Partikel N4','V-た + り + V-た + りする','Menyebutkan contoh beberapa aktivitas bergantian.','週末は映画を見たり、買い物したりしました。','Akhir pekan saya nonton film, belanja, dll.'],
+    ['～でも (Contoh / Saran)','でも','... atau semacamnya','Partikel N4','N + でも','Memberikan saran santai atau contoh perwakilan.','お茶でも飲みませんか。','Bagaimana kalau minum teh atau semacamnya?'],
+    ['～しか～ない','しか～ない','Hanya ... saja (nuansa sedikit)','Partikel N4','N + しか + Negatif','Menekankan jumlah/pilihan terasa sangat terbatas.','財布に千円しかありません。','Di dompet hanya ada 1.000 yen saja.'],
+    ['～だけ','だけ','Hanya / cuma ...','Partikel N4','N / Bentuk biasa + だけ','Menyatakan batasan secara netral.','名前だけ書いてください。','Tolong tulis namanya saja.'],
+    ['～ばかり (Kira-kira / Melulu)','ばかり','Sekitar / melulu ...','Partikel N4','Angka + ばかり / N + ばかり','Perkiraan jumlah atau komposisi didominasi satu hal.','このクラスは留学生ばかりです。','Kelas ini isinya mahasiswa asing semua.'],
+    ['～ながら (Meskipun)','ながら','Meskipun ... (tetap)','Sebab & Kontras','Adj / N / V-ますstem + ながら','Pertentangan formal dalam satu subjek.','残念ながら、参加できません。','Meskipun disayangkan, saya tidak bisa ikut.'],
+    ['～について','について','Tentang / mengenai ...','Partikel N4','N + について','Menunjukkan topik pembicaraan, riset, atau tulisan.','日本の文化について調べています。','Saya sedang meneliti tentang budaya Jepang.'],
+    ['～にとって','にとって','Bagi / menurut sudut pandang ...','Partikel N4','N + にとって','Menyatakan penilaian dari sudut pandang subjek tertentu.','私にとって、家族が一番大切です。','Bagi saya, keluarga adalah yang paling penting.'],
+    ['～によって','によって','Oleh / tergantung pada / melalui','Partikel N4','N + によって','Pelaku pasif, variasi kondisi, atau cara.','国によって習慣が違います。','Kebiasaan berbeda-beda tergantung negaranya.'],
+    ['～のために','のために','Demi / karena (kata benda)','Tujuan & Usaha','N + のために','Tujuan atau penyebab berbentuk kata benda.','健康のために、毎日運動しています。','Demi kesehatan, saya berolahraga setiap hari.'],
+    ['～の代わりに','のかわりに','Sebagai ganti ...','Partikel N4','Nの / V-kamus + 代わりに','Pengganti seseorang, benda, atau kompensasi.','コーヒーの代わりにお茶を飲みました。','Saya minum teh sebagai pengganti kopi.'],
+    ['お + V-ますstem + になる','お～になる','Bentuk Hormat (Sonkeigo)','Keigo N4','お + V-ますstem + になる','Menghormati tindakan lawan bicara / atasan.','社長はもうお帰りになりました。','Direktur sudah pulang.'],
+    ['お + V-ますstem + する','お～する','Bentuk Merendah (Kenjougo)','Keigo N4','お + V-ますstem + する','Merendahkan tindakan diri sendiri terhadap lawan bicara.','重いですね。お持ちしましょうか。','Berat ya. Bolehkah saya bawakan?'],
+    ['お + V-ますstem + ください','お～ください','Silakan ... (Sangat Sopan)','Keigo N4','お + V-ますstem + ください','Permintaan/persilakan sopan pada layanan pelanggan & pengumuman.','こちらでお待ちください。','Silakan menunggu di sebelah sini.'],
+    ['ご + N(Sino) + ください','ご～ください','Silakan / harap ... (Kata benda Kanji)','Keigo N4','ご + Kata benda Kanji + ください','Bentuk hormat untuk kata kerja する berbasis Kanji.','足元にご注意ください。','Harap perhatikan langkah kaki Anda.'],
+    ['～でございます','でございます','Adalah (Sangat Sopan / Teineigo)','Keigo N4','N + でございます','Bentuk sangat halus dari です di hotel, toko, dan layanan publik.','こちらが会議室でございます。','Di sebelah sini adalah ruang rapat.'],
+    ['～ております','ております','Sedang ... (Merendah / Sopan)','Keigo N4','V-て + おります','Bentuk sopan/merendah dari ～ています.','ただいま準備しております。','Saat ini kami sedang mempersiapkannya.'],
+    ['～よろしくお願いいたします','よろしくおねがいいたします','Mohon bantuannya (Formal)','Keigo N4','Ungkapan penutup formal','Bentuk sangat sopan dari よろしくお願いします.','今後ともよろしくお願いいたします。','Mohon kerja samanya untuk ke depannya.']
+  ];
+
+  const out = [];
+  const seen = new Set();
+  let idx = 1;
+  for (const r of ROWS) {
+    if (seen.has(r[0])) continue;
+    seen.add(r[0]);
+    out.push({
+      id: `g${idx++}`,
+      pattern: r[0],
+      reading: r[1],
+      meaning: r[2],
+      cat: r[3],
+      formula: r[4],
+      desc: r[5],
+      example: r[6],
+      exampleId: r[7],
+    });
+  }
+  root.N4Data.GRAMMAR_DATA = out;
+
+  // 30 N4 Conjugation Drill Items (Potensial, Pasif, Kausatif, Kondisional ば, Volitional)
+  root.N4Data.CONJUGATION_DRILL = [
+    { dict:'書く (かく)', meaning:'menulis', target:'Potensial (bisa)', answer:'書ける', opts:['書ける','書かれる','書かせる','書こう'] },
+    { dict:'話す (はなす)', meaning:'berbicara', target:'Potensial (bisa)', answer:'話せる', opts:['話せる','話される','話させる','話そう'] },
+    { dict:'食べる (たべる)', meaning:'makan', target:'Potensial (bisa)', answer:'食べられる', opts:['食べられる','食べさせる','食べよう','食べれば'] },
+    { dict:'読む (よむ)', meaning:'membaca', target:'Potensial (bisa)', answer:'読める', opts:['読める','読まれる','読ませる','読もう'] },
+    { dict:'来る (くる)', meaning:'datang', target:'Potensial (bisa)', answer:'来られる (こられる)', opts:['来られる (こられる)','来させる','来よう','来れば'] },
+    { dict:'する', meaning:'melakukan', target:'Potensial (bisa)', answer:'できる', opts:['できる','される','させる','しよう'] },
+    { dict:'褒める (ほめる)', meaning:'memuji', target:'Pasif (dipuji)', answer:'褒められる', opts:['褒められる','褒めさせる','褒めよう','褒めれば'] },
+    { dict:'叱る (しかる)', meaning:'memarahi', target:'Pasif (dimarahi)', answer:'叱られる', opts:['叱られる','叱れる','叱らせる','叱ろう'] },
+    { dict:'踏む (ふむ)', meaning:'menginjak', target:'Pasif (diinjak)', answer:'踏まれる', opts:['踏まれる','踏める','踏ませる','踏もう'] },
+    { dict:'盗む (ぬすむ)', meaning:'mencuri', target:'Pasif (dicuri)', answer:'盗まれる', opts:['盗まれる','盗める','盗ませる','盗もう'] },
+    { dict:'招待する', meaning:'mengundang', target:'Pasif (diundang)', answer:'招待される', opts:['招待される','招待できる','招待させる','招待しよう'] },
+    { dict:'呼ぶ (よぶ)', meaning:'memanggil', target:'Pasif (dipanggil)', answer:'呼ばれる', opts:['呼ばれる','呼べる','呼ばせる','呼ぼう'] },
+    { dict:'待つ (まつ)', meaning:'menunggu', target:'Kausatif (membuat menunggu)', answer:'待たせる', opts:['待たせる','待たれる','待てる','待とう'] },
+    { dict:'飲む (のむ)', meaning:'minum', target:'Kausatif (menyuruh minum)', answer:'飲ませる', opts:['飲ませる','飲まれる','飲める','飲もう'] },
+    { dict:'覚える (おぼえる)', meaning:'menghafal', target:'Kausatif (menyuruh hafal)', answer:'覚えさせる', opts:['覚えさせる','覚えられる','覚えよう','覚えれば'] },
+    { dict:'行く (いく)', meaning:'pergi', target:'Kausatif (menyuruh pergi)', answer:'行かせる', opts:['行かせる','行かれる','行ける','行こう'] },
+    { dict:'泣く (なく)', meaning:'menangis', target:'Kausatif (membuat menangis)', answer:'泣かせる', opts:['泣かせる','泣かれる','泣ける','泣こう'] },
+    { dict:'走る (はしる)', meaning:'berlari', target:'Kausatif (menyuruh lari)', answer:'走らせる', opts:['走らせる','走られる','走れる','走ろう'] },
+    { dict:'買う (かう)', meaning:'membeli', target:'Kondisional (～ば)', answer:'買えば', opts:['買えば','買えばる','買わせば','買おう'] },
+    { dict:'見る (みる)', meaning:'melihat', target:'Kondisional (～ば)', answer:'見れば', opts:['見れば','見らば','見られる','見よう'] },
+    { dict:'安い (やすい)', meaning:'murah', target:'Kondisional (～ば)', answer:'安ければ', opts:['安ければ','安いば','安くれば','安かった'] },
+    { dict:'高い (たかい)', meaning:'mahal / tinggi', target:'Kondisional (～ば)', answer:'高ければ', opts:['高ければ','高いば','高くれば','高かった'] },
+    { dict:'急ぐ (いそぐ)', meaning:'terburu-buru', target:'Kondisional (～ば)', answer:'急げば', opts:['急げば','急ぎば','急がば','急ごう'] },
+    { dict:'休む (やすむ)', meaning:'beristirahat', target:'Kondisional (～ば)', answer:'休めば', opts:['休めば','休みば','休まば','休もう'] },
+    { dict:'行く (いく)', meaning:'pergi', target:'Volitional (ayo / berniat)', answer:'行こう', opts:['行こう','行けよう','行ける','行けば'] },
+    { dict:'食べる (たべる)', meaning:'makan', target:'Volitional (ayo / berniat)', answer:'食べよう', opts:['食べよう','食べおう','食べれる','食べれば'] },
+    { dict:'話す (はなす)', meaning:'berbicara', target:'Volitional (ayo / berniat)', answer:'話そう', opts:['話そう','話しよう','話せる','話せば'] },
+    { dict:'作る (つくる)', meaning:'membuat', target:'Volitional (ayo / berniat)', answer:'作ろう', opts:['作ろう','作りよう','作れる','作れば'] },
+    { dict:'する', meaning:'melakukan', target:'Volitional (ayo / berniat)', answer:'しよう', opts:['しよう','すよう','できる','すれば'] },
+    { dict:'来る (くる)', meaning:'datang', target:'Volitional (ayo / berniat)', answer:'来よう (こよう)', opts:['来よう (こよう)','来おう','来られる','来れば'] }
+  ];
+})(typeof window !== 'undefined' ? window : globalThis);
